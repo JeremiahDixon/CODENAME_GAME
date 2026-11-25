@@ -1,218 +1,213 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using System;
-using TMPro;
+using UnityEngine.Serialization;
 
-public class GameManager: MonoBehaviour
+/// <summary>
+/// Persistent manager for game flow: current state (the only place Time.timeScale is set),
+/// class selection, spawning the player into gameplay scenes, scene transitions, and gold.
+/// </summary>
+public class GameManager : MonoBehaviour
 {
-    public static GameManager Instance;
     public enum GameState { MainMenu, Playing, Paused, GameWin, GameOver, PoweringUp }
-    public GameState currentState{get; private set;}
-    int playerHealth; public int PlayerHealth{get => playerHealth; private set => playerHealth = value;}
-    int playerGold; public int PlayerGold{get => playerGold; private set => playerGold = value;}
-    int maxPlayerHealth; public int MaxPlayerHealth{get => maxPlayerHealth; private set => maxPlayerHealth = value;}
-    bool dead = false; public bool Dead{get => dead; private set => dead = value;}
-    public IPlayer thePlayer;
-    HealthManager healthManager;
-    private SceneLoader sceneLoader;
-    [SerializeField] GameOverScreen gameOverScreen;
-    [SerializeField] GameWinScreen gameWinScreen;
-    [SerializeField] Transform startPos;
-    [SerializeField] GameObject[] playerClasses;
-    [SerializeField] GameObject currentClass;
-    [SerializeField] ClassSO[] classSos;
-    public ClassSO currentClassSo;
-    const string GAMEPLAY_SCENE_DARKFOREST = "VS";
-    const string GAMEPLAY_SCENE_HEAT = "VS 2";
-    const string SCENE_LOADER_NAME = "SceneLoader";
-    const string GAMEOVER_SCREEN_NAME = "GameOverScreen";
-    const string GAMEWIN_SCREEN_NAME = "GameWinScreen";
-    const string START_POSITION_NAME = "StartPosition";
-    const string HEALTH_MANAGER_NAME = "HealthManager";
-    const string ARCHER_CLASS_NAME = "Soldier";
-    const string ORC_CLASS_NAME = "Orc";
-    private const string GoldKey = "PlayerGold"; // Key for PlayerPrefs
-    TextMeshProUGUI goldText;
 
-    private void Awake()
+    public static GameManager Instance { get; private set; }
+
+    /// <summary>True while gameplay should run. Also true if there is no GameManager (e.g. isolated test scenes).</summary>
+    public static bool IsPlaying => Instance == null || Instance.CurrentState == GameState.Playing;
+
+    [FormerlySerializedAs("classSos")]
+    [SerializeField] ClassSO[] availableClasses;
+    [Tooltip("Class used for the next run. Set by the class select menu; the value here is the default when testing a gameplay scene directly.")]
+    [FormerlySerializedAs("currentClassSo")]
+    [SerializeField] ClassSO selectedClass;
+    [SerializeField] string mainMenuSceneName = "MainMenu";
+
+    const string GOLD_KEY = "PlayerGold";
+    const string LEVEL_CLEARED_KEY_PREFIX = "level_cleared_";
+
+    public GameState CurrentState { get; private set; } = GameState.MainMenu;
+    public ClassSO SelectedClass => selectedClass;
+    /// <summary>The current run's player, or null if there is none (or it was destroyed with its scene).</summary>
+    public IPlayer Player => player as Object != null ? player : null;
+    public int Gold { get; private set; }
+
+    IPlayer player;
+
+    void Awake()
     {
-        if (Instance == null)
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);  // Keeps this manager between scenes
-            Debug.Log("GameManager Initialized");
-            LoadGold();
+            Destroy(gameObject); // Keep the instance that came from the first scene.
+            return;
         }
-        else
-        {
-            Destroy(gameObject);  // Prevent duplicates
-        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+        Gold = PlayerPrefs.GetInt(GOLD_KEY, 0);
     }
 
-    // called second
     void OnEnable()
     {
+        if (Instance != this) return; // Duplicate that is about to be destroyed.
         SceneManager.sceneLoaded += OnSceneLoaded;
-        sceneLoader = GameObject.Find(SCENE_LOADER_NAME).GetComponent<SceneLoader>();
-    }
-
-    // called third
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (scene.name == GAMEPLAY_SCENE_DARKFOREST)
-        {
-            LoadPlayScreen();
-            resetPlayer();
-            currentState = GameState.Playing;
-            goldText = GameObject.FindGameObjectWithTag("Gold").GetComponent<TextMeshProUGUI>();
-            goldText.text = playerGold.ToString();
-        }
-        else if (scene.name == GAMEPLAY_SCENE_HEAT)
-        {
-            LoadPlayScreen();
-            resetPlayer();
-            currentState = GameState.Playing;
-            // goldText = GameObject.FindGameObjectWithTag("Gold").GetComponent<TextMeshProUGUI>();
-            // goldText.text = playerGold.ToString();
-        }
-    }
-
-    // called 4th
-    void Start()
-    {
+        GameEvents.PlayerDied += OnPlayerDied;
+        GameEvents.BossDefeated += OnBossDefeated;
     }
 
     void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        GameEvents.PlayerDied -= OnPlayerDied;
+        GameEvents.BossDefeated -= OnBossDefeated;
     }
 
-    void LoadPlayScreen(){
-        healthManager = GameObject.Find(HEALTH_MANAGER_NAME).GetComponent<HealthManager>();
-        gameOverScreen = GameObject.FindGameObjectWithTag(GAMEOVER_SCREEN_NAME).GetComponent<GameOverScreen>();
-        gameWinScreen = GameObject.FindGameObjectWithTag(GAMEWIN_SCREEN_NAME).GetComponent<GameWinScreen>();
-        startPos = GameObject.Find(START_POSITION_NAME).transform;
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
-    public void Heal(int amount){
-        int newHealthValue = this.playerHealth + amount;
-        healthManager.Heal(amount);
-        if(newHealthValue >= maxPlayerHealth){
-            playerHealth = maxPlayerHealth;
-        }else{
-            playerHealth = newHealthValue;
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode != LoadSceneMode.Single) return;
+
+        player = null;
+        GameplayContext context = GameplayContext.EnsureForActiveScene();
+        if (context == null)
+        {
+            SetState(GameState.MainMenu);
+            return;
         }
+
+        SpawnPlayer(context);
+        RefreshGoldText();
+        SetState(GameState.Playing);
     }
 
-    public void GainGold(int amount)
+    #region State
+
+    public void SetState(GameState newState)
     {
-        this.playerGold += amount;
-        goldText.text = playerGold.ToString();
-        SaveGold();
+        GameState previous = CurrentState;
+        CurrentState = newState;
+        Time.timeScale = newState == GameState.Playing || newState == GameState.MainMenu ? 1f : 0f;
+        if (previous != newState) GameEvents.RaiseStateChanged(previous, newState);
     }
 
+    public void BeginPowerupSelection() => SetState(GameState.PoweringUp);
 
-    public bool SpendGold(int amount)
+    public void EndPowerupSelection() => SetState(GameState.Playing);
+
+    void OnPlayerDied(IPlayer player)
     {
-        if (playerGold < amount)
-            return false;
-        playerGold -= amount;
-        goldText.text = playerGold.ToString();
-        SaveGold();
-        return true;
+        SetState(GameState.GameOver);
+        var screen = GameplayContext.Current != null ? GameplayContext.Current.GameOverScreen : null;
+        if (screen != null) screen.Show();
     }
-    
-    public void SaveGold()
+
+    void OnBossDefeated()
     {
-        PlayerPrefs.SetInt(GoldKey, playerGold);
+        MarkLevelCleared(SceneManager.GetActiveScene().name);
+        SetState(GameState.GameWin);
+        var screen = GameplayContext.Current != null ? GameplayContext.Current.GameWinScreen : null;
+        if (screen != null) screen.Show();
+    }
+
+    #endregion
+
+    #region Classes & player
+
+    /// <summary>Selects a class by its ClassSO.className (used by UI buttons).</summary>
+    public void SelectClass(string className)
+    {
+        foreach (ClassSO classSo in availableClasses)
+        {
+            if (classSo != null && string.Equals(classSo.className, className, System.StringComparison.OrdinalIgnoreCase))
+            {
+                selectedClass = classSo;
+                return;
+            }
+        }
+        Debug.LogError($"No class named '{className}' in GameManager.availableClasses.", this);
+    }
+
+    public void SelectClass(ClassSO classSo) => selectedClass = classSo;
+
+    void SpawnPlayer(GameplayContext context)
+    {
+        if (selectedClass == null && availableClasses.Length > 0)
+        {
+            Debug.LogWarning($"No class selected; defaulting to {availableClasses[0].className}.", this);
+            selectedClass = availableClasses[0];
+        }
+        if (selectedClass == null || selectedClass.playerPrefab == null)
+        {
+            Debug.LogError("Cannot spawn player: no selected class, or its ClassSO has no playerPrefab.", this);
+            return;
+        }
+        if (context.PlayerSpawnPoint == null)
+        {
+            Debug.LogError("Cannot spawn player: GameplayContext has no player spawn point.", context);
+            return;
+        }
+
+        Transform spawn = context.PlayerSpawnPoint;
+        GameObject playerObject = Instantiate(selectedClass.playerPrefab, spawn.position, spawn.rotation);
+        player = playerObject.GetComponent<IPlayer>();
+        GameEvents.RaisePlayerSpawned(player);
+    }
+
+    #endregion
+
+    #region Scenes
+
+    public static bool IsLevelCleared(string sceneName) => PlayerPrefs.GetInt(LEVEL_CLEARED_KEY_PREFIX + sceneName, 0) == 1;
+
+    static void MarkLevelCleared(string sceneName)
+    {
+        PlayerPrefs.SetInt(LEVEL_CLEARED_KEY_PREFIX + sceneName, 1);
         PlayerPrefs.Save();
     }
 
-    public void LoadGold()
+    public void RestartRun() => LoadScene(SceneManager.GetActiveScene().name);
+
+    public void LoadMainMenu() => LoadScene(mainMenuSceneName);
+
+    public void LoadScene(string sceneName)
     {
-        playerGold = PlayerPrefs.GetInt(GoldKey, 0); // default = 0
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
     }
 
-    public void TakeDamage(int amount)
+    #endregion
+
+    #region Gold
+
+    public void GainGold(int amount)
     {
-        if (!dead)
-        {
-            int newHealthValue = this.playerHealth - amount;
-            healthManager.TakeDamage(amount);
-            if (newHealthValue <= 0)
-            {
-                dead = true;
-                currentState = GameState.GameOver;
-                playerHealth = 0;
-                thePlayer.Die();
-                GameOverAfter();
-            }
-            else
-            {
-                playerHealth = newHealthValue;
-            }
-        }
+        Gold += amount;
+        SaveGold();
     }
 
-    private void GameOverAfter()
+    public bool SpendGold(int amount)
     {
-        gameOverScreen.GameOver();
-        Time.timeScale = 0;
+        if (Gold < amount) return false;
+        Gold -= amount;
+        SaveGold();
+        return true;
     }
 
-    public void GameWin()
+    void SaveGold()
     {
-        currentState = GameState.GameWin;
-        gameWinScreen.GameWin();
-        Time.timeScale = 0;
+        PlayerPrefs.SetInt(GOLD_KEY, Gold);
+        PlayerPrefs.Save();
+        RefreshGoldText();
+        GameEvents.RaiseGoldChanged(Gold);
     }
 
-    void resetPlayer()
+    void RefreshGoldText()
     {
-        GameObject newPlayer = Instantiate(currentClass, startPos.position, startPos.rotation);
-        thePlayer = newPlayer.GetComponent<IPlayer>();
-        maxPlayerHealth = currentClassSo.baseHp;
-        playerHealth = maxPlayerHealth;
-        dead = false;
+        var context = GameplayContext.Current;
+        if (context != null && context.GoldText != null) context.GoldText.text = Gold.ToString();
     }
 
-    public void ReloadCurrentScene()
-    {
-        sceneLoader.ReloadCurrentScene();
-    }
-    public void LoadAScene(String sceneName){
-        sceneLoader.LoadScene(sceneName);
-    }
-
-    public void setPlayerClassSo(string className){
-        switch(className){
-            case ARCHER_CLASS_NAME:
-                currentClass = playerClasses[0];
-                currentClassSo = classSos [0];
-                break;
-            case ORC_CLASS_NAME:
-                currentClass = playerClasses[1];
-                currentClassSo = classSos [1];
-                break;
-            default:
-                break;
-        }
-    }
-
-    public void PoweringUp()
-    {
-        currentState = GameState.PoweringUp;
-    }
-
-    public void DonePoweringUp()
-    {
-        currentState = GameState.Playing;
-    }
-
-    public void IncreaseMaxHealth(int increaseAmount)
-    {
-        maxPlayerHealth += increaseAmount;
-    }
-
+    #endregion
 }

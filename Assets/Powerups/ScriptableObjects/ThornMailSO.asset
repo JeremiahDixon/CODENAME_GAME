@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd478e3db48c18e44a124749f551b4b3, type: 3}
+  m_Name: ThornMailSO
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
+  powerupName: Thorn Mail
+  sprite: {fileID: 21300000, guid: 4e2bbb8baf4113b4c952fb73d030c7a3, type: 3}
+  classSpecific: 0
+  usableClasses: []
+  levels:
+  - description: Getting hit releases a burst of thorns around you.
+    effects:
+    - type: 5
+      stat: 0
+      modifierKind: 0
+      amount: 4
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 40
+      radius: 1.6
+  - description: Thorns hit harder and reach further.
+    effects:
+    - type: 5
+      stat: 0
+      modifierKind: 0
+      amount: 5
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 60
+      radius: 1.8
+  - description: Thorns hit harder and reach further.
+    effects:
+    - type: 5
+      stat: 0
+      modifierKind: 0
+      amount: 6
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 85
+      radius: 2.1
+  - description: 'Barbed to the hilt: huge thorn bursts.'
+    effects:
+    - type: 5
+      stat: 0
+      modifierKind: 0
+      amount: 7
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 120
+      radius: 2.5

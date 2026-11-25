@@ -1,44 +1,53 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Health bar UI. Displays the player's Health; holds no health state of its own.</summary>
 public class HealthManager : MonoBehaviour
 {
     [SerializeField] Image healthBar;
-    float healthAmount;
-    int maxHealth;
-    const string HEALTH_BAR_TAG = "HealthBar";
 
-    private void Awake()
+    const string LEGACY_HEALTH_BAR_TAG = "HealthBar";
+
+    Health observed;
+
+    void Awake()
     {
-        
+        if (healthBar == null)
+        {
+            var tagged = GameObject.FindGameObjectWithTag(LEGACY_HEALTH_BAR_TAG);
+            if (tagged != null) healthBar = tagged.GetComponent<Image>();
+            Debug.LogWarning("HealthManager.healthBar is not assigned; found it by tag. Assign it in the inspector.", this);
+        }
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+
+    void OnEnable()
     {
-        maxHealth = GameManager.Instance.MaxPlayerHealth;
-        healthAmount = GameManager.Instance.PlayerHealth;
-        healthBar = GameObject.FindGameObjectWithTag(HEALTH_BAR_TAG).GetComponent<Image>();
+        GameEvents.PlayerSpawned += Observe;
+        // The player may already exist if this UI was enabled after spawning.
+        if (GameManager.Instance != null && GameManager.Instance.Player != null)
+        {
+            Observe(GameManager.Instance.Player);
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    void OnDisable()
     {
-        
+        GameEvents.PlayerSpawned -= Observe;
+        Observe(null);
     }
 
-    public void TakeDamage(float damage){
-        maxHealth = GameManager.Instance.MaxPlayerHealth;
-        healthAmount = GameManager.Instance.PlayerHealth;
-        healthAmount -= damage;
-        healthBar.fillAmount = healthAmount / maxHealth;
+    void Observe(IPlayer player)
+    {
+        if (observed != null) observed.Changed -= Refresh;
+        observed = player?.Health;
+        if (observed == null) return;
+
+        observed.Changed += Refresh;
+        Refresh(observed.Current, observed.Max);
     }
 
-    public void Heal(int amount){
-        maxHealth = GameManager.Instance.MaxPlayerHealth;
-        healthAmount = GameManager.Instance.PlayerHealth;
-        healthAmount += amount;
-        healthAmount = Mathf.Clamp(healthAmount, 0, maxHealth);
-
-        healthBar.fillAmount = healthAmount / maxHealth;
+    void Refresh(int current, int max)
+    {
+        healthBar.fillAmount = max > 0 ? (float)current / max : 0f;
     }
 }

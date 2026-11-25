@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a706f334841967742987a5340ced715c, type: 3}
+  m_Name: CryptSpawner
+  m_EditorClassIdentifier: Assembly-CSharp::MobSpawnerSO
+  tiers:
+  - level: 0
+    prefabs:
+    - {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+    - {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
+    - {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+    poolSizePerPrefab: 25
+    spawnOnTimer: 1
+    initialDelay: 0
+    interval: 0.9
+  - level: 1
+    prefabs:
+    - {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+    - {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+    poolSizePerPrefab: 20
+    spawnOnTimer: 1
+    initialDelay: 12
+    interval: 6
+  - level: 2
+    prefabs:
+    - {fileID: 2310044262355904380, guid: 9aa185886eee23145b9c600a7587aa4d, type: 3}
+    - {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+    poolSizePerPrefab: 12
+    spawnOnTimer: 1
+    initialDelay: 25
+    interval: 15
+  - level: 3
+    prefabs:
+    - {fileID: 6552569215787082959, guid: 57893923bf6a7ed41a4a97f39f692406, type: 3}
+    poolSizePerPrefab: 1
+    spawnOnTimer: 0
+    initialDelay: 0
+    interval: 999
+  - level: 4
+    prefabs:
+    - {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+    poolSizePerPrefab: 10
+    spawnOnTimer: 1
+    initialDelay: 20
+    interval: 18
+  difficulty:
+  - startTime: 30
+    intervals:
+    - level: 0
+      interval: 0.75
+    - level: 1
+      interval: 5
+    - level: 2
+      interval: 12
+  - startTime: 60
+    intervals:
+    - level: 0
+      interval: 0.6
+    - level: 1
+      interval: 4
+    - level: 2
+      interval: 9
+  - startTime: 120
+    intervals:
+    - level: 0
+      interval: 0.5
+    - level: 1
+      interval: 2.5
+    - level: 2
+      interval: 6
+  - startTime: 180
+    intervals:
+    - level: 0
+      interval: 0.4
+    - level: 1
+      interval: 1.2
+    - level: 2
+      interval: 3
+  - startTime: 300
+    intervals:
+    - level: 0
+      interval: 0.35
+    - level: 1
+      interval: 0.7
+    - level: 2
+      interval: 1.5

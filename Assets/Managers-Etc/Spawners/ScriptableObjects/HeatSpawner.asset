@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a706f334841967742987a5340ced715c, type: 3}
+  m_Name: HeatSpawner
+  m_EditorClassIdentifier:
+  tiers:
+  - level: 0
+    prefabs:
+    - {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+    - {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+    poolSizePerPrefab: 30
+    spawnOnTimer: 1
+    initialDelay: 0
+    interval: 0.75
+  - level: 1
+    prefabs:
+    - {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+    poolSizePerPrefab: 30
+    spawnOnTimer: 1
+    initialDelay: 10
+    interval: 10
+  - level: 2
+    prefabs:
+    - {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+    poolSizePerPrefab: 30
+    spawnOnTimer: 1
+    initialDelay: 20
+    interval: 20
+  - level: 3
+    prefabs:
+    - {fileID: 74967740486132380, guid: 8ea82414331a0ed4986c91fa127848bd, type: 3}
+    poolSizePerPrefab: 1
+    spawnOnTimer: 0
+    initialDelay: 29
+    interval: 29
+  difficulty:
+  - startTime: 30
+    intervals:
+    - level: 0
+      interval: 0.7
+    - level: 1
+      interval: 7
+    - level: 2
+      interval: 15
+    - level: 3
+      interval: 25
+  - startTime: 60
+    intervals:
+    - level: 0
+      interval: 0.6
+    - level: 1
+      interval: 6
+    - level: 2
+      interval: 12
+    - level: 3
+      interval: 20
+  - startTime: 120
+    intervals:
+    - level: 0
+      interval: 0.5
+    - level: 1
+      interval: 2
+    - level: 2
+      interval: 5
+    - level: 3
+      interval: 10
+  - startTime: 180
+    intervals:
+    - level: 0
+      interval: 0.4
+    - level: 1
+      interval: 0.5
+    - level: 2
+      interval: 1
+    - level: 3
+      interval: 5
+  - startTime: 300
+    intervals:
+    - level: 0
+      interval: 1
+    - level: 1
+      interval: 0.5
+    - level: 2
+      interval: 1
+    - level: 3
+      interval: 1

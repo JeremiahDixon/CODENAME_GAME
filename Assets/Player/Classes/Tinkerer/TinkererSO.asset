@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e0165caa9374b69ba54206b1d26817, type: 3}
+  m_Name: TinkererSO
+  m_EditorClassIdentifier: Assembly-CSharp::ClassSO
+  className: Tinkerer
+  playerPrefab: {fileID: 5102987955144461129, guid: 47ced78d5b074b143851ab6e3c596b84, type: 3}
+  sprite: {fileID: 21300000, guid: 64676583b486f7c4e899a255a157509a, type: 3}
+  baseHp: 110
+  moveSpeed: 1.9
+  baseAttackStrength: 40
+  startTimeBtwAttack: 1
+  dashSpeed: 2.5
+  dashLength: 0.5
+  dashCooldown: 2.5

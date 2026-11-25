@@ -1,77 +1,100 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Expanding rings of mushrooms that pop up and shrink away. Mushrooms are pooled.</summary>
 public class Shockwave : MonoBehaviour
 {
-    public GameObject mushroomPrefab; // Prefab for the mushroom
-    public int mushroomsPerRing = 8; // Number of mushrooms per ring
-    public int totalRings = 3; // Number of rings to spawn
-    public float initialRadius = 2f; // Radius of the first ring
-    public float radiusIncrement = 2f; // Increase in radius for each subsequent ring
-    public float growthDuration = 1f; // Time for mushrooms to grow
-    public float shrinkDuration = 1f; // Time for mushrooms to shrink
-    public float delayBetweenRings = 0.5f; // Delay before the next ring spawns
+    public GameObject mushroomPrefab;
+    public int mushroomsPerRing = 8;
+    public int totalRings = 3;
+    public float initialRadius = 2f;
+    public float radiusIncrement = 2f;
+    public float growthDuration = 1f;
+    public float shrinkDuration = 1f;
+    public float delayBetweenRings = 0.5f;
 
-    public void TriggerShockwave()
+    readonly Queue<GameObject> pool = new Queue<GameObject>();
+    readonly List<GameObject> created = new List<GameObject>();
+
+    /// <summary>Triggers the shockwave at this object's position.</summary>
+    /// <param name="rings">Number of rings, or -1 for <see cref="totalRings"/>.</param>
+    public void TriggerShockwave(int rings = -1)
     {
-        StartCoroutine(SpawnMushroomRings());
+        StartCoroutine(SpawnMushroomRings(transform.position, rings < 0 ? totalRings : rings));
     }
 
-    private IEnumerator SpawnMushroomRings()
+    IEnumerator SpawnMushroomRings(Vector3 center, int rings)
     {
-        for (int ring = 0; ring < totalRings; ring++)
+        for (int ring = 0; ring < rings; ring++)
         {
             float radius = initialRadius + ring * radiusIncrement;
-
-            // Spawn mushrooms in a ring
-            SpawnRingOfMushrooms(radius);
-
-            // Wait before spawning the next ring
+            for (int i = 0; i < mushroomsPerRing; i++)
+            {
+                float angle = i * Mathf.PI * 2f / mushroomsPerRing;
+                Vector3 position = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius;
+                StartCoroutine(AnimateMushroom(Get(position)));
+            }
             yield return new WaitForSeconds(delayBetweenRings);
         }
     }
 
-    private void SpawnRingOfMushrooms(float radius)
+    GameObject Get(Vector3 position)
     {
-        for (int i = 0; i < mushroomsPerRing; i++)
+        GameObject mushroom;
+        if (pool.Count > 0)
         {
-            // Calculate mushroom position in a circle
-            float angle = i * Mathf.PI * 2f / mushroomsPerRing; // Divide full circle into even segments
-            Vector3 position = transform.position + new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0);
-
-            // Spawn a mushroom
-            GameObject mushroom = Instantiate(mushroomPrefab, position, Quaternion.identity);
-
-            // Handle mushroom growth and shrinking
-            StartCoroutine(AnimateMushroom(mushroom));
+            mushroom = pool.Dequeue();
         }
+        else
+        {
+            mushroom = Instantiate(mushroomPrefab);
+            created.Add(mushroom);
+        }
+        mushroom.transform.position = position;
+        mushroom.transform.localScale = Vector3.zero;
+        mushroom.SetActive(true);
+        return mushroom;
     }
 
-    private IEnumerator AnimateMushroom(GameObject mushroom)
+    IEnumerator AnimateMushroom(GameObject mushroom)
     {
         Transform mushroomTransform = mushroom.transform;
 
-        // Growing phase
         float elapsed = 0f;
         while (elapsed < growthDuration)
         {
             elapsed += Time.deltaTime;
-            float scale = Mathf.Lerp(0f, 1f, elapsed / growthDuration);
-            mushroomTransform.localScale = new Vector3(scale, scale, scale);
+            mushroomTransform.localScale = Vector3.one * Mathf.Lerp(0f, 1f, elapsed / growthDuration);
             yield return null;
         }
 
-        // Shrinking phase
         elapsed = 0f;
         while (elapsed < shrinkDuration)
         {
             elapsed += Time.deltaTime;
-            float scale = Mathf.Lerp(1f, 0f, elapsed / shrinkDuration);
-            mushroomTransform.localScale = new Vector3(scale, scale, scale);
+            mushroomTransform.localScale = Vector3.one * Mathf.Lerp(1f, 0f, elapsed / shrinkDuration);
             yield return null;
         }
 
-        // Destroy the mushroom after shrinking
-        Destroy(mushroom);
+        mushroom.SetActive(false);
+        pool.Enqueue(mushroom);
+    }
+
+    void OnDisable()
+    {
+        // Coroutines stop when the boss is disabled; put every mushroom (including mid-animation ones) back.
+        pool.Clear();
+        foreach (GameObject mushroom in created)
+        {
+            if (mushroom == null) continue;
+            mushroom.SetActive(false);
+            pool.Enqueue(mushroom);
+        }
+    }
+
+    void OnDestroy()
+    {
+        foreach (GameObject mushroom in created) if (mushroom != null) Destroy(mushroom);
     }
 }

@@ -1,425 +1,381 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
-public class MushroomBoss : Enemy
+/// <summary>
+/// The Mushroom Boss. Three phases:
+///  0 Bloom (100-60%): aimed mushroom lines, a spore bomb barrage, mushroom patches that spawn minions.
+///  1 Spore Storm (60-25%): fanned mushroom lines, denser barrages, and a leap slam.
+///  2 Enraged (below 25%): red tint, faster; chained leap slams that land on the player with a
+///    shockwave and a ring of spore bombs, broken up by wide mushroom fans.
+/// Gas clouds drift across the arena throughout, more often in later phases.
+/// </summary>
+public class MushroomBoss : Boss
 {
-    [SerializeField] private float timeBtwAttack;
-    [SerializeField] Transform attackPos;
-    //[SerializeField] float attackRange;
-    public enum BossState {StageOne, StageTwo, StageThree, Transition}
-    public BossState currentBossState {get; private set;}
+    const int ENRAGED_PHASE = 2;
 
-    public enum StageOneAttack {MushroomAttack, SporeBombs, MushroomPatches}
-    public StageOneAttack currentStageOneState {get; private set;}
+    [Header("Mushroom lines")]
+    [SerializeField] GameObject mushroomPrefab;
+    [Tooltip("Seconds between each mushroom along a line.")]
+    [SerializeField] float spawnInterval = 0.125f;
+    [SerializeField] float maxDistance = 20f;
+    [Tooltip("Distance between mushrooms along a line.")]
+    [SerializeField] float spawnOffset = 0.75f;
+    [Tooltip("Where lines and spore bombs come from.")]
+    [SerializeField] Transform ogSpawnPoint;
+    [Tooltip("Degrees between lines in a fan.")]
+    [SerializeField] float fanSpread = 22f;
 
-    public enum StageTwoAttack {Slam}
-    public StageTwoAttack currentStageTwoState {get; private set;}
+    [Header("Spore bombs")]
+    [SerializeField] GameObject sporeBombPrefab;
+    [Tooltip("Length of a barrage in phase 0.")]
+    [SerializeField] float attackDuration = 10f;
+    [SerializeField] float bombSpawnInterval = 0.5f;
+    [Tooltip("How far around the player bombs land; also the minimum spacing between patches.")]
+    [SerializeField] float spawnRadius = 4f;
+    [SerializeField] int sporeRingCount = 8;
 
-    [SerializeField] GameObject gasCloudPrefab; // Assign your gas cloud prefab in the Inspector
-    [SerializeField] int numberOfClouds;    // Number of gas clouds to spawn
+    [Header("Mushroom patches")]
+    [SerializeField] GameObject mushroomPatchPrefab;
+    [Tooltip("Maximum patches alive at once.")]
+    [SerializeField] int maxPatches = 3;
+    [SerializeField] LayerMask terrainLayer;
+    [SerializeField] float terrainCheckRadius = 1f;
 
-    Vector2 screenBoundsMin; // Minimum bounds of the screen in world coordinates
-    Vector2 screenBoundsMax; // Maximum bounds of the screen in world coordinates
+    [Header("Leap slam")]
+    [SerializeField] float jumpHeight = 5f;
+    [SerializeField] float jumpDuration = 1f;
+    [SerializeField] float slamRadius = 2.5f;
+    [SerializeField] int slamDamage = 30;
+    [SerializeField] float slamKnockback = 8f;
 
-    float spawnGas = 5f;
-    float startSpawnGas = 10f;
+    [Header("Gas clouds")]
+    [SerializeField] GameObject gasCloudPrefab;
+    [SerializeField] int numberOfClouds = 5;
+    [Tooltip("Seconds between gas waves, per phase.")]
+    [SerializeField] float[] gasIntervals = { 10f, 8f, 6f };
 
-    float spawnMushrooms = 10f;
-    float startSpawnMushrooms = 4f;
+    [Header("Enrage")]
+    [SerializeField] float enragedSpeedMultiplier = 1.35f;
+    [SerializeField] Color enragedColor = new Color(1f, 0.65f, 0.65f);
 
-    float spawnBombs = 10f;
-    float startSpawnBombs = 25f;
+    const float ARENA_MARGIN = 0.12f;
+    const float HOME_VIEWPORT_X = 0.9f;
+    const int PATCH_PLACEMENT_ATTEMPTS = 30;
+    const float PATCH_MIN_PLAYER_DISTANCE = 2.5f;
 
-    public float slamTime = 10f;
-    public float startSlamTime = 30f;
-
-    public GameObject mushroomPrefab; // Assign your mushroom prefab in the Inspector
-    public float spawnInterval = 0.5f; // Time between spawning mushrooms
-    public float maxDistance = 20f; // Maximum distance for the line
-    public float spawnOffset = 0.75f; // Distance between each mushroom
-    public Transform spawnPoint; // Position from which mushrooms spawn
-    public Transform ogSpawnPoint;
-    private float currentDistance = 0f;
-    int mushroomAttackCount = 0;
-
-    public GameObject sporeBombPrefab; // Prefab of the spore bomb
-    public float attackDuration;// = 30f; // How long the attack lasts
-    public float bombSpawnInterval;// = 1f; // Time between spore bombs
-    public float spawnRadius;// = 2f; // Maximum range around the player for targeting
-
-    public GameObject mushroomPatchPrefab; // Prefab of the spore bomb
-    public int maxPatches = 3;
-    private List<Vector2> spawnedPositions = new List<Vector2>(); // Track positions of spawned patches
-    float spawnPatches = 5f;
-    float startSpawnPatches = 25f;
-    public Tilemap terrainTilemap;
-
-    public float jumpHeight = 5f; // Height of the jump
-    public float jumpDuration = 1f; // Time it takes to complete the jump
-    public Transform groundPosition; // Reference to the ground position
-    private bool isJumping = false;
-
-    public Shockwave theShockwave;
-    public int numberOfShockwaves; // Number of concentric shockwaves
-    public float timeBetweenShockwaves; // Delay between each wave
-
-    CinemachineImpulseSource impulseSource;
-
-    public LayerMask terrainLayer;
-    public float terrainCheckRadius = 1f;
+    Shockwave shockwave;
+    readonly List<GameObject> livePatches = new List<GameObject>();
+    GameObject leapShadow;
+    bool isLeaping;
 
     void Start()
     {
-        currentBossState = BossState.StageOne;
-        currentStageOneState = StageOneAttack.MushroomAttack;
-        CalculateScreenBounds();
-        theShockwave = GetComponent<Shockwave>();
-        impulseSource = GetComponent<CinemachineImpulseSource>();
+        shockwave = GetComponent<Shockwave>();
+    }
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        isLeaping = false;
+        StartCoroutine(GasLoop());
     }
 
     void Update()
     {
-        if(spawnGas <= 0)
-        {
-            SpawnGasClouds();
-            spawnGas = startSpawnGas;
-        }
-        else
-        {
-            spawnGas -= Time.deltaTime;
-        }
+        if (IsDefeated || playerPos == null || isLeaping) return;
 
-        if(playerPos.position.x > transform.position.x && !facingRight)
-        {
-            Flip();
-        }else if(playerPos.position.x < transform.position.x && facingRight)
-        {
-            Flip();
-        }
-        if(currentBossState == BossState.StageOne)
-        {
-            if(playerPos.position.y - anim.transform.position.y > 0.2f || playerPos.position.y - anim.transform.position.y < -0.2f)
-            {
-                anim.transform.position = Vector2.MoveTowards(anim.transform.position, new Vector2(Camera.main.ViewportToWorldPoint(new Vector3(0.9f, playerPos.position.y, 0)).x, playerPos.position.y), currentSpeed * Time.deltaTime);
-            }
+        FacePlayer();
 
-            if(currentStageOneState == StageOneAttack.MushroomAttack)
-            {
-                if(spawnMushrooms <= 0)
-                {
-                    StartCoroutine(SpawnMushrooms());
-                    mushroomAttackCount++;
-                    spawnMushrooms = startSpawnMushrooms;
-                    if(mushroomAttackCount >= 4)
-                    {
-                        currentStageOneState = StageOneAttack.SporeBombs;
-                        mushroomAttackCount = 0;
-                    }
-                }
-                else
-                {
-                    spawnMushrooms -= Time.deltaTime;
-                }
-            }
-            
-            if(currentStageOneState == StageOneAttack.SporeBombs)
-            {
-                if(spawnBombs <= 0)
-                {
-                    StartCoroutine(SporeBombAttack());
-                    spawnBombs = startSpawnBombs;
-                }
-                else
-                {
-                    spawnBombs -= Time.deltaTime;
-                }
-            }
-
-            if(currentStageOneState == StageOneAttack.MushroomPatches)
-            {
-                if(spawnPatches <= 0)
-                {
-                    StartCoroutine(SpawnMushroomPatches());
-                    spawnPatches = startSpawnPatches;
-                }
-                else
-                {
-                    spawnPatches -= Time.deltaTime;
-                }
-            }
-
-        }else if(currentBossState == BossState.StageTwo)
+        // Outside the enraged phase, hover at the right edge tracking the player's height.
+        if (Phase < ENRAGED_PHASE)
         {
-            if(Vector2.Distance(transform.position, Camera.main.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 0))) > 0.1f && !isJumping)
-            {
-                transform.position = Vector2.MoveTowards(transform.position, Camera.main.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 0)), currentSpeed * Time.deltaTime);
-            }else{
-                if(slamTime <= 0)
-                {
-                    StartCoroutine(JumpAndSlam());
-                    slamTime = startSlamTime;
-                }
-                else
-                {
-                    slamTime -= Time.deltaTime;
-                }
-            }
+            Vector3 home = new Vector3(ViewportPoint(HOME_VIEWPORT_X, 0.5f).x, playerPos.position.y, 0f);
+            transform.position = Vector2.MoveTowards(transform.position, home, currentSpeed * Time.deltaTime);
         }
     }
-    
-    void CalculateScreenBounds()
+
+    #region Phases
+
+    protected override IEnumerator RunPhase(int phase)
     {
-        // Get the main camera
-        Camera mainCamera = Camera.main;
+        switch (phase)
+        {
+            case 0: return BloomPhase();
+            case 1: return SporeStormPhase();
+            default: return EnragedPhase();
+        }
+    }
 
-        // Bottom-left corner of the screen in world coordinates
-        Vector3 bottomLeft = mainCamera.ViewportToWorldPoint(new Vector3(0, 0, mainCamera.nearClipPlane));
+    IEnumerator BloomPhase()
+    {
+        yield return new WaitForSeconds(2f);
+        while (true)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                yield return Telegraph(0.4f);
+                yield return MushroomLines(1);
+                yield return new WaitForSeconds(0.8f);
+            }
 
-        // Top-right corner of the screen in world coordinates
-        Vector3 topRight = mainCamera.ViewportToWorldPoint(new Vector3(1, 1, mainCamera.nearClipPlane));
+            yield return Telegraph(0.6f);
+            yield return SporeBarrage(attackDuration, bombSpawnInterval);
+            yield return new WaitForSeconds(1f);
 
-        // Set screen bounds
-        screenBoundsMin = new Vector2(bottomLeft.x, bottomLeft.y);
-        screenBoundsMax = new Vector2(topRight.x, topRight.y);
+            yield return GrowPatches();
+            yield return new WaitForSeconds(2f);
+        }
+    }
+
+    IEnumerator SporeStormPhase()
+    {
+        while (true)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                yield return Telegraph(0.35f);
+                yield return MushroomLines(3);
+                yield return new WaitForSeconds(0.6f);
+            }
+
+            yield return Telegraph(0.5f);
+            yield return SporeBarrage(attackDuration * 0.7f, bombSpawnInterval * 0.6f);
+
+            yield return GrowPatches();
+            yield return new WaitForSeconds(1.5f);
+
+            yield return LeapSlam(shockwaveRings: 2, sporeRing: false);
+            yield return new WaitForSeconds(1.5f);
+        }
+    }
+
+    IEnumerator EnragedPhase()
+    {
+        while (true)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                yield return LeapSlam(shockwaveRings: 3, sporeRing: true);
+                yield return new WaitForSeconds(0.8f);
+            }
+
+            yield return Telegraph(0.3f);
+            yield return MushroomLines(5);
+            yield return new WaitForSeconds(1f);
+        }
+    }
+
+    protected override void OnPhaseEntered(int phase)
+    {
+        if (phase == 1)
+        {
+            SpawnGasClouds(); // The "storm" announces itself.
+        }
+        else if (phase == ENRAGED_PHASE)
+        {
+            restingColor = enragedColor;
+            spriteRenderer.color = restingColor;
+            currentSpeed = speed * enragedSpeedMultiplier;
+        }
+    }
+
+    protected override void OnPhaseInterrupted(int phase)
+    {
+        isLeaping = false;
+        if (leapShadow != null) Destroy(leapShadow);
+    }
+
+    #endregion
+
+    #region Attacks
+
+    /// <summary>Lines of mushrooms erupting toward where the player is now. More lines fan out.</summary>
+    IEnumerator MushroomLines(int lineCount)
+    {
+        Vector2 origin = ogSpawnPoint.position;
+        Vector2 aim = playerPos != null ? ((Vector2)playerPos.position - origin).normalized : Vector2.left;
+        int steps = Mathf.CeilToInt(maxDistance / spawnOffset);
+
+        for (int step = 1; step <= steps; step++)
+        {
+            for (int line = 0; line < lineCount; line++)
+            {
+                float angle = (line - (lineCount - 1) / 2f) * fanSpread;
+                Vector2 position = origin + Rotate(aim, angle) * step * spawnOffset;
+                Instantiate(mushroomPrefab, position, Quaternion.identity);
+            }
+            yield return new WaitForSeconds(spawnInterval);
+        }
+    }
+
+    IEnumerator SporeBarrage(float duration, float interval)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (playerPos != null)
+            {
+                Vector2 target = (Vector2)playerPos.position + Random.insideUnitCircle * spawnRadius;
+                LaunchSporeBomb(ogSpawnPoint.position, target);
+            }
+            elapsed += interval;
+            yield return new WaitForSeconds(interval);
+        }
+    }
+
+    void SporeRing(Vector3 center)
+    {
+        for (int i = 0; i < sporeRingCount; i++)
+        {
+            float angle = i * 360f / sporeRingCount;
+            Vector2 target = (Vector2)center + Rotate(Vector2.right, angle) * spawnRadius * 0.75f;
+            LaunchSporeBomb(center, target);
+        }
+    }
+
+    void LaunchSporeBomb(Vector3 from, Vector2 target)
+    {
+        GameObject bomb = Instantiate(sporeBombPrefab, from, Quaternion.identity);
+        bomb.GetComponent<SporeBomb>().Initialize(target);
+    }
+
+    /// <summary>Grows patches until <see cref="maxPatches"/> are alive, spaced apart and away from terrain.</summary>
+    IEnumerator GrowPatches()
+    {
+        livePatches.RemoveAll(patch => patch == null);
+
+        while (livePatches.Count < maxPatches)
+        {
+            if (!TryFindPatchPosition(out Vector2 position)) yield break; // Arena too crowded; try again next cycle.
+            livePatches.Add(Instantiate(mushroomPatchPrefab, position, Quaternion.identity));
+            yield return new WaitForSeconds(0.3f);
+        }
+    }
+
+    bool TryFindPatchPosition(out Vector2 position)
+    {
+        // Try with full terrain clearance first, then relax it so placement can't stall the fight.
+        foreach (float terrainClearance in new[] { terrainCheckRadius, terrainCheckRadius * 0.5f })
+        {
+            for (int attempt = 0; attempt < PATCH_PLACEMENT_ATTEMPTS; attempt++)
+            {
+                position = new Vector2(Random.Range(0.15f, 0.85f), Random.Range(0.15f, 0.85f));
+                position = ViewportPoint(position.x, position.y);
+                if (IsValidPatchPosition(position, terrainClearance)) return true;
+            }
+        }
+        position = default;
+        return false;
+    }
+
+    bool IsValidPatchPosition(Vector2 position, float terrainClearance)
+    {
+        foreach (GameObject patch in livePatches)
+        {
+            if (Vector2.Distance(patch.transform.position, position) < spawnRadius) return false;
+        }
+        if (playerPos != null && Vector2.Distance(playerPos.position, position) < PATCH_MIN_PLAYER_DISTANCE) return false;
+        return Physics2D.OverlapCircle(position, terrainClearance, terrainLayer) == null;
+    }
+
+    /// <summary>
+    /// Leaps onto where the player is standing. A shadow marks the landing spot while the boss
+    /// telegraphs; landing hurts anyone in the slam radius and sends out a shockwave.
+    /// </summary>
+    IEnumerator LeapSlam(int shockwaveRings, bool sporeRing)
+    {
+        if (playerPos == null) yield break;
+
+        Vector3 start = transform.position;
+        Vector3 target = ClampToArena(playerPos.position, ARENA_MARGIN);
+        leapShadow = CreateShadow(target);
+
+        yield return Telegraph(0.6f);
+
+        isLeaping = true;
+        float elapsed = 0f;
+        while (elapsed < jumpDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / jumpDuration);
+            transform.position = Vector3.Lerp(start, target, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * jumpHeight;
+            if (leapShadow != null) leapShadow.transform.localScale = ShadowScale(Mathf.Lerp(0.5f, 1f, t));
+            yield return null;
+        }
+
+        transform.position = target;
+        if (leapShadow != null) Destroy(leapShadow);
+        isLeaping = false;
+
+        SlamImpact(shockwaveRings, sporeRing);
+        yield return new WaitForSeconds(0.4f);
+    }
+
+    void SlamImpact(int shockwaveRings, bool sporeRing)
+    {
+        Shake(0.5f);
+        if (shockwave != null) shockwave.TriggerShockwave(shockwaveRings);
+        if (sporeRing) SporeRing(transform.position);
+
+        if (player != null && Vector2.Distance(playerPos.position, transform.position) <= slamRadius)
+        {
+            player.TakeDamage(slamDamage);
+            player.ApplyKnockback(playerPos.position - transform.position, slamKnockback, 0.2f);
+        }
+    }
+
+    GameObject CreateShadow(Vector3 position)
+    {
+        var shadow = new GameObject("MushroomBoss Shadow");
+        shadow.transform.position = position;
+        shadow.transform.localScale = ShadowScale(0.5f);
+
+        var shadowRenderer = shadow.AddComponent<SpriteRenderer>();
+        shadowRenderer.sprite = spriteRenderer.sprite;
+        shadowRenderer.color = new Color(0f, 0f, 0f, 0.35f);
+        shadowRenderer.sortingLayerID = spriteRenderer.sortingLayerID;
+        shadowRenderer.sortingOrder = spriteRenderer.sortingOrder - 1;
+        return shadow;
+    }
+
+    Vector3 ShadowScale(float size)
+    {
+        Vector3 bossScale = transform.localScale;
+        return new Vector3(Mathf.Abs(bossScale.x) * size, Mathf.Abs(bossScale.y) * size * 0.35f, 1f);
+    }
+
+    #endregion
+
+    #region Gas clouds
+
+    IEnumerator GasLoop()
+    {
+        yield return new WaitForSeconds(5f);
+        while (true)
+        {
+            SpawnGasClouds();
+            yield return new WaitForSeconds(gasIntervals[Mathf.Min(Phase, gasIntervals.Length - 1)]);
+        }
     }
 
     void SpawnGasClouds()
     {
+        Vector3 min = ViewportPoint(0f, 0f);
+        Vector3 max = ViewportPoint(1f, 1f);
         for (int i = 0; i < numberOfClouds; i++)
         {
-            // Randomly choose a position within the screen bounds
-            Vector2 randomPosition = new Vector2(
-                Random.Range(screenBoundsMin.x, screenBoundsMax.x),
-                Random.Range(screenBoundsMin.y, screenBoundsMax.y)
-            );
-
-            // Instantiate the gas cloud at the random position
-            GameObject gasCloud = Instantiate(gasCloudPrefab, randomPosition, Quaternion.identity);
-
-            // Initialize the gas cloud's movement
-            GasCloud gasCloudScript = gasCloud.GetComponent<GasCloud>();
-            if (gasCloudScript != null)
-            {
-                gasCloudScript.Initialize(8f, Random.Range(1f, 2f));
-            }
+            Vector2 position = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
+            GameObject cloud = Instantiate(gasCloudPrefab, position, Quaternion.identity);
+            if (cloud.TryGetComponent(out GasCloud gas)) gas.Initialize(8f, Random.Range(1f, 2f));
         }
     }
 
-    IEnumerator SpawnMushrooms()
+    #endregion
+
+    void OnDrawGizmosSelected()
     {
-        while (currentDistance < maxDistance)
-        {
-            // Spawn a mushroom
-            Instantiate(mushroomPrefab, spawnPoint.position, Quaternion.identity);
-
-            // Move the spawn point forward by the offset
-            spawnPoint.position += -spawnPoint.right * spawnOffset;
-
-            currentDistance += spawnOffset;
-
-            // Wait before spawning the next mushroom
-            yield return new WaitForSeconds(spawnInterval);
-        }
-
-        // Reset for the next attack cycle
-        currentDistance = 0f;
-        spawnPoint.position = ogSpawnPoint.position; // Reset spawn point to boss position
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, slamRadius);
     }
-
-    private IEnumerator SporeBombAttack()
-    {
-        float elapsedTime = 0f;
-
-        while (elapsedTime < attackDuration)
-        {
-            // Pick a random point near the player
-            Vector2 targetPosition = playerPos.position + (Vector3)Random.insideUnitCircle * spawnRadius;
-
-            // Spawn the spore bomb
-            GameObject sporeBomb = Instantiate(sporeBombPrefab, ogSpawnPoint.position, Quaternion.identity);
-            sporeBomb.GetComponent<SporeBomb>().Initialize(targetPosition);
-
-            // Wait for the next spawn
-            elapsedTime += bombSpawnInterval;
-            yield return new WaitForSeconds(bombSpawnInterval);
-        }
-
-        currentStageOneState = StageOneAttack.MushroomPatches;
-        spawnBombs = startSpawnBombs;
-    }
-
-    IEnumerator SpawnMushroomPatches()
-    {
-        int patchesSpawned = 0;
-
-        while (patchesSpawned < maxPatches)
-        {
-            Vector2 spawnPosition = GetRandomPositionWithinCamera();
-
-            if (IsPositionValid(spawnPosition))
-            {
-                Instantiate(mushroomPatchPrefab, spawnPosition, Quaternion.identity);
-                spawnedPositions.Add(spawnPosition);
-                patchesSpawned++;
-            }
-
-            yield return null; // Wait for the next frame before attempting another spawn
-        }
-        currentStageOneState = StageOneAttack.MushroomAttack;
-        spawnPatches = startSpawnPatches;
-    }
-
-    Vector2 GetRandomPositionWithinCamera()
-    {
-        // Get camera bounds in world space
-        Vector3 bottomLeft = Camera.main.ViewportToWorldPoint(new Vector3(0.15f, 0.15f, 0));
-        Vector3 topRight = Camera.main.ViewportToWorldPoint(new Vector3(0.85f, 0.85f, 0));
-
-        // Generate random position within the camera bounds
-        float x = Random.Range(bottomLeft.x, topRight.x);
-        float y = Random.Range(bottomLeft.y, topRight.y);
-
-        return new Vector2(x, y);
-    }
-
-    bool IsPositionValid(Vector2 position)
-    {
-        // Check if the position is far enough from existing patches
-        foreach (Vector2 existingPosition in spawnedPositions)
-        {
-            if (Vector2.Distance(existingPosition, position) < spawnRadius)
-            {
-                return false;
-            }
-        }
-
-        // Check if the position is on or near a terrain tile
-        if (IsNearTerrain(position))
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    // bool IsPositionOnTerrain(Vector2 position)
-    // {
-    //     // Convert the radius of the object to a range of checks around the position
-    //     float checkRadius = spawnRadius; // Adjust as needed for your object's actual size
-
-    //     // Iterate through a series of angles to check points around the position
-    //     int checkPoints = 12; // Number of points to check (more = finer precision)
-    //     for (int i = 0; i < checkPoints; i++)
-    //     {
-    //         // Calculate the angle for this check point
-    //         float angle = i * Mathf.PI * 2f / checkPoints;
-
-    //         // Determine the offset position at this angle and radius
-    //         Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * checkRadius;
-    //         Vector2 checkPosition = position + offset;
-
-    //         // Convert the position to a cell position in the tilemap
-    //         Vector3Int cellPosition = terrainTilemap.WorldToCell(checkPosition);
-
-    //         // Check if there is a terrain tile at the offset position
-    //         if (terrainTilemap.HasTile(cellPosition))
-    //         {
-    //             return true; // If any point within the radius hits a terrain tile, the position is invalid
-    //         }
-    //     }
-
-    //     return false; // No terrain tiles within the radius
-    // }
-
-    bool IsNearTerrain(Vector2 position)
-    {
-        return Physics2D.OverlapCircle(position, terrainCheckRadius, terrainLayer) != null;
-    }
-
-    override public void TakeDamage (int damage)
-    {
-        hp -= damage;
-        if(damagedClips.Length > 0)
-        {
-            int randInt = Random.Range(0, damagedClips.Length);
-            SoundManager.Instance.PlaySoundEffect(damagedClips[randInt], transform, _soundFxVolume);
-        }
-        if(hp <= maxHp * 0.25f)
-        {
-            currentBossState = BossState.StageTwo;
-            currentStageTwoState = StageTwoAttack.Slam;
-        }
-        if (hp <= 0)
-        {
-            playManager.IncreaseScore(scoreValue);
-            if (loot.Length > 0)
-            {
-                float randomInt = Random.Range(0f, 100.0f);
-                dropLoot(randomInt);
-            }
-            GetComponent<SpriteRenderer>().color = Color.white;
-            currentSpeed = speed;
-            hp = maxHp;
-            foreach (Projectile projectile in GetComponentsInChildren<Projectile>().ToList())
-            {
-                projectile.gameObject.transform.parent = null;
-                projectile.gameObject.SetActive(false);
-            }
-            ms.RequeueMob(this.gameObject);
-            GameManager.Instance.GameWin();
-        }
-    }
-
-    IEnumerator JumpAndSlam()
-    {
-        isJumping = true;
-
-        Vector3 startPosition = transform.position;
-        Vector3 peakPosition = new Vector3(startPosition.x, groundPosition.position.y + jumpHeight, startPosition.z);
-
-        float elapsed = 0f;
-        float halfDuration = jumpDuration / 2;
-
-        // Jumping up (Stronger ease-out for a faster start)
-        while (elapsed < halfDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / halfDuration;
-            float easedT = 1 - Mathf.Cos(t * Mathf.PI * 0.5f);  // Faster start, slower stop
-            transform.position = Vector3.Lerp(startPosition, peakPosition, easedT);
-            yield return null;
-        }
-
-        // Slamming down (Stronger ease-in for a slower start and super-fast finish)
-        elapsed = 0f;
-        while (elapsed < halfDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / halfDuration;
-            float easedT = Mathf.Pow(t, 2f);  // Higher exponent makes the slam finish even faster
-            transform.position = Vector3.Lerp(peakPosition, startPosition, easedT);
-            yield return null;
-        }
-
-        SlamImpact();
-        isJumping = false;
-    }
-
-    private void SlamImpact()
-    {
-        Debug.Log("Boss slammed into the ground!");
-        impulseSource.GenerateImpulse(new Vector3(-0.5f, -0.5f, 0));
-        CreateShockwaves();
-    }
-
-    private void CreateShockwaves()
-    {
-        theShockwave.GetComponent<Shockwave>().TriggerShockwave();
-        Debug.Log("Shockwave triggered!");
-    }
-
 }

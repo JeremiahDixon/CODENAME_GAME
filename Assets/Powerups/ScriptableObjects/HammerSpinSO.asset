@@ -16,5 +16,81 @@ MonoBehaviour:
   sprite: {fileID: 21301764, guid: 4e799e9a72d583c4ebba9f2e35c2a5f4, type: 3}
   classSpecific: 0
   usableClasses: []
-  description: Hammer spins around you and damages enemies.
-  maxPowerupLevel: 7
+  levels:
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 1
+      damage: 20
+      radius: 1.25
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 2
+      damage: 30
+      radius: 1.25
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 3
+      damage: 30
+      radius: 1.5
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 4
+      damage: 40
+      radius: 1.5
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 4
+      damage: 50
+      radius: 1.75
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 5
+      damage: 60
+      radius: 1.75
+  - description: Hammer spins around you and damages enemies.
+    effects:
+    - type: 3
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 8273536398780402209, guid: 51a4542742e2d472c8f76121c4fc26de, type: 3}
+      sprite: {fileID: 0}
+      count: 6
+      damage: 70
+      radius: 2

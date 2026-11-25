@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+
+/// <summary>
+/// All of the player's numeric stats for the current run, built from a ClassSO.
+/// Powerups and buffs change stats by adding modifiers, never by overwriting values.
+/// </summary>
+public class PlayerStats
+{
+    readonly Dictionary<StatType, Stat> stats = new Dictionary<StatType, Stat>();
+
+    public PlayerStats(ClassSO classSo)
+    {
+        Set(StatType.MoveSpeed, classSo.moveSpeed);
+        Set(StatType.DashSpeed, classSo.dashSpeed);
+        Set(StatType.DashLength, classSo.dashLength);
+        Set(StatType.DashCooldown, classSo.dashCooldown);
+        Set(StatType.AttackCooldown, classSo.startTimeBtwAttack);
+        Set(StatType.AttackStrength, classSo.baseAttackStrength);
+        Set(StatType.DamageMultiplier, 1f);
+        Set(StatType.ProjectileCount, 1f);
+        Set(StatType.FreezeTimeBonus, 0f);
+        Set(StatType.AttackSpeed, 1f);
+        Set(StatType.Armor, 0f);
+        Set(StatType.LifestealChance, 0f);
+        Set(StatType.PickupRadiusMultiplier, 1f);
+        Set(StatType.LootChanceMultiplier, 1f);
+    }
+
+    /// <summary>Scales a base cooldown by attack speed.</summary>
+    public float ScaleCooldown(float baseCooldown) => baseCooldown / System.Math.Max(0.1f, Get(StatType.AttackSpeed));
+
+    public Stat this[StatType type] => stats[type];
+
+    public float Get(StatType type) => stats[type].Value;
+
+    public void AddModifier(StatType type, StatModifier modifier) => stats[type].AddModifier(modifier);
+
+    public void RemoveModifiersFromSource(StatType type, object source) => stats[type].RemoveModifiersFromSource(source);
+
+    /// <summary>Applies the damage multiplier to a base damage value.</summary>
+    public int ScaleDamage(int baseDamage) =>
+        (int)System.Math.Round(baseDamage * Get(StatType.DamageMultiplier), System.MidpointRounding.AwayFromZero);
+
+    void Set(StatType type, float baseValue) => stats[type] = new Stat(baseValue);
+}

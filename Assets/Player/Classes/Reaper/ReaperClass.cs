@@ -1,0 +1,79 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Reaper passives and secondary ability.
+///  - Soul Harvest (passive): each kill has a chance to free a soul that hunts and bursts on enemies.
+///  - Soul Storm (melee/secondary button): unleash a ring of souls at once, on a cooldown.
+/// The primary attack is the ScytheThrow weapon.
+/// </summary>
+public class ReaperClass : MonoBehaviour
+{
+    const string ACTION_MAP = "Player";
+    const string SECONDARY_ACTION = "SwordAttack";
+
+    [SerializeField] GameObject soulPrefab;
+    [Range(0f, 1f)]
+    [SerializeField] float soulChanceOnKill = 0.25f;
+    [SerializeField] int soulDamage = 30;
+    [Header("Soul Storm")]
+    [SerializeField] int stormSouls = 6;
+    [SerializeField] float stormCooldown = 7f;
+    [SerializeField] Color readyFlash = new Color(0.6f, 0.95f, 1f, 0.5f);
+
+    IPlayer player;
+    InputAction secondary;
+    float cooldown;
+    bool wasReady = true;
+
+    void Awake()
+    {
+        player = GetComponent<IPlayer>();
+        var input = GetComponent<PlayerInput>();
+        if (input != null) secondary = input.actions.FindActionMap(ACTION_MAP).FindAction(SECONDARY_ACTION);
+    }
+
+    void OnEnable() => GameEvents.EnemyKilled += OnEnemyKilled;
+
+    void OnDisable() => GameEvents.EnemyKilled -= OnEnemyKilled;
+
+    void OnEnemyKilled(Enemy enemy)
+    {
+        if (Random.value < soulChanceOnKill) SpawnSoul(enemy.transform.position);
+    }
+
+    void Update()
+    {
+        if (!GameManager.IsPlaying || player == null || player.Health.IsDead) return;
+
+        if (cooldown > 0f)
+        {
+            cooldown -= Time.deltaTime;
+            wasReady = false;
+            return;
+        }
+
+        if (!wasReady)
+        {
+            wasReady = true;
+            FxUtil.Burst(transform.position, 0.6f, readyFlash, 0.25f, ringOnly: true); // "ready" cue
+        }
+
+        if (secondary != null && secondary.WasPressedThisFrame())
+        {
+            cooldown = player.Stats.ScaleCooldown(stormCooldown);
+            for (int i = 0; i < stormSouls; i++)
+            {
+                float angle = i * Mathf.PI * 2f / stormSouls;
+                SpawnSoul(transform.position + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.5f);
+            }
+            FxUtil.Burst(transform.position, 1.2f, readyFlash, 0.35f);
+        }
+    }
+
+    void SpawnSoul(Vector3 position)
+    {
+        if (soulPrefab == null) return;
+        PrefabPool.Get<WanderingSoul>(soulPrefab, position).Launch(player, soulDamage);
+    }
+}

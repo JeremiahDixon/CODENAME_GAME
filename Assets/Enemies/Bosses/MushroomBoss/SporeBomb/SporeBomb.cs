@@ -39,7 +39,6 @@ public class SporeBomb : MonoBehaviour
         int minBounces = 1; // Minimum number of bounces
         int maxBounces = 6; // Maximum number of bounces
         int bounceCount = Mathf.Clamp(Mathf.FloorToInt(totalDistance / 2f), minBounces, maxBounces); // Number of major bounces
-        Debug.Log("bounceCount: " + bounceCount);
         if(bounceCount <= 1)
         {
             bounceHeight = 2;
@@ -125,12 +124,7 @@ public class SporeBomb : MonoBehaviour
         {
             hit.GetComponent<IPlayer>()?.TakeDamage(damage);
         }
-        bool idk = true;
-        while (idk)
-        {
-            idk = false;
-            yield return new WaitForSeconds(3);
-        }
+        yield return new WaitForSeconds(3); // Let the gas linger before cleaning up.
         Destroy(gameObject);
     }
 

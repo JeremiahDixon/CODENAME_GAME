@@ -108,12 +108,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddb1d77eab2d94b1a9ad2f8ef05151a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shotPoint: {fileID: 5641585737674205126}
-  arrow: {fileID: 3090291246410387136, guid: 055c20d3ee5194f51b3bfddc791f32ee, type: 3}
+  firePoint: {fileID: 5641585737674205126}
+  projectilePrefab: {fileID: 3090291246410387136, guid: 055c20d3ee5194f51b3bfddc791f32ee, type: 3}
   launchForce: 10
-  playerControls: {fileID: 0}
   timeBtwAttack: 0
   startTimeBtwAttack: 0.75
+  weaponGraphic: {fileID: 4156342154493120111}
 --- !u!1 &6248635425898897705
 GameObject:
   m_ObjectHideFlags: 0

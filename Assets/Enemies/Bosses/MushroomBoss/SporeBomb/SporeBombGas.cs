@@ -9,7 +9,6 @@ public class SporeBombGas : MonoBehaviour
     {
         if(other.gameObject.CompareTag("Player"))
         {
-            //Debug.Log("PLAYER IN CLOUD");
             if(poisonDOT <= 0)
             {
                 other.gameObject.GetComponent<IPlayer>().TakeDamage(damage);

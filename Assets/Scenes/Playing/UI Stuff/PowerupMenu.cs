@@ -1,174 +1,177 @@
-using UnityEngine.UI;
-using UnityEngine;
-using TMPro;
-using System.Linq;
 using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
+/// <summary>
+/// Level-up menu: offers up to three random powerups and applies the chosen one.
+/// Tracks each powerup's level for the current run. Option buttons call PowerupSelected(1..3).
+/// </summary>
 public class PowerupMenu : MonoBehaviour
 {
-    GameObject healthManager;
-    GameObject option1;
-    GameObject option2;
-    GameObject option3;
-    public GameObject[] allPowerups;
-    public List<GameObject> possiblePowerups;
-    List<GameObject> randomPowerups;
+    [Tooltip("Powerups that can be offered in this level.")]
+    [SerializeField] PowerupSO[] powerups;
+    [Tooltip("The option buttons, in order. Each needs an Image and a TextMeshProUGUI child.")]
+    [SerializeField] GameObject[] optionSlots;
+    [Tooltip("Option selected when the menu opens with a gamepad connected.")]
     [SerializeField] GameObject _powerupMenuFirst;
-    [SerializeField] private PlaySystemManager playSystemManager;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    static readonly string[] LEGACY_OPTION_NAMES = { "Option1", "Option2", "Option3" };
+
+    readonly Dictionary<PowerupSO, int> levels = new Dictionary<PowerupSO, int>();
+    readonly List<PowerupSO> available = new List<PowerupSO>();
+    readonly List<PowerupSO> offered = new List<PowerupSO>();
+    int pendingLevelUps;
+    bool isOpen;
+
+    void Awake()
+    {
+        if (optionSlots == null || optionSlots.Length == 0)
+        {
+            optionSlots = new GameObject[LEGACY_OPTION_NAMES.Length];
+            for (int i = 0; i < LEGACY_OPTION_NAMES.Length; i++)
+            {
+                Transform slot = FindDeep(transform, LEGACY_OPTION_NAMES[i]);
+                optionSlots[i] = slot != null ? slot.gameObject : null;
+            }
+            Debug.LogWarning("PowerupMenu.optionSlots is not assigned; found the options by name. Assign them in the inspector.", this);
+        }
+    }
+
+    void OnEnable()
+    {
+        GameEvents.LevelUp += OnLevelUp;
+    }
+
+    void OnDisable()
+    {
+        GameEvents.LevelUp -= OnLevelUp;
+    }
+
     void Start()
     {
-        if (playSystemManager != null)
+        IPlayer player = GameManager.Instance != null ? GameManager.Instance.Player : null;
+        ClassSO playerClass = player?.Class;
+
+        foreach (PowerupSO powerup in powerups)
         {
-            playSystemManager.OnLevelUp += PowerUp;
-        }
-        healthManager = GameObject.Find("HealthCanvas");
-        foreach (GameObject powerup in allPowerups)
-        {
-            if( !powerup.GetComponent<Powerup>().powerupSO.classSpecific )
+            if (powerup != null && powerup.MaxLevel > 0 && powerup.IsAvailableFor(playerClass))
             {
-                possiblePowerups.Add(Instantiate(powerup, transform.position, transform.rotation));
-            }else if(powerup.GetComponent<Powerup>().powerupSO.usableClasses.Contains(GameManager.Instance.currentClassSo))
-            {
-                possiblePowerups.Add(Instantiate(powerup, transform.position, transform.rotation));
+                available.Add(powerup);
+                levels[powerup] = 0;
             }
         }
     }
 
-    private void OnDestroy()
+    void OnLevelUp(int newLevel)
     {
-        if (playSystemManager != null)
-        {
-            playSystemManager.OnLevelUp -= PowerUp;
-        }
+        pendingLevelUps++;
+        if (!isOpen) TryOpen();
     }
 
-    // Update is called once per frame
-    void Update()
+    void TryOpen()
     {
-
-    }
-
-    public void PowerUp(int level)
-    {
-        GameManager.Instance.PoweringUp();
-        Time.timeScale = 0;
-        Debug.Log("Powerup enabled!");
-        healthManager.SetActive(false);
-
-        foreach (Transform child in transform) {
-            child.gameObject.SetActive(true);
-            foreach (Transform childschild in child.transform){
-                childschild.gameObject.SetActive(true);
-            }
-        }
-        
-        option1 = GameObject.Find("Option1");
-        option2 = GameObject.Find("Option2");
-        option3 = GameObject.Find("Option3");
-
-        if(randomPowerups != null)
+        if (pendingLevelUps == 0) return;
+        if (available.Count == 0)
         {
-            randomPowerups.Clear();
-        }
-        randomPowerups = GetRandomPowerups(3);
-
-        if(randomPowerups.Count >= 1)
-        {
-            option1.GetComponent<Image>().sprite = randomPowerups[0].GetComponent<Powerup>().sprite;
-            option1.GetComponentInChildren<TextMeshProUGUI>().text = randomPowerups[0].GetComponent<Powerup>().powerupName + " : " + randomPowerups[0].GetComponent<Powerup>().description + 
-                " : " + randomPowerups[0].GetComponent<Powerup>().powerupLevel + " out of " + randomPowerups[0].GetComponent<Powerup>().maxPowerupLevel;
+            pendingLevelUps = 0; // Everything is maxed out.
+            return;
         }
 
-        if(randomPowerups.Count >= 2)
-        {
-            option2.GetComponent<Image>().sprite = randomPowerups[1].GetComponent<Powerup>().sprite;
-            option2.GetComponentInChildren<TextMeshProUGUI>().text = randomPowerups[1].GetComponent<Powerup>().powerupName + " : " + randomPowerups[1].GetComponent<Powerup>().description + 
-                " : " + randomPowerups[1].GetComponent<Powerup>().powerupLevel + " out of " + randomPowerups[1].GetComponent<Powerup>().maxPowerupLevel;
+        pendingLevelUps--;
+        isOpen = true;
+        GameManager.Instance.BeginPowerupSelection();
+        SetHudVisible(false);
+        SetMenuVisible(true);
 
-        }else if(option2.activeInHierarchy)
+        PickRandomOffers(optionSlots.Length);
+        for (int i = 0; i < optionSlots.Length; i++)
         {
-            option2.SetActive(false);
+            GameObject slot = optionSlots[i];
+            if (slot == null) continue;
+
+            bool hasOffer = i < offered.Count;
+            slot.SetActive(hasOffer);
+            if (!hasOffer) continue;
+
+            PowerupSO powerup = offered[i];
+            int level = levels[powerup];
+            slot.GetComponent<Image>().sprite = powerup.sprite;
+            slot.GetComponentInChildren<TextMeshProUGUI>().text =
+                $"{powerup.powerupName} : {powerup.levels[level].description} : {level} out of {powerup.MaxLevel}";
         }
 
-        if(randomPowerups.Count >= 3)
-        {
-            option3.GetComponent<Image>().sprite = randomPowerups[2].GetComponent<Powerup>().sprite;
-            option3.GetComponentInChildren<TextMeshProUGUI>().text = randomPowerups[2].GetComponent<Powerup>().powerupName + " : " + randomPowerups[2].GetComponent<Powerup>().description + 
-                " : " + randomPowerups[2].GetComponent<Powerup>().powerupLevel + " out of " + randomPowerups[2].GetComponent<Powerup>().maxPowerupLevel;
-        }else if(option3.activeInHierarchy)
-        {
-            option3.SetActive(false);
-        }
-
-        if(Gamepad.current != null)
+        if (Gamepad.current != null)
         {
             EventSystem.current.SetSelectedGameObject(_powerupMenuFirst);
         }
     }
 
-    List<GameObject> GetRandomPowerups(int count)
+    void PickRandomOffers(int count)
     {
-        // Ensure we don't request more items than available
-        if (possiblePowerups.Count < count)
+        offered.Clear();
+        var candidates = new List<PowerupSO>(available);
+        while (offered.Count < count && candidates.Count > 0)
         {
-            Debug.LogWarning("Requested more items than available in the list.");
-            count = possiblePowerups.Count;
+            int index = Random.Range(0, candidates.Count);
+            offered.Add(candidates[index]);
+            candidates.RemoveAt(index);
         }
-
-        // Create a temporary list to store the indices
-        List<int> indices = new List<int>();
-        while (indices.Count < count)
-        {
-            int randomIndex = Random.Range(0, possiblePowerups.Count);
-            if (!indices.Contains(randomIndex))
-            {
-                indices.Add(randomIndex);
-            }
-        }
-
-        // Use the selected indices to pick the GameObjects
-        List<GameObject> selectedItems = new List<GameObject>();
-        foreach (int index in indices)
-        {
-            selectedItems.Add(possiblePowerups[index]);
-        }
-
-        return selectedItems;
     }
 
-    public void PowerupSelected(int powerup)
+    /// <summary>Called by the option buttons with 1, 2 or 3.</summary>
+    public void PowerupSelected(int option)
     {
-        if(powerup == 1){
-            randomPowerups[0].GetComponent<Powerup>().PowerupSelected();
-            if(randomPowerups[0].GetComponent<Powerup>().powerupLevel >= randomPowerups[0].GetComponent<Powerup>().maxPowerupLevel)
-            {
-                possiblePowerups.Remove(randomPowerups[0]);
-            }
-        }else if(powerup ==2){
-            randomPowerups[1].GetComponent<Powerup>().PowerupSelected();
-            if(randomPowerups[1].GetComponent<Powerup>().powerupLevel >= randomPowerups[1].GetComponent<Powerup>().maxPowerupLevel)
-            {
-                possiblePowerups.Remove(randomPowerups[1]);
-            }
-        }else if(powerup == 3){
-            randomPowerups[2].GetComponent<Powerup>().PowerupSelected();
-            if(randomPowerups[2].GetComponent<Powerup>().powerupLevel >= randomPowerups[2].GetComponent<Powerup>().maxPowerupLevel)
-            {
-                possiblePowerups.Remove(randomPowerups[2]);
-            }
-        }
-        foreach (Transform child in transform) {
-            child.gameObject.SetActive(false);
-            foreach (Transform childschild in child.transform){
-                childschild.gameObject.SetActive(false);
-            }
-        }
-        healthManager.SetActive(true);
-        Time.timeScale = 1;
+        int index = option - 1;
+        if (!isOpen || index < 0 || index >= offered.Count) return;
+
+        PowerupSO powerup = offered[index];
+        int level = levels[powerup];
+        powerup.ApplyLevel(level, GameManager.Instance.Player);
+        levels[powerup] = level + 1;
+        if (levels[powerup] >= powerup.MaxLevel) available.Remove(powerup);
+
+        Close();
+        TryOpen(); // Another level-up may have happened while the menu was open.
+    }
+
+    void Close()
+    {
+        isOpen = false;
+        SetMenuVisible(false);
+        SetHudVisible(true);
         EventSystem.current.SetSelectedGameObject(null);
-        GameManager.Instance.DonePoweringUp();
+        GameManager.Instance.EndPowerupSelection();
+    }
+
+    void SetMenuVisible(bool visible)
+    {
+        foreach (Transform child in transform)
+        {
+            child.gameObject.SetActive(visible);
+            foreach (Transform grandchild in child)
+            {
+                grandchild.gameObject.SetActive(visible);
+            }
+        }
+    }
+
+    static void SetHudVisible(bool visible)
+    {
+        var context = GameplayContext.Current;
+        if (context != null && context.HudRoot != null) context.HudRoot.SetActive(visible);
+    }
+
+    static Transform FindDeep(Transform parent, string childName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == childName) return child;
+            Transform found = FindDeep(child, childName);
+            if (found != null) return found;
+        }
+        return null;
     }
 }

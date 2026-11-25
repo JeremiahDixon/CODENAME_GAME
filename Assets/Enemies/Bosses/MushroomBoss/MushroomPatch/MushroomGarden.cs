@@ -2,150 +2,97 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class MushroomGarden : MonoBehaviour
+/// <summary>
+/// A patch of mushrooms (children) that periodically spawns enemies while any mushroom survives.
+/// Acts as the pool for the enemies it spawns.
+/// </summary>
+public class MushroomGarden : MonoBehaviour, IEnemyPool
 {
-    public GameObject enemyPrefab; // The enemy prefab to spawn
-    public Transform spawnPoint; // The point where enemies will spawn
-    public float spawnInterval = 0.5f; // Time interval between each spawn (half second)
-    public float spawnDurationFactor = 1f; // Factor to scale spawn duration based on mushrooms left
-    public float spawnCycleInterval = 30f; // Time between each spawn cycle (in seconds)
+    public GameObject enemyPrefab;
+    public Transform spawnPoint;
+    [Tooltip("Time between each enemy spawned during a burst.")]
+    public float spawnInterval = 0.5f;
+    [Tooltip("Seconds of spawning per remaining mushroom.")]
+    public float spawnDurationFactor = 1f;
+    [Tooltip("Time between spawn bursts.")]
+    public float spawnCycleInterval = 30f;
 
-    private Queue<GameObject> pool = new Queue<GameObject>(); // The object pool for enemies
-    private List<GameObject> activeEnemies = new List<GameObject>(); // List of active spawned enemies
-    int initialCount = 15;
+    const int INITIAL_POOL_SIZE = 15;
+    const float CHILD_ACTIVATION_DELAY = 0.1f;
+    const float BURST_WARMUP = 2f;
+
+    readonly Queue<Enemy> pool = new Queue<Enemy>();
+    readonly List<Enemy> activeEnemies = new List<Enemy>();
 
     void Start()
     {
-        // Initialize the object pool for enemies with an initial pool size of 10
-        CreatePool();
-
-        // Start the child activation process, and then start spawning enemies once it's finished
+        for (int i = 0; i < INITIAL_POOL_SIZE; i++)
+        {
+            pool.Enqueue(CreateEnemy());
+        }
         StartCoroutine(ActivateChildrenAndStartSpawning());
     }
 
-    private IEnumerator ActivateChildrenAndStartSpawning()
+    IEnumerator ActivateChildrenAndStartSpawning()
     {
-        // Activate each child (mushroom) one by one with a delay of 0.5 seconds
         foreach (Transform child in transform)
         {
             child.gameObject.SetActive(true);
-            yield return new WaitForSeconds(0.1f); // Wait seconds before activating the next one
+            yield return new WaitForSeconds(CHILD_ACTIVATION_DELAY);
         }
-
-        // Once all mushrooms are activated, start spawning enemies
         StartCoroutine(PeriodicSpawning());
     }
 
-    private IEnumerator PeriodicSpawning()
+    IEnumerator PeriodicSpawning()
     {
-        // This will loop indefinitely, spawning enemies every spawnCycleInterval
-        while (true)
+        while (transform.childCount > 0)
         {
-            // If there are mushrooms left, start spawning
-            if (transform.childCount > 0)
-            {
-                yield return StartCoroutine(SpawnEnemiesForDuration(2));
-            }
-            else
-            {
-                // No mushrooms left, destroy the patch and clean up remaining enemies
-                CleanUpEnemies();
-                DestroyPatch();
-                yield break;
-            }
-
-            // Wait for the next spawn cycle
+            yield return SpawnBurst();
             yield return new WaitForSeconds(spawnCycleInterval);
         }
+
+        // No mushrooms left: remove the patch and every enemy it owns.
+        foreach (Enemy enemy in activeEnemies) if (enemy != null) Destroy(enemy.gameObject);
+        foreach (Enemy enemy in pool) if (enemy != null) Destroy(enemy.gameObject);
+        activeEnemies.Clear();
+        pool.Clear();
+        Destroy(gameObject);
     }
 
-    private IEnumerator SpawnEnemiesForDuration(float waitTime)
+    IEnumerator SpawnBurst()
     {
-        float elapsedTime = 0f;
-        while(elapsedTime < waitTime)
-        {
-            elapsedTime += 0.1f;
-            // Wait for the next spawn interval
-            yield return new WaitForSeconds(0.1f);
-        }
-        // Get the number of mushrooms left in the patch (number of child objects)
-        int remainingMushrooms = transform.childCount;
+        yield return new WaitForSeconds(BURST_WARMUP);
 
-        // Calculate spawn duration based on how many mushrooms are left
-        float spawnDuration = Mathf.Max(remainingMushrooms * spawnDurationFactor, 1f); // Ensure at least 1 second of spawning
-
-        // Start spawning enemies for the calculated duration
-        elapsedTime = 0f;
-        while (elapsedTime < spawnDuration && transform.childCount > 0)
+        float spawnDuration = Mathf.Max(transform.childCount * spawnDurationFactor, 1f);
+        float elapsed = 0f;
+        while (elapsed < spawnDuration && transform.childCount > 0)
         {
-            // Spawn an enemy from the object pool
-            GameObject enemy = GetObject();
+            Enemy enemy = pool.Count > 0 ? pool.Dequeue() : CreateEnemy();
             enemy.transform.position = spawnPoint.position;
-            enemy.SetActive(true);
-
-            // Add the enemy to the active list
+            enemy.gameObject.SetActive(true);
             activeEnemies.Add(enemy);
 
-            // Increment elapsed time
-            elapsedTime += spawnInterval;
-
-            // Wait for the next spawn interval
+            elapsed += spawnInterval;
             yield return new WaitForSeconds(spawnInterval);
         }
     }
 
-    private void DestroyPatch()
+    Enemy CreateEnemy()
     {
-        // Optionally, add an effect or sound here before destroying the patch
-        Destroy(gameObject); // Destroy the patch GameObject
+        GameObject obj = Instantiate(enemyPrefab, spawnPoint.position, Quaternion.identity);
+        obj.SetActive(false);
+        Enemy enemy = obj.GetComponent<Enemy>();
+        enemy.Init(this, GameManager.Instance != null ? GameManager.Instance.Player : null);
+        return enemy;
     }
 
-    private void CleanUpEnemies()
+    public void Release(Enemy enemy)
     {
-        // Return all remaining active enemies to the pool and deactivate them
-        foreach (GameObject enemy in activeEnemies)
-        {
-            if (enemy != null)
-            {
-                enemy.SetActive(false); // Deactivate the enemy
-                ReturnObject(enemy); // Return it to the pool
-            }
-        }
-
-        // Clear the list of active enemies
-        activeEnemies.Clear();
+        enemy.gameObject.SetActive(false);
+        activeEnemies.Remove(enemy);
+        pool.Enqueue(enemy);
     }
 
-    void CreatePool()
-    {
-        for (int i = 0; i < initialCount; i++)
-        {
-            GameObject obj = Instantiate(enemyPrefab, spawnPoint.position, Quaternion.identity);
-            obj.SetActive(false); // Make sure they are initially inactive
-            pool.Enqueue(obj);
-        }
-    }
-
-    public GameObject GetObject()
-    {
-        // If the pool is empty, create a new object
-        if (pool.Count == 0)
-        {
-            GameObject obj = Instantiate(enemyPrefab, spawnPoint.position, Quaternion.identity);
-            obj.SetActive(false);
-            return obj;
-        }
-        else
-        {
-            // Get an object from the pool and activate it
-            GameObject obj = pool.Dequeue();
-            return obj;
-        }
-    }
-
-    public void ReturnObject(GameObject obj)
-    {
-        obj.SetActive(false); // Deactivate the object
-        pool.Enqueue(obj); // Return it to the pool
-    }
+    // Garden enemies that wander off-screen just go back into the garden's pool.
+    public void Respawn(Enemy enemy) => Release(enemy);
 }

@@ -1,17 +1,15 @@
 using UnityEngine;
 
+/// <summary>A mushroom in the boss's slam shockwave ring. Damages the player on contact.</summary>
 public class ShockwaveShroom : MonoBehaviour
 {
-    [SerializeField] float knockbackForce = 5f;
-    [SerializeField] float knockbackDuration = 0.2f;
-    private void OnTriggerEnter2D(Collider2D collision)
+    const int DAMAGE = 2;
+
+    void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("Player"))
+        if (collision.CompareTag("Player") && collision.TryGetComponent(out IPlayer player))
         {
-            Debug.Log("Player hit by mushroom!");
-            collision.GetComponent<IPlayer>().TakeDamage(2);
-            // Vector2 knockbackDirection = collision.GetComponent<IPlayer>().transform.position - transform.position;
-            // collision.GetComponent<IPlayer>().ApplyKnockback(knockbackDirection, knockbackForce, knockbackDuration);
+            player.TakeDamage(DAMAGE);
         }
     }
 }

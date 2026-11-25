@@ -1,4 +1,3 @@
-using NUnit.Framework.Constraints;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "ItemSO", menuName = "Scriptable Objects/ItemSO")]
@@ -20,7 +19,7 @@ public class ItemSO : ScriptableObject
             case StatToChange.none:
                 break;
             case StatToChange.health:
-                GameObject.Find("Player").GetComponent<PlayerOld>().Heal(amountToChangeStat);
+                if (GameManager.Instance != null && GameManager.Instance.Player != null) GameManager.Instance.Player.Heal(amountToChangeStat);
                 break;
             case StatToChange.attack:
                 break;

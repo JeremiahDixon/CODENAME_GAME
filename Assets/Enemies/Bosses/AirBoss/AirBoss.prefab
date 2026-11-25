@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7834327940638925431}
   - component: {fileID: 4675915808059350048}
   - component: {fileID: 7485409837591421639}
+  - component: {fileID: 8796737663051738467}
   m_Layer: 6
   m_Name: AirBoss
   m_TagString: Enemy
@@ -55,6 +56,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6423055422745858458
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -73,6 +75,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -94,9 +98,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 491491893
   m_SortingLayer: 4
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: f633c27c122797143bf4782f5c45d885, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -106,7 +112,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &7834327940638925431
 Animator:
@@ -196,62 +201,88 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d881fe1f74a008943b2b00e1babffacd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hp: 0
-  maxHp: 0
-  strength: 0
-  enemyName: 
-  speed: 0
-  currentSpeed: 0
-  scoreValue: 0
-  isFreezable: 0
+  enemySo: {fileID: 11400000, guid: 400cf809ed9d4f04291190a178b8bb11, type: 2}
   damagedClips:
   - {fileID: 8300000, guid: 5533246ab38d16e43b618dfe471d3a1f, type: 3}
   whatIsPlayer:
     serializedVersion: 2
     m_Bits: 8
-  loot: []
-  enemySo: {fileID: 11400000, guid: 400cf809ed9d4f04291190a178b8bb11, type: 2}
-  playerPos: {fileID: 0}
-  enemyLevel: 0
   detectionRadius: 1
   separationStrength: 1
-  anim: {fileID: 0}
-  facingRight: 0
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 0
-  timeBtwAttack: 0
-  startTimeBtwAttack: 0.5
-  startTimeBtwAttackTriple: 1
-  launchForce: 10
-  launchForceTriple: 8
+  phaseThresholds:
+  - 0.66
+  - 0.33
+  phaseTransitionTime: 1.5
+  deathSequenceTime: 2
+  endsRunOnDefeat: 1
   aMiniMe: {fileID: 4760765393936386056, guid: 4938f02d169596e4a8f81df1a23badf8, type: 3}
   shotPoint: {fileID: 5665952611042816320}
-  shotPointTop: {fileID: 3769608216515726815}
-  shotPointBottom: {fileID: 940514682164112341}
-  leftRightMiddleTarget: {fileID: 2985240046740601520}
-  leftRightTopTarget: {fileID: 3377507849529501619}
-  leftRightBottomTarget: {fileID: 7628596277668181074}
-  upMiddleShotPoint: {fileID: 8902848788152294987}
-  upTopShotPoint: {fileID: 357382801073134800}
-  upBottomShotPoint: {fileID: 6809572025264408689}
-  upTopTarget: {fileID: 2399704635450225605}
-  UpMiddleTarget: {fileID: 3894590657744228558}
-  upBottomTarget: {fileID: 7622270477067182923}
-  downMiddleShotPoint: {fileID: 7645109773397655271}
-  downTopShotPoint: {fileID: 6995228930523209125}
-  downBottomShotPoint: {fileID: 4363014108423920182}
-  downTopTarget: {fileID: 593402416236562733}
-  downMiddleTarget: {fileID: 5023333222000649609}
-  downBottomTarget: {fileID: 4968581019119988518}
-  topAttackPosToUse: {fileID: 3769608216515726815}
-  middleAttackPosToUse: {fileID: 5665952611042816320}
-  bottomAttackPosToUse: {fileID: 940514682164112341}
-  topTargetToUse: {fileID: 3377507849529501619}
-  middleTargetToUse: {fileID: 2985240046740601520}
-  bottomTargetToUse: {fileID: 7628596277668181074}
-  facingUp: 1
+  startTimeBtwAttack: 0.5
+  launchForce: 10
+  startTimeBtwAttackTriple: 1
+  launchForceTriple: 8
+  spreadAngle: 15
+  burstCount: 12
+  burstForce: 6
+  enragedSpeedMultiplier: 1.4
+  enragedColor: {r: 0.7, g: 0.85, b: 1, a: 1}
+--- !u!114 &8796737663051738467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 74967740486132380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 4
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.3
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: -1, y: -1, z: 0}
 --- !u!1 &127199525025402086
 GameObject:
   m_ObjectHideFlags: 0

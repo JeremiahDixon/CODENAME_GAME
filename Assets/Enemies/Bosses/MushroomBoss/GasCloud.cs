@@ -9,18 +9,6 @@ public class GasCloud : MonoBehaviour
     private float moveSpeed = 1f; // Speed of horizontal movement
     private float lifetime = 10f; // Lifetime of the gas cloud
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     public void Initialize(float duration, float speed)
     {
         lifetime = duration;
@@ -48,7 +36,6 @@ public class GasCloud : MonoBehaviour
     {
         if(other.gameObject.CompareTag("Player"))
         {
-            //Debug.Log("PLAYER IN CLOUD");
             if(poisonDOT <= 0)
             {
                 other.gameObject.GetComponent<IPlayer>().TakeDamage(damage);

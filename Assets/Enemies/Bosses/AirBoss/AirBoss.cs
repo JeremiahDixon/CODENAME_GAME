@@ -2,215 +2,178 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AirBoss : Enemy
+/// <summary>
+/// The Air Boss. Hovers at the right edge tracking the player and fires bouncing mini-me projectiles.
+///  0 (100-66%): rapid single shots aimed at the player.
+///  1 (66-33%): slower three-way spreads.
+///  2 Tempest (below 33%): tinted and faster; telegraphed radial bursts followed by five-way volleys.
+/// </summary>
+public class AirBoss : Boss
 {
-    [SerializeField] float timeBtwAttack;
-    [SerializeField] float startTimeBtwAttack;
-    [SerializeField] float startTimeBtwAttackTriple;
-    Queue<GameObject> miniMes = new Queue<GameObject>();
-    [SerializeField] float launchForce;
-    [SerializeField] float launchForceTriple;
-    int miniMeLimit = 50;
     [SerializeField] GameObject aMiniMe;
-
-    //transforms for shooting projectiles
     [SerializeField] Transform shotPoint;
-    [SerializeField] Transform shotPointTop;
-    [SerializeField] Transform shotPointBottom;
-    [SerializeField] Transform leftRightMiddleTarget;
-    [SerializeField] Transform leftRightTopTarget;
-    [SerializeField] Transform leftRightBottomTarget;
 
-    [SerializeField] Transform upMiddleShotPoint;
-    [SerializeField] Transform upTopShotPoint;
-    [SerializeField] Transform upBottomShotPoint;
-    [SerializeField] Transform upTopTarget;
-    [SerializeField] Transform UpMiddleTarget;
-    [SerializeField] Transform upBottomTarget;
+    [Header("Phase 0: single shots")]
+    [SerializeField] float startTimeBtwAttack = 0.5f;
+    [SerializeField] float launchForce = 10f;
 
-    [SerializeField] Transform downMiddleShotPoint;
-    [SerializeField] Transform downTopShotPoint;
-    [SerializeField] Transform downBottomShotPoint;
-    [SerializeField] Transform downTopTarget;
-    [SerializeField] Transform downMiddleTarget;
-    [SerializeField] Transform downBottomTarget;
+    [Header("Phase 1: spread shots")]
+    [SerializeField] float startTimeBtwAttackTriple = 1f;
+    [SerializeField] float launchForceTriple = 8f;
+    [Tooltip("Degrees between projectiles in a spread.")]
+    [SerializeField] float spreadAngle = 15f;
 
-    //references that change on the direction to shoot based on where player is
-    [SerializeField] Transform topAttackPosToUse;
-    [SerializeField] Transform middleAttackPosToUse;
-    [SerializeField] Transform bottomAttackPosToUse;
-    [SerializeField] Transform topTargetToUse;
-    [SerializeField] Transform middleTargetToUse;
-    [SerializeField] Transform bottomTargetToUse;
+    [Header("Phase 2: tempest")]
+    [SerializeField] int burstCount = 12;
+    [SerializeField] float burstForce = 6f;
+    [SerializeField] float enragedSpeedMultiplier = 1.4f;
+    [SerializeField] Color enragedColor = new Color(0.7f, 0.85f, 1f);
 
-    public enum BossState { StageOne, StageTwo, StageThree, Transition}
-    public BossState currentBossState {get; private set;}
+    [Header("Screen shake")]
+    [Tooltip("Shake strength for each spread volley (phases 1 and 2).")]
+    [SerializeField] float spreadShake = 0.12f;
+    [Tooltip("Shake strength for the tempest's radial burst.")]
+    [SerializeField] float burstShake = 0.45f;
+
+    const int POOL_SIZE = 60;
+    const float PROJECTILE_LIFETIME = 4f;
+    const float HOME_VIEWPORT_X = 0.8f;
+
+    readonly Queue<GameObject> pool = new Queue<GameObject>();
+    readonly List<GameObject> inFlight = new List<GameObject>();
 
     void Start()
     {
-        CreateMiniMePool(aMiniMe);
-        currentBossState = BossState.StageOne;
+        for (int i = 0; i < POOL_SIZE; i++)
+        {
+            GameObject projectile = Instantiate(aMiniMe, shotPoint.position, shotPoint.rotation);
+            projectile.SetActive(false);
+            pool.Enqueue(projectile);
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if(playerPos.position.x > transform.position.x && !facingRight)
-        {
-            Flip();
-        }else if(playerPos.position.x < transform.position.x && facingRight)
-        {
-            Flip();
-        }
+        if (IsDefeated || playerPos == null) return;
 
-        if(playerPos.position.y > transform.position.y + 1.5)
-        {
-            topAttackPosToUse = upTopShotPoint;
-            middleAttackPosToUse = upMiddleShotPoint;
-            bottomAttackPosToUse = upBottomShotPoint;
-            topTargetToUse = upTopTarget;
-            middleTargetToUse = UpMiddleTarget;
-            bottomTargetToUse = upBottomTarget;
-        }
-
-        if(playerPos.position.y < transform.position.y - 1.5)
-        {
-            topAttackPosToUse = downTopShotPoint;
-            middleAttackPosToUse = downMiddleShotPoint;
-            bottomAttackPosToUse = downBottomShotPoint;
-            topTargetToUse = downTopTarget;
-            middleTargetToUse = downMiddleTarget;
-            bottomTargetToUse = downBottomTarget;
-        }
-
-        if(playerPos.position.x > transform.position.x + 1.5 || playerPos.position.x < transform.position.x - 1.5)
-        {
-		    topAttackPosToUse = shotPointTop;
-		    middleAttackPosToUse = shotPoint;
-            bottomAttackPosToUse = shotPointBottom;
-            topTargetToUse = leftRightTopTarget;
-            middleTargetToUse = leftRightMiddleTarget;
-            bottomTargetToUse = leftRightBottomTarget;
-        }
-
-        if(playerPos.position.y - anim.transform.position.y > 0.2f || playerPos.position.y - anim.transform.position.y < -0.2f)
-        {
-            anim.transform.position = Vector2.MoveTowards(anim.transform.position, new Vector2(Camera.main.ViewportToWorldPoint(new Vector3(0.8f, playerPos.position.y, 0)).x, playerPos.position.y), currentSpeed * Time.deltaTime);
-        }
-
-        if(timeBtwAttack <= 0)
-        {
-            if(currentBossState == BossState.StageTwo)
-            {
-                ShootTriple();
-            }else if(currentBossState == BossState.StageOne)
-            {
-                Shoot();
-            }
-            timeBtwAttack = startTimeBtwAttack;
-        }else
-        {
-            timeBtwAttack -= Time.deltaTime;
-        }
-
+        FacePlayer();
+        Vector3 home = new Vector3(ViewportPoint(HOME_VIEWPORT_X, 0.5f).x, playerPos.position.y, 0f);
+        transform.position = Vector2.MoveTowards(transform.position, home, currentSpeed * Time.deltaTime);
     }
 
-    void ShootTriple(){
-
-        if(miniMes.Count > 0){
-            GameObject newMiniMe = miniMes.Dequeue();
-            if(facingRight)
-            {
-                newMiniMe.GetComponent<SpriteRenderer>().flipX = true;
-            }
-            newMiniMe.SetActive(true);
-            newMiniMe.GetComponent<BoxCollider2D>().enabled = true;
-            newMiniMe.transform.position = middleAttackPosToUse.position;
-            newMiniMe.transform.rotation = middleAttackPosToUse.rotation;
-            Vector3 direction = (middleTargetToUse.position - middleAttackPosToUse.position).normalized; 
-            newMiniMe.GetComponent<Rigidbody2D>().linearVelocity = direction * launchForceTriple;
-            StartCoroutine(RequeueAfterDelay(4, newMiniMe));
-        }
-
-        if(miniMes.Count > 0){
-            GameObject newMiniMe = miniMes.Dequeue();
-            if(facingRight)
-            {
-                newMiniMe.GetComponent<SpriteRenderer>().flipX = true;
-            }
-            newMiniMe.SetActive(true);
-            newMiniMe.GetComponent<BoxCollider2D>().enabled = true;
-            newMiniMe.transform.position = topAttackPosToUse.position;
-            newMiniMe.transform.rotation = topAttackPosToUse.rotation;
-            Vector3 direction = (topTargetToUse.position - topAttackPosToUse.position).normalized; 
-            newMiniMe.GetComponent<Rigidbody2D>().linearVelocity = direction * launchForceTriple;
-            StartCoroutine(RequeueAfterDelay(4, newMiniMe));
-        }
-
-        if(miniMes.Count > 0){
-            GameObject newMiniMe = miniMes.Dequeue();
-            if(facingRight)
-            {
-                newMiniMe.GetComponent<SpriteRenderer>().flipX = true;
-            }
-            newMiniMe.SetActive(true);
-            newMiniMe.GetComponent<BoxCollider2D>().enabled = true;
-            newMiniMe.transform.position = bottomAttackPosToUse.position;
-            newMiniMe.transform.rotation = bottomAttackPosToUse.rotation;
-            Vector3 direction = (bottomTargetToUse.position - bottomAttackPosToUse.position).normalized; 
-            newMiniMe.GetComponent<Rigidbody2D>().linearVelocity = direction * launchForceTriple;
-            StartCoroutine(RequeueAfterDelay(4, newMiniMe));
-        }
-
-    }
-
-    void Shoot(){
-
-        if(miniMes.Count > 0){
-            GameObject newMiniMe = miniMes.Dequeue();
-            if(facingRight)
-            {
-                newMiniMe.GetComponent<SpriteRenderer>().flipX = true;
-            }
-            newMiniMe.SetActive(true);
-            newMiniMe.GetComponent<BoxCollider2D>().enabled = true;
-            newMiniMe.transform.position = middleAttackPosToUse.position;
-            newMiniMe.transform.rotation = middleAttackPosToUse.rotation;
-            Vector3 direction = (middleTargetToUse.position - middleAttackPosToUse.position).normalized; 
-            newMiniMe.GetComponent<Rigidbody2D>().linearVelocity = direction * launchForce;
-            StartCoroutine(RequeueAfterDelay(4, newMiniMe));
-        }
-    }
-
-    IEnumerator RequeueAfterDelay(int seconds, GameObject newMiniMe)
+    protected override IEnumerator RunPhase(int phase)
     {
-        yield return new WaitForSeconds(seconds);
-        if(newMiniMe != null)
+        switch (phase)
         {
-            newMiniMe.GetComponent<SpriteRenderer>().flipX = false;
-            newMiniMe.SetActive(false);
-            miniMes.Enqueue(newMiniMe);
+            case 0: return SingleShotPhase();
+            case 1: return SpreadPhase();
+            default: return TempestPhase();
         }
     }
 
-    void CreateMiniMePool(GameObject miniMe)
+    IEnumerator SingleShotPhase()
     {
-        for (int i = 0; i < miniMeLimit; i++)
+        while (true)
         {
-            GameObject newMiiniMe = Instantiate(miniMe, shotPoint.position, shotPoint.rotation);
-            newMiiniMe.SetActive(false);
-            miniMes.Enqueue(newMiiniMe);
+            Fire(AimAtPlayer(), launchForce);
+            yield return new WaitForSeconds(startTimeBtwAttack);
         }
     }
 
-    public override void TakeDamage(int damage)
+    IEnumerator SpreadPhase()
     {
-        base.TakeDamage(damage);
-        if(hp <= maxHp * 0.66f)
+        while (true)
         {
-            currentBossState = BossState.StageTwo;
-            startTimeBtwAttack = startTimeBtwAttackTriple;
+            FireSpread(3, launchForceTriple);
+            Shake(spreadShake);
+            yield return new WaitForSeconds(startTimeBtwAttackTriple);
         }
     }
 
+    IEnumerator TempestPhase()
+    {
+        while (true)
+        {
+            yield return Telegraph(0.5f);
+            RadialBurst();
+            Shake(burstShake);
+            yield return new WaitForSeconds(0.6f);
+
+            for (int i = 0; i < 3; i++)
+            {
+                FireSpread(5, launchForceTriple);
+                Shake(spreadShake);
+                yield return new WaitForSeconds(0.45f);
+            }
+            yield return new WaitForSeconds(0.8f);
+        }
+    }
+
+    protected override void OnPhaseEntered(int phase)
+    {
+        if (phase < 2) return;
+        restingColor = enragedColor;
+        spriteRenderer.color = restingColor;
+        currentSpeed = speed * enragedSpeedMultiplier;
+    }
+
+    Vector2 AimAtPlayer()
+    {
+        if (playerPos == null) return facingRight ? Vector2.right : Vector2.left;
+        return ((Vector2)playerPos.position - (Vector2)shotPoint.position).normalized;
+    }
+
+    void FireSpread(int count, float force)
+    {
+        Vector2 aim = AimAtPlayer();
+        for (int i = 0; i < count; i++)
+        {
+            Fire(Rotate(aim, (i - (count - 1) / 2f) * spreadAngle), force);
+        }
+    }
+
+    void RadialBurst()
+    {
+        float offset = Random.Range(0f, 360f / burstCount); // So safe gaps aren't always in the same place.
+        for (int i = 0; i < burstCount; i++)
+        {
+            Fire(Rotate(Vector2.right, offset + i * 360f / burstCount), burstForce);
+        }
+    }
+
+    void Fire(Vector2 direction, float force)
+    {
+        if (pool.Count == 0) return;
+
+        GameObject projectile = pool.Dequeue();
+        inFlight.Add(projectile);
+        projectile.transform.SetPositionAndRotation(shotPoint.position, shotPoint.rotation);
+        projectile.GetComponent<SpriteRenderer>().flipX = direction.x > 0f;
+        projectile.SetActive(true);
+        projectile.GetComponent<BoxCollider2D>().enabled = true;
+        projectile.GetComponent<Rigidbody2D>().linearVelocity = direction * force;
+        StartCoroutine(RecallAfter(projectile));
+    }
+
+    IEnumerator RecallAfter(GameObject projectile)
+    {
+        yield return new WaitForSeconds(PROJECTILE_LIFETIME);
+        Recall(projectile);
+    }
+
+    void Recall(GameObject projectile)
+    {
+        if (projectile == null) return;
+        inFlight.Remove(projectile);
+        projectile.GetComponent<SpriteRenderer>().flipX = false;
+        projectile.SetActive(false);
+        if (!pool.Contains(projectile)) pool.Enqueue(projectile);
+    }
+
+    protected override void Die()
+    {
+        // Clear the air when the boss goes down (Boss.Die stops the recall coroutines).
+        foreach (GameObject projectile in inFlight.ToArray()) Recall(projectile);
+        base.Die();
+    }
 }

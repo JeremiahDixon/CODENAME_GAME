@@ -1,47 +1,43 @@
-using System.Collections;
 using UnityEngine;
 
+/// <summary>Arrow that sticks into whatever it hits, damaging enemies and destructible terrain.</summary>
 public class Arrow : Projectile
 {
-    protected Rigidbody2D rb;
-    protected float knockbackForce = 2f;
-    protected float knockbackDuration = 0.15f;
-    const string ENEMY_TAG = "Enemy";
     const string TERRAIN_TAG = "Terrain";
 
-    void Start()
+    protected float knockbackForce = 2f;
+    protected float knockbackDuration = 0.15f;
+    protected Rigidbody2D rb;
+    Collider2D hitCollider;
+
+    protected override void Awake()
     {
+        base.Awake();
         rb = GetComponent<Rigidbody2D>();
-    }
-
-    void Update()
-    {
-
+        hitCollider = GetComponent<BoxCollider2D>();
     }
 
     void OnCollisionEnter2D(Collision2D other)
     {
-        if(other.gameObject.CompareTag(ENEMY_TAG)){
-            rb.linearVelocity = Vector2.zero;
-            gameObject.GetComponent<BoxCollider2D>().enabled = false;
-            transform.parent = other.transform;
-            if (other.gameObject.GetComponent<Enemy>().CanBeKnockedBack)
-            {
-                Vector2 knockbackDirection = other.transform.position - GameManager.Instance.thePlayer.transform.position;
-                other.gameObject.GetComponent<IEnemy>().ApplyKnockback(knockbackDirection, knockbackForce, knockbackDuration);
-            }
-            other.gameObject.GetComponent<IEnemy>().TakeDamage(damage + Mathf.RoundToInt(damage * GameManager.Instance.thePlayer.DamageModifier));
-            Debug.Log("Dealing x damage: " + (damage + Mathf.RoundToInt(damage * GameManager.Instance.thePlayer.DamageModifier)));
-        }else if(other.gameObject.CompareTag(TERRAIN_TAG)){
-            rb.linearVelocity = Vector2.zero;
-            gameObject.GetComponent<BoxCollider2D>().enabled = false;
-            transform.parent = other.transform;
-        }else if(other.gameObject.GetComponent<Damagable>() != null){
-            other.gameObject.GetComponent<Damagable>().TakeDamage(damage + Mathf.RoundToInt(damage * GameManager.Instance.thePlayer.DamageModifier));
-            rb.linearVelocity = Vector2.zero;
-            gameObject.GetComponent<BoxCollider2D>().enabled = false;
-            transform.parent = other.transform;
-        }
+        GameObject target = other.gameObject;
+        bool isEnemy = target.TryGetComponent(out IEnemy _);
+        bool isDamagable = !isEnemy && target.TryGetComponent(out Damagable _);
+        if (!isEnemy && !isDamagable && !target.CompareTag(TERRAIN_TAG)) return;
+
+        StickInto(other.transform);
+        if (!isEnemy && !isDamagable) return;
+
+        IEnemy enemy = PlayerDamage.Apply(target, damage, Owner, OwnerPosition, knockbackForce, knockbackDuration);
+        if (enemy != null && target.activeInHierarchy) OnHitEnemy(enemy);
     }
 
+    void StickInto(Transform target)
+    {
+        rb.linearVelocity = Vector2.zero;
+        hitCollider.enabled = false;
+        transform.SetParent(target);
+    }
+
+    /// <summary>Called after damaging an enemy that survived the hit.</summary>
+    protected virtual void OnHitEnemy(IEnemy enemy) { }
 }

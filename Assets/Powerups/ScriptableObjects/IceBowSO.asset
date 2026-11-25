@@ -17,5 +17,75 @@ MonoBehaviour:
   classSpecific: 1
   usableClasses:
   - {fileID: 11400000, guid: f941f27d5a0de49739c22a8bd3344d4f, type: 2}
-  description: Arrows will have a 25 percent chance to freeze the enemy.
-  maxPowerupLevel: 4
+  levels:
+  - description: Arrows will have a 25 percent chance to freeze the enemy.
+    effects:
+    - type: 2
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 2361550646970634507, guid: b6bbebb693c97764d8bd6847a0b803e7, type: 3}
+      sprite: {fileID: 21300000, guid: eab53a4c2a8867841bd5873bf2adfb1c, type: 3}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: Increase the chance to freeze and damage dealt.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.1
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+    - type: 0
+      stat: 8
+      modifierKind: 0
+      amount: 0.5
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: Increase the chance to freeze and damage dealt.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.1
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+    - type: 0
+      stat: 8
+      modifierKind: 0
+      amount: 0.5
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: Increase the chance to freeze and damage dealt.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.1
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+    - type: 0
+      stat: 8
+      modifierKind: 0
+      amount: 0.5
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0

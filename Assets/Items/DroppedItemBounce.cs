@@ -13,8 +13,15 @@ public class DroppedItemBounce : MonoBehaviour
     private bool isMoving = true;           // Tracks whether the item is still moving
     private Vector3 originalPosition;       // Tracks the original position of the item
 
-    void Start()
+    float initialHorizontalSpeed = -1f;
+
+    // OnEnable rather than Start so pooled items bounce again each time they're reused.
+    void OnEnable()
     {
+        if (initialHorizontalSpeed < 0f) initialHorizontalSpeed = horizontalSpeed;
+        horizontalSpeed = initialHorizontalSpeed;
+        isMoving = true;
+
         // Set a random horizontal direction for movement
         float randomX = Random.Range(randomDirectionRange.x, randomDirectionRange.y);
         float randomY = Random.Range(randomDirectionRange.x, randomDirectionRange.y);

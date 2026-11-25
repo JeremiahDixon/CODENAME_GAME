@@ -16,5 +16,59 @@ MonoBehaviour:
   sprite: {fileID: 21300160, guid: 4e799e9a72d583c4ebba9f2e35c2a5f4, type: 3}
   classSpecific: 0
   usableClasses: []
-  description: All damage output will be increased by 15% of the base damage.
-  maxPowerupLevel: 5
+  levels:
+  - description: All damage output will be increased by 15% of the base damage.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.15
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: All damage output will be increased by 15% of the base damage.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.15
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: All damage output will be increased by 15% of the base damage.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.15
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: All damage output will be increased by 15% of the base damage.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.15
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+  - description: All damage output will be increased by 15% of the base damage.
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 0
+      amount: 0.15
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0

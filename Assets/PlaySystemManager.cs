@@ -1,174 +1,130 @@
-using System;
-using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Tracks score, experience and level for the current run.
+/// Kills add score straight away and drop an experience orb; collecting orbs adds experience, which
+/// raises LevelUp at each threshold. Reaching the final level starts the boss phase.
+/// Orb values grow with play time (EnemyScaling.ExperienceMultiplier), so the thresholds below are
+/// tuned against that: late levels cost more than they would with flat drops.
+///
+/// Experience needed for level L -> L+1 = base + linear*(L-1) + quadratic*(L-1)^2,
+/// so the first levels come after a couple of kills and later ones take noticeably longer.
+/// Right-click the component > "Log experience table" to print the curve.
+/// </summary>
 public class PlaySystemManager : MonoBehaviour
 {
-    public float timePlayed = 0;
-    [SerializeField]
-    private float playedThirtySeconds = 30.0f;
-    [SerializeField]
-    private float playedOneMin = 60.0f;
-    [SerializeField]
-    private float playedTwoMin = 120.0f;
-    [SerializeField]
-    private float playedThreeMin = 180.0f;
-    [SerializeField]
-    private float playedFiveMin = 300.0f;
-    TextMeshProUGUI scoreText;
-    MobSpawner ms;
-    PowerupMenu pum;
-    public int score { get; private set; } = 0;
+    [Header("Experience curve")]
+    [Tooltip("Experience needed to go from level 1 to level 2.")]
+    [SerializeField] int baseExperience = 20;
+    [Tooltip("Extra experience added per level.")]
+    [SerializeField] float linearGrowth = 6f;
+    [Tooltip("Extra experience added per level squared; makes late levels ramp up.")]
+    [SerializeField] float quadraticGrowth = 1.1f;
+    [Tooltip("Reaching this level starts the boss phase. No further level ups after it.")]
+    [SerializeField] int bossLevel = 26;
+
+    [Header("Experience orbs")]
+    [Tooltip("Dropped where an enemy dies. If unassigned, kills grant experience directly.")]
+    [SerializeField] ExperienceOrb experienceOrbPrefab;
+    [Tooltip("Above this many orbs on the ground, new drops merge into existing orbs instead.")]
+    [SerializeField] int maxOrbsOnGround = 200;
+
+    public int Score { get; private set; }
     public int Level { get; private set; } = 1;
-    private int[] scoreThresholds = { 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500 }; 
-    public event Action<int> OnLevelUp;
+    /// <summary>Total experience collected this run.</summary>
+    public int TotalExperience { get; private set; }
+    /// <summary>Experience collected towards the next level.</summary>
+    public int ExperienceIntoLevel { get; private set; }
+    /// <summary>Experience needed to finish the current level (0 once at the boss level).</summary>
+    public int ExperienceForLevel => IsMaxLevel ? 0 : ExperienceRequired(Level);
+    public bool IsMaxLevel => Level >= bossLevel;
 
-    void Awake()
+    bool bossPhaseStarted;
+
+    void OnEnable()
     {
-        scoreText = GameObject.FindGameObjectWithTag("Score").GetComponent<TextMeshProUGUI>();
-        score = 0;
-        scoreText.text = score.ToString();
-        ms = GameObject.Find("Spawner").GetComponent<MobSpawner>();
-        pum = GameObject.Find("PowerupCanvas").GetComponent<PowerupMenu>();
-    } 
+        GameEvents.EnemyKilled += OnEnemyKilled;
+    }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void OnDisable()
+    {
+        GameEvents.EnemyKilled -= OnEnemyKilled;
+    }
+
     void Start()
     {
-        
+        RefreshScoreText();
+        RaiseExperienceChanged();
     }
 
-    // Update is called once per frame
-    void Update()
+    /// <summary>Experience needed to go from <paramref name="level"/> to the next level.</summary>
+    public int ExperienceRequired(int level)
     {
-        if(GameManager.Instance.currentState == GameManager.GameState.Playing){
-            TrackTime();
-        }
+        int n = Mathf.Max(0, level - 1);
+        return Mathf.Max(1, Mathf.RoundToInt(baseExperience + linearGrowth * n + quadraticGrowth * n * n));
     }
 
-    void TrackTime()
+    void OnEnemyKilled(Enemy enemy)
     {
-        timePlayed += Time.deltaTime;
-        if(timePlayed >= playedFiveMin){
-            ms.StartBasicTimeBtwSpawn = 1;
-            ms.StartIntermediateTimeBtwSpawn = 0.5f;
-            ms.StartAdvancedTimeBtwSpawn = 1f;
-            ms.StartLegendaryTimeBtwSpawn = 1;
-            //ms.StartShooterTimeBtwSpawn = 7f;
-        }else if(timePlayed >= playedThreeMin){
-            ms.StartBasicTimeBtwSpawn = 0.4f;
-            ms.StartIntermediateTimeBtwSpawn = 0.5f;
-            ms.StartAdvancedTimeBtwSpawn = 1;
-            ms.StartLegendaryTimeBtwSpawn = 5;
-            //ms.StartShooterTimeBtwSpawn = 7f;
-        }else if(timePlayed >= playedTwoMin){
-            ms.StartBasicTimeBtwSpawn = 0.5f;
-            ms.StartIntermediateTimeBtwSpawn = 2;
-            ms.StartAdvancedTimeBtwSpawn = 5;
-            ms.StartLegendaryTimeBtwSpawn = 10;
-            //ms.StartShooterTimeBtwSpawn = 7f;
-        }else if(timePlayed >= playedOneMin){
-            ms.StartBasicTimeBtwSpawn = 0.6f;
-            ms.StartIntermediateTimeBtwSpawn = 6;
-            ms.StartAdvancedTimeBtwSpawn = 12;
-            ms.StartLegendaryTimeBtwSpawn = 20;
-            //ms.StartShooterTimeBtwSpawn = 7f;
-        }else if(timePlayed >= playedThirtySeconds){
-            ms.StartBasicTimeBtwSpawn = 0.7f;
-            ms.StartIntermediateTimeBtwSpawn = 7;
-            ms.StartAdvancedTimeBtwSpawn = 15;
-            ms.StartLegendaryTimeBtwSpawn = 25;
-            //ms.StartShooterTimeBtwSpawn = 7f;
-        }
+        IncreaseScore(enemy.ScoreValue);
+
+        int experience = EnemyScaling.ScaleExperience(enemy.Data.Experience);
+        if (experience <= 0 || enemy is Boss) return; // A boss kill ends the run.
+
+        if (experienceOrbPrefab == null) GainExperience(experience);
+        else ExperienceOrb.Drop(experienceOrbPrefab, enemy.transform.position, experience, maxOrbsOnGround);
     }
 
-    void TrackScore()
+    public void IncreaseScore(int amount)
     {
-        while (Level - 1 < scoreThresholds.Length && score >= scoreThresholds[Level - 1])
+        Score += amount;
+        RefreshScoreText();
+        GameEvents.RaiseScoreChanged(Score);
+    }
+
+    public void GainExperience(int amount)
+    {
+        if (amount <= 0) return;
+
+        TotalExperience += amount;
+        ExperienceIntoLevel += amount;
+
+        while (!IsMaxLevel && ExperienceIntoLevel >= ExperienceRequired(Level))
         {
+            ExperienceIntoLevel -= ExperienceRequired(Level);
             Level++;
-            OnLevelUp?.Invoke(Level);
+            GameEvents.RaiseLevelUp(Level);
         }
 
-        if (Level - 1 == scoreThresholds.Length) {
-            ms.SpawnBoss();
-            GameObject.Find("PlayerCamera").GetComponent<TheCamera>().LockCamera();
+        if (IsMaxLevel) ExperienceIntoLevel = 0;
+        RaiseExperienceChanged();
+
+        if (!bossPhaseStarted && IsMaxLevel)
+        {
+            bossPhaseStarted = true;
+            GameEvents.RaiseBossPhaseStarted();
         }
-        // if(score >= 5 && powerupCount == 0 )
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }else if(score >= 10 && powerupCount == 1)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }else if(score >= 10 && powerupCount == 2)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 3)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 4)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 5)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }else if(score >= 10 && powerupCount == 6)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 7)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 8)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 9)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 10)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 10 && powerupCount == 11)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        // }
-        // else if(score >= 15 && powerupCount == 12)
-        // {
-        //     powerupCount ++;
-        //     pum.PowerUp();
-        //     ms.SpawnBoss();
-        //     GameObject.Find("PlayerCamera").GetComponent<TheCamera>().LockCamera();
-        // }
     }
 
-    public void IncreaseScore(int scoreValue){
-        score += scoreValue;
-        scoreText.text = score.ToString();
-        TrackScore();
-        // if(scoreValue == 500)
-        // {
-        //     GameManager.Instance.GameWin();
-        // }else{
-        //     TrackScore();
-        // }
+    void RaiseExperienceChanged() =>
+        GameEvents.RaiseExperienceChanged(ExperienceIntoLevel, ExperienceForLevel, Level);
+
+    void RefreshScoreText()
+    {
+        var context = GameplayContext.Current;
+        if (context != null && context.ScoreText != null) context.ScoreText.text = Score.ToString();
+    }
+
+    [ContextMenu("Log experience table")]
+    void LogExperienceTable()
+    {
+        var sb = new System.Text.StringBuilder("Level -> next: needed (running total)\n");
+        int total = 0;
+        for (int level = 1; level < bossLevel; level++)
+        {
+            total += ExperienceRequired(level);
+            sb.AppendLine($"{level} -> {level + 1}: {ExperienceRequired(level)} ({total})");
+        }
+        Debug.Log(sb.ToString(), this);
     }
 }

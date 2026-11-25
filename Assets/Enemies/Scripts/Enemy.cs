@@ -1,186 +1,255 @@
 using System.Collections;
-using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Base enemy: stats from an EnemySO, damage/death, freeze, knockback, separation from other
+/// enemies, and returning to whichever pool spawned it.
+/// Death is announced through GameEvents.EnemyKilled; the enemy doesn't know about score or UI.
+/// </summary>
 public class Enemy : MonoBehaviour, IEnemy
 {
-    protected int hp; public int Hp{get => hp; set => hp = value;}
-    protected int maxHp; public int MaxHp{ get => maxHp; set => maxHp = value;}
-    protected int strength; public int Strength{ get => strength; set => strength = value;}
-    protected string enemyName; public string EnemyName{ get => enemyName; set => enemyName = value;}
-    protected float speed; public float Speed{ get => speed; set => speed = value;}
-    protected float currentSpeed; public float CurrentSpeed{ get => currentSpeed; set => currentSpeed = value;}
-    protected int scoreValue; public int ScoreValue{ get => scoreValue; set => scoreValue = value;}
-    protected bool isFreezable; public bool IsFreezable{ get => isFreezable; set => isFreezable = value;}
+    protected const string RUNNING = "isRunning";
+    const float SOUND_FX_VOLUME = 0.05f;
+    const float OFFSCREEN_VIEWPORT_MARGIN = 0.1f;
+    const float COMMON_DROP_CHANCE = 15f;   // percent: loot[0]
+    const float SECONDARY_DROP_FROM = 50f;  // percent: loot[1] when roll >= this
+
+    [SerializeField] protected EnemySO enemySo;
     [SerializeField] protected AudioClip[] damagedClips;
     [SerializeField] protected LayerMask whatIsPlayer;
-    protected const string PLAYER_TAG = "Player";
-    const string SPAWNER_NAME = "Spawner";
-    const string PLAYSYSTEM_MANAGER_NAME = "PlaySystemManager";
-    protected float _soundFxVolume = 0.05f;
-    [SerializeField] protected GameObject[] loot; public GameObject[] Loot{ get => loot; set => loot = value;}
-    [SerializeField] protected EnemySO enemySo;
-    protected Transform playerPos;
-    protected IPlayer player;
-    protected MobSpawner ms;
-    public EnemyLevel enemyLevel = new EnemyLevel();
-    protected PlaySystemManager playManager;
-    [SerializeField] protected float detectionRadius; // Radius for overlap detection
-    [SerializeField] protected float separationStrength; // Force to push enemies apart
+    [Tooltip("Radius used to push overlapping enemies apart.")]
+    [SerializeField] protected float detectionRadius;
+    [SerializeField] protected float separationStrength;
+    [SerializeField] protected LayerMask enemyLayer;
+    [SerializeField] protected bool canBeKnockedBack = true;
+
+    protected int hp;
+    protected int maxHp;
+    protected int strength;
+    protected float speed;
+    protected float currentSpeed;
+    protected bool facingRight;
+
     protected Animator anim;
-    protected const string RUNNING = "isRunning";
-    protected bool facingRight = false;
-    [SerializeField] protected LayerMask enemyLayer; // Layer to detect other enemies
-    [SerializeField] protected bool canBeKnockedBack = true; public bool CanBeKnockedBack{ get => canBeKnockedBack; set => canBeKnockedBack = value;}
-    public enum EnemyLevel{
-        basic,
-        intermediate,
-        advanced,
-        legendary,
-        shooter
-    };
+    protected SpriteRenderer spriteRenderer;
+    protected IPlayer player;
+    protected Transform playerPos;
+
+    IEnemyPool pool;
+    Coroutine freezeRoutine;
+    bool dying;
 
     Vector2 knockbackDirection;
-    float knockbackDuration;
+    float knockbackTimeLeft;
     float knockbackSpeed;
-    bool isKnockedBack;
 
-    void Awake()
-    {
-    }
+    static readonly List<Collider2D> overlapBuffer = new List<Collider2D>();
 
-    void OnEnable()
+    public EnemySO Data => enemySo;
+    public EnemyLevel Level => enemySo.Level;
+    public int ScoreValue => enemySo.ScoreValue;
+    public bool CanBeKnockedBack => canBeKnockedBack;
+    public bool IsFreezable => enemySo.IsFreezable;
+    public int CurrentHp => hp;
+    public int MaxHp => maxHp;
+    /// <summary>Active and not in the middle of dying.</summary>
+    public bool IsAlive => !dying && gameObject.activeInHierarchy;
+    /// <summary>True while a freeze effect holds this enemy in place.</summary>
+    protected bool IsFrozen => freezeRoutine != null;
+
+    protected virtual void Awake()
     {
-        enemySo.CreateStats(gameObject);
-        hp = maxHp;
-        currentSpeed = speed;
         anim = GetComponent<Animator>();
-        player = GameObject.FindGameObjectWithTag(PLAYER_TAG).GetComponent<IPlayer>();
-        playerPos = player.transform;
-        ms = GameObject.Find(SPAWNER_NAME).GetComponent<MobSpawner>();
-        playManager = GameObject.Find(PLAYSYSTEM_MANAGER_NAME).GetComponent<PlaySystemManager>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
-    void FixedUpdate()
+    /// <summary>Called by whatever spawns the enemy, before it is activated.</summary>
+    public void Init(IEnemyPool owner, IPlayer target)
+    {
+        pool = owner;
+        SetTarget(target);
+    }
+
+    protected virtual void OnEnable()
+    {
+        // Scaled when spawned, so enemies already on screen keep the health they came in with.
+        maxHp = EnemyScaling.ScaleHealth(enemySo.MaxHp, this is Boss);
+        hp = maxHp;
+        strength = enemySo.Strength;
+        speed = enemySo.RollSpeed();
+        currentSpeed = speed;
+        dying = false;
+        knockbackTimeLeft = 0f;
+        freezeRoutine = null;
+        if (spriteRenderer != null) spriteRenderer.color = Color.white;
+
+        if (player == null && GameManager.Instance != null) SetTarget(GameManager.Instance.Player);
+    }
+
+    void SetTarget(IPlayer target)
+    {
+        player = target;
+        playerPos = target?.transform;
+    }
+
+    protected virtual void FixedUpdate()
     {
         PreventOverlap();
-        if (isKnockedBack)
+
+        if (knockbackTimeLeft > 0f)
         {
-            // Move the enemy in the knockback direction
-            transform.position += (Vector3)(knockbackDirection * knockbackSpeed * Time.deltaTime);
-
-            // Decrease the knockback duration
-            knockbackDuration -= Time.deltaTime;
-
-            // Stop knockback when the duration is over
-            if (knockbackDuration <= 0)
-            {
-                isKnockedBack = false;
-            }
+            transform.position += (Vector3)(knockbackDirection * knockbackSpeed * Time.fixedDeltaTime);
+            knockbackTimeLeft -= Time.fixedDeltaTime;
         }
-        CheckBounds();
+
+        if (RespawnsWhenOffscreen && IsOffscreen()) RespawnOrRelease();
     }
+
+    /// <summary>Whether this enemy is recycled to the screen edge when it wanders off-screen.</summary>
+    protected virtual bool RespawnsWhenOffscreen => true;
 
     void PreventOverlap()
     {
-        // Detect nearby colliders within the detection radius
-        Collider2D[] nearbyEnemies = Physics2D.OverlapCircleAll(transform.position, detectionRadius, enemyLayer);
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = enemyLayer, useTriggers = true };
+        Physics2D.OverlapCircle(transform.position, detectionRadius, filter, overlapBuffer);
 
-        foreach (Collider2D enemy in nearbyEnemies)
+        foreach (Collider2D other in overlapBuffer)
         {
-            // Ignore self-collision
-            if (enemy.gameObject == gameObject) continue;
-
-            // Calculate direction away from the other enemy
-            Vector2 directionAway = (transform.position - enemy.transform.position).normalized;
-
-            // Apply a small displacement to separate the objects
+            if (other.gameObject == gameObject) continue;
+            Vector2 directionAway = (transform.position - other.transform.position).normalized;
             transform.position += (Vector3)(directionAway * separationStrength * Time.fixedDeltaTime);
         }
     }
 
-    public virtual void TakeDamage (int damage)
+    bool IsOffscreen()
     {
-        hp -= damage;
-        if(damagedClips.Length > 0)
-        {
-            int randInt = Random.Range(0, damagedClips.Length);
-            SoundManager.Instance.PlaySoundEffect(damagedClips[randInt], transform, _soundFxVolume);
-        }
-        if (hp <= 0)
-        {
-            playManager.IncreaseScore(scoreValue);
-            if(loot.Length > 0)
-            {
-                float randomInt = Random.Range(0f, 100.0f);
-                dropLoot(randomInt);
-            }
-            GetComponent<SpriteRenderer>().color = Color.white;
-            currentSpeed = speed;
-            hp = maxHp;
-            foreach(Projectile projectile in GetComponentsInChildren<Projectile>().ToList())
-            {
-                projectile.gameObject.transform.parent = null;
-                projectile.gameObject.SetActive(false);
-            }
-            ms.RequeueMob(this.gameObject);
-        }
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+        Vector3 viewport = cam.WorldToViewportPoint(transform.position);
+        return viewport.x < -OFFSCREEN_VIEWPORT_MARGIN || viewport.x > 1f + OFFSCREEN_VIEWPORT_MARGIN
+            || viewport.y < -OFFSCREEN_VIEWPORT_MARGIN || viewport.y > 1f + OFFSCREEN_VIEWPORT_MARGIN;
     }
 
-    protected virtual void dropLoot(float randomFloat)
+    void RespawnOrRelease()
     {
-        //Vector3 objectPosition = transform.position;
-        //Vector3 randPoint = new Vector3(objectPosition.x + Random.Range(-1.0f, 1.0f), objectPosition.y + Random.Range(-1.0f, 1.0f));
-        if(randomFloat < 15)
+        if (pool != null) pool.Respawn(this);
+    }
+
+    public virtual void TakeDamage(int damage)
+    {
+        if (dying) return;
+
+        hp -= damage;
+        if (damagedClips.Length > 0)
+        {
+            AudioClip clip = damagedClips[Random.Range(0, damagedClips.Length)];
+            SoundManager.Instance.PlaySoundEffect(clip, transform, SOUND_FX_VOLUME);
+        }
+        if (hp <= 0) Die();
+    }
+
+    /// <summary>Restores health, up to max (e.g. from a healer enemy).</summary>
+    public virtual void Heal(int amount)
+    {
+        if (dying || amount <= 0) return;
+        hp = Mathf.Min(maxHp, hp + amount);
+    }
+
+    /// <summary>Removes the enemy without counting it as a kill (no score, loot or kill event), e.g. after it explodes.</summary>
+    protected void DespawnWithoutReward()
+    {
+        if (dying) return;
+        dying = true;
+        DetachStuckProjectiles();
+        ReturnToPool();
+    }
+
+    /// <summary>Announces the kill, drops loot and returns the enemy to its pool.</summary>
+    protected virtual void Die()
+    {
+        dying = true;
+        GameEvents.RaiseEnemyKilled(this);
+        DropLoot(Random.Range(0f, 100f));
+        OnDied();
+        DetachStuckProjectiles();
+        ReturnToPool();
+    }
+
+    /// <summary>Hook for subclasses to reset their own state on death.</summary>
+    protected virtual void OnDied() { }
+
+    protected virtual void DropLoot(float roll)
+    {
+        GameObject[] loot = enemySo.Loot;
+        if (loot == null || loot.Length == 0) return;
+
+        // Luck widens both drop windows: loot[0] on low rolls, loot[1] on high rolls.
+        float luck = player != null ? player.Stats.Get(StatType.LootChanceMultiplier) : 1f;
+        float commonChance = COMMON_DROP_CHANCE * luck;
+        float secondaryChance = (100f - SECONDARY_DROP_FROM) * luck;
+
+        if (roll < commonChance)
         {
             Instantiate(loot[0], transform.position, Quaternion.identity);
-        }else if(randomFloat >= 50 && randomFloat <= 100 && loot.Length > 1)
+        }
+        else if (roll >= 100f - secondaryChance && loot.Length > 1)
         {
             Instantiate(loot[1], transform.position, Quaternion.identity);
         }
     }
 
+    void DetachStuckProjectiles()
+    {
+        foreach (Projectile projectile in GetComponentsInChildren<Projectile>())
+        {
+            projectile.transform.SetParent(null);
+            projectile.gameObject.SetActive(false);
+        }
+    }
+
+    protected void ReturnToPool()
+    {
+        if (pool != null) pool.Release(this);
+        else gameObject.SetActive(false);
+    }
+
     public void Freeze(float time)
     {
-        StartCoroutine(FreezeForX(time));
+        if (!gameObject.activeInHierarchy) return;
+        if (freezeRoutine != null) StopCoroutine(freezeRoutine);
+        freezeRoutine = StartCoroutine(FreezeFor(time));
     }
-    IEnumerator FreezeForX(float time)
+
+    IEnumerator FreezeFor(float time)
     {
-        GetComponent<SpriteRenderer>().color = Color.blue;
+        spriteRenderer.color = Color.blue;
         currentSpeed = 0;
         yield return new WaitForSeconds(time);
-        GetComponent<SpriteRenderer>().color = Color.white;
+        spriteRenderer.color = Color.white;
         currentSpeed = speed;
+        freezeRoutine = null;
     }
 
-    //this works if i decide to despawn the mob after leaves camera bounds
-    void CheckBounds(){
-        if(transform.position.x < Camera.main.ViewportToWorldPoint(new Vector3(-0.1f, 0, 0)).x
-        || transform.position.x > Camera.main.ViewportToWorldPoint(new Vector3(1.1f, 0, 0)).x)
-        {
-            ms.RespawnMob(this.gameObject);
-        }
+    public void ApplyKnockback(Vector2 direction, float force, float duration)
+    {
+        knockbackDirection = direction.normalized;
+        knockbackSpeed = force;
+        knockbackTimeLeft = duration;
+    }
 
-        if(transform.position.y < Camera.main.ViewportToWorldPoint(new Vector3(0, -0.1f, 0)).y
-        || transform.position.y > Camera.main.ViewportToWorldPoint(new Vector3(0, 1.1f, 0)).y)
-        {
-            ms.RespawnMob(this.gameObject);
-        }
+    protected void FacePlayer()
+    {
+        if (playerPos == null) return;
+        if (playerPos.position.x > transform.position.x && !facingRight) Flip();
+        else if (playerPos.position.x < transform.position.x && facingRight) Flip();
     }
 
     protected void Flip()
     {
         facingRight = !facingRight;
-        Vector3 Scaler = transform.localScale;
-        Scaler.x *= -1;
-        transform.localScale = Scaler;
-    }
-
-    public void ApplyKnockback(Vector2 direction, float speed, float duration)
-    {
-        knockbackDirection = direction.normalized;
-        knockbackSpeed = speed;
-        knockbackDuration = duration;
-        isKnockedBack = true;
+        Vector3 scale = transform.localScale;
+        scale.x *= -1;
+        transform.localScale = scale;
     }
 }

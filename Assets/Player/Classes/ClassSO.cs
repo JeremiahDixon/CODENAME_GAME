@@ -1,27 +1,30 @@
 using UnityEngine;
+
+/// <summary>Defines a playable class: its prefab and base stats.</summary>
 [CreateAssetMenu(fileName = "ClassSO", menuName = "Scriptable Objects/ClassSO")]
 public class ClassSO : ScriptableObject
 {
-    public Vector2 movementSpeed;
     public string className;
-    public float startTimeBtwAttack;
-    public int baseAttackStrength;
-    public Vector2 dashSpeed;
-    public float dashLength;
-    public float dashCooldown;
-    public int baseHp;
+    [Tooltip("Player prefab spawned for this class.")]
+    public GameObject playerPrefab;
     public Sprite sprite;
 
-    public void CreateClassInfo(GameObject gameObject){
-        gameObject.GetComponent<IPlayer>().SetMovementSpeed(movementSpeed);
-        gameObject.GetComponent<IPlayer>().SetClassName(className);
-        gameObject.GetComponent<IPlayer>().SetStartTimeBtwAttack(startTimeBtwAttack);
-        gameObject.GetComponent<IPlayer>().SetBaseAttackStrength(baseAttackStrength);
-        gameObject.GetComponent<IPlayer>().SetDashSpeed(dashSpeed);
-        gameObject.GetComponent<IPlayer>().SetDashLength(dashLength);
-        gameObject.GetComponent<IPlayer>().SetDashCooldown(dashCooldown);
-        gameObject.GetComponent<IPlayer>().SetBaseHp(baseHp);
-        gameObject.GetComponent<IPlayer>().SetSprite(sprite);
-    }
-    
+    [Header("Base stats")]
+    public int baseHp;
+    public float moveSpeed;
+    public int baseAttackStrength;
+    [Tooltip("Cooldown after a melee combo ends.")]
+    public float startTimeBtwAttack;
+
+    [Header("Dash")]
+    [Tooltip("Speed added on top of move speed while dashing.")]
+    public float dashSpeed;
+    public float dashLength;
+    public float dashCooldown;
+
+    [Header("Growth per player level")]
+    [Tooltip("Max HP gained (and healed) on every level up.")]
+    [Min(0)] public int hpPerLevel = 4;
+    [Tooltip("Damage multiplier gained on every level up (0.03 = +3%). Stacks additively with Damage Up.")]
+    [Min(0f)] public float damagePerLevel = 0.03f;
 }

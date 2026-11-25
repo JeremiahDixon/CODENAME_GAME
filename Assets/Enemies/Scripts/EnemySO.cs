@@ -1,5 +1,6 @@
 using UnityEngine;
 
+/// <summary>Stats for an enemy type. Read by Enemy when it is (re)spawned.</summary>
 [CreateAssetMenu(fileName = "EnemySO", menuName = "Scriptable Objects/EnemySO")]
 public class EnemySO : ScriptableObject
 {
@@ -8,48 +9,21 @@ public class EnemySO : ScriptableObject
     [SerializeField] int maxHp;
     [SerializeField] int strength;
     [SerializeField] int scoreValue;
-    float speed;
+    [Tooltip("Experience in the orb this enemy drops. 0 = use the score value.")]
+    [SerializeField] int experienceValue;
     [SerializeField] bool isFreezable;
     [SerializeField] float minSpeed;
     [SerializeField] float maxSpeed;
     [SerializeField] GameObject[] loot;
 
-    public enum EnemyLevel{
-        basic,
-        intermediate,
-        advanced,
-        legendary,
-        shooter
-    };
+    public string EnemyName => enemyName;
+    public EnemyLevel Level => enemyLevel;
+    public int MaxHp => maxHp;
+    public int Strength => strength;
+    public int ScoreValue => scoreValue;
+    public int Experience => experienceValue > 0 ? experienceValue : scoreValue;
+    public bool IsFreezable => isFreezable;
+    public GameObject[] Loot => loot;
 
-    public void CreateStats(GameObject gameObject){
-        Enemy enemy = gameObject.GetComponent<Enemy>();
-        speed = Random.Range(minSpeed, maxSpeed);
-        enemy.MaxHp = maxHp;
-        enemy.Strength = strength;
-        enemy.ScoreValue = scoreValue;
-        enemy.EnemyName = enemyName;
-        enemy.Speed = speed;
-        enemy.Loot = loot;
-        enemy.IsFreezable = isFreezable;
-        enemy.enemyLevel = GetEnemyLevel(enemyLevel);
-    }
-
-    public Enemy.EnemyLevel GetEnemyLevel(EnemyLevel enemyLevel)
-    {
-        switch(enemyLevel)
-        {
-            case EnemyLevel.basic:
-                return Enemy.EnemyLevel.basic;
-            case EnemyLevel.intermediate:
-                return Enemy.EnemyLevel.intermediate;
-            case EnemyLevel.advanced:
-                return Enemy.EnemyLevel.advanced;
-            case EnemyLevel.legendary:
-                return Enemy.EnemyLevel.legendary;
-            default:
-                return Enemy.EnemyLevel.basic;
-        }
-    }
-
+    public float RollSpeed() => Random.Range(minSpeed, maxSpeed);
 }

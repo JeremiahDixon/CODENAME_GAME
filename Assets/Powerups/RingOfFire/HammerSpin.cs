@@ -1,71 +1,41 @@
 using UnityEngine;
 
+/// <summary>Orbital ability: a ring of hammers circling the player. Configured by the Orbital powerup effect.</summary>
 public class HammerSpin : MonoBehaviour
 {
-    [SerializeField] GameObject hammerPrefab; // Reference to the hammer prefab
-    int numberOfHammers = 1; // Number of hammers (scales with level)
-    float spinSpeed = 180f; // Speed of the spin
-    float radius = 1.25f; // Distance of the hammers from the player
-    GameObject[] hammers; // Array to store active hammers
-    IPlayer player;
+    [SerializeField] GameObject hammerPrefab;
+    [SerializeField] float spinSpeed = 180f;
 
-    void Start()
-    {
-        player = GameManager.Instance.thePlayer;
-        this.gameObject.transform.parent = player.transform;
-        this.gameObject.transform.position = player.transform.position;
-        SpawnHammers(20); // Initial hammer spawn
-    }
+    GameObject[] hammers = new GameObject[0];
 
-    void Update()
+    /// <summary>(Re)builds the ring with the given number of hammers, damage and radius.</summary>
+    public void Configure(IPlayer owner, int count, int damage, float radius)
     {
-        RotateHammers(); // Rotate the hammers around the player
-    }
-
-    void SpawnHammers(int damage)
-    {
-        // Destroy existing hammers if any
-        if (hammers != null)
+        foreach (GameObject hammer in hammers)
         {
-            foreach (GameObject hammer in hammers)
-            {
-                if (hammer != null) Destroy(hammer);
-            }
+            if (hammer != null) Destroy(hammer);
         }
 
-        hammers = new GameObject[numberOfHammers];
-
-        // Spawn hammers evenly spaced around the player
-        for (int i = 0; i < numberOfHammers; i++)
+        hammers = new GameObject[count];
+        for (int i = 0; i < count; i++)
         {
-            float angle = i * Mathf.PI * 2 / numberOfHammers; // Calculate angle for each hammer
+            float angle = i * Mathf.PI * 2 / count;
             Vector3 position = transform.position + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0) * radius;
 
+            // Parent after spawning so the hammer keeps its prefab world size
+            // (the player root is scaled, and Instantiate's parent overload would inherit that).
             GameObject hammer = Instantiate(hammerPrefab, position, Quaternion.identity);
-            hammer.transform.parent = this.transform;
-            hammer.GetComponent<Hammer>().IncreaseDamage(damage);
+            hammer.transform.SetParent(transform, worldPositionStays: true);
+            hammer.GetComponent<Hammer>().Configure(owner, damage);
             hammers[i] = hammer;
         }
     }
 
-    void RotateHammers()
+    void Update()
     {
-        // Rotate each hammer around the player
-        for (int i = 0; i < hammers.Length; i++)
+        foreach (GameObject hammer in hammers)
         {
-            if (hammers[i] != null)
-            {
-                hammers[i].transform.RotateAround(transform.position, Vector3.forward, spinSpeed * Time.deltaTime);
-            }
+            if (hammer != null) hammer.transform.RotateAround(transform.position, Vector3.forward, spinSpeed * Time.deltaTime);
         }
     }
-
-    // Call this to update the number of hammers (e.g., when the ability levels up)
-    public void LevelUpAbility(int newHammerCount, int damage, float radius )
-    {
-        numberOfHammers = newHammerCount;
-        this.radius = radius;
-        SpawnHammers(damage);
-    }
-    
 }

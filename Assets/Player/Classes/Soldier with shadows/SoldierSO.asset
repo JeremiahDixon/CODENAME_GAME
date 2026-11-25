@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5e0165caa9374b69ba54206b1d26817, type: 3}
   m_Name: SoldierSO
   m_EditorClassIdentifier: 
-  movementSpeed: {x: 2, y: 2}
+  moveSpeed: 2
   className: Soldier
+  playerPrefab: {fileID: 6248635425898897705, guid: 823f1f90a68f34a4897bf0c7903750a4, type: 3}
   startTimeBtwAttack: 1
   baseAttackStrength: 50
-  dashSpeed: {x: 3, y: 3}
+  dashSpeed: 3
   dashLength: 0.5
   dashCooldown: 2
   baseHp: 100

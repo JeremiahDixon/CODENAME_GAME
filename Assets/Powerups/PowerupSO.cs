@@ -1,23 +1,38 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// A powerup and what each of its levels does. Picking the powerup applies the next level's effects.
+/// Max level = number of entries in <see cref="levels"/>.
+/// </summary>
 [CreateAssetMenu(fileName = "PowerupSO", menuName = "Scriptable Objects/PowerupSO")]
 public class PowerupSO : ScriptableObject
 {
     public string powerupName;
     public Sprite sprite;
+    [Tooltip("If set, only the classes in Usable Classes can be offered this powerup.")]
     public bool classSpecific;
-    public ClassSO[] usableClasses; 
-    public string description;
-    public int maxPowerupLevel;
+    public ClassSO[] usableClasses;
+    public List<PowerupLevel> levels = new List<PowerupLevel>();
 
-    public void CreateInfo(GameObject gameObject)
+    public int MaxLevel => levels.Count;
+
+    public bool IsAvailableFor(ClassSO playerClass)
     {
-        gameObject.GetComponent<Powerup>().powerupName = powerupName;
-        gameObject.GetComponent<Powerup>().sprite = sprite;
-        gameObject.GetComponent<Powerup>().classSpecific = classSpecific;
-        gameObject.GetComponent<Powerup>().usableClasses = usableClasses;
-        gameObject.GetComponent<Powerup>().description = description;
-        gameObject.GetComponent<Powerup>().maxPowerupLevel = maxPowerupLevel;
+        if (!classSpecific) return true;
+        foreach (ClassSO usable in usableClasses)
+        {
+            if (usable == playerClass) return true;
+        }
+        return false;
     }
 
+    /// <summary>Applies level <paramref name="levelIndex"/> (0-based) to the player.</summary>
+    public void ApplyLevel(int levelIndex, IPlayer player)
+    {
+        foreach (PowerupEffect effect in levels[levelIndex].effects)
+        {
+            effect.Apply(player, this);
+        }
+    }
 }

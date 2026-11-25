@@ -1,38 +1,36 @@
-using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.Rendering;
 
+/// <summary>The gameplay Cinemachine camera: follows the player and locks in place for boss fights.</summary>
+[RequireComponent(typeof(CinemachineCamera))]
 public class TheCamera : MonoBehaviour
 {
-    public static TheCamera Instance;
-    public float xLowEndRange = -1f;
-    public float xHighEndRange = 1f;
-    public float yLowEndRange = -1f;
-    public float yHighEndRange = 1f;
+    CinemachineCamera cinemachineCamera;
 
-    public IEnumerator Shake(float duration, float magnitude)
+    void Awake()
     {
-        Vector3 originalPosition = transform.localPosition;
-        float elapsed = 0f;
+        cinemachineCamera = GetComponent<CinemachineCamera>();
+    }
 
-        while (elapsed < duration)
-        {
-            float x = Random.Range(xLowEndRange, xHighEndRange) * magnitude;
-            float y = Random.Range(yLowEndRange, yHighEndRange) * magnitude;
+    void OnEnable()
+    {
+        GameEvents.BossPhaseStarted += LockCamera;
+    }
 
-            transform.localPosition = new Vector3(originalPosition.x + x, originalPosition.y + y, originalPosition.z);
-            elapsed += Time.deltaTime;
+    void OnDisable()
+    {
+        GameEvents.BossPhaseStarted -= LockCamera;
+    }
 
-            yield return null;
-        }
-
-        transform.localPosition = originalPosition;
+    public void Follow(Transform target)
+    {
+        cinemachineCamera.Follow = target;
+        cinemachineCamera.LookAt = target;
     }
 
     public void LockCamera()
     {
-        GetComponent<CinemachineCamera>().Follow = null;
-        GetComponent<CinemachineCamera>().LookAt = null;
+        cinemachineCamera.Follow = null;
+        cinemachineCamera.LookAt = null;
     }
 }

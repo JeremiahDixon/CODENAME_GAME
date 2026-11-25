@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e0165caa9374b69ba54206b1d26817, type: 3}
+  m_Name: ReaperSO
+  m_EditorClassIdentifier: Assembly-CSharp::ClassSO
+  className: Reaper
+  playerPrefab: {fileID: 7116506486213025706, guid: 12267ad1d65462b48855f5c4c56eabed, type: 3}
+  sprite: {fileID: 21300000, guid: e7d4bc25695e87c4eb9a3191a388c616, type: 3}
+  baseHp: 90
+  moveSpeed: 2.2
+  baseAttackStrength: 40
+  startTimeBtwAttack: 1
+  dashSpeed: 3.5
+  dashLength: 0.45
+  dashCooldown: 2

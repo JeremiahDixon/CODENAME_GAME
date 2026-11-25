@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5e0165caa9374b69ba54206b1d26817, type: 3}
   m_Name: OrcSO
   m_EditorClassIdentifier: 
-  movementSpeed: {x: 2, y: 2}
+  moveSpeed: 2
   className: Orc
+  playerPrefab: {fileID: 2823653483410812319, guid: 4255df7f1b34ef9449faa8aa7baff06b, type: 3}
   startTimeBtwAttack: 1
   baseAttackStrength: 80
-  dashSpeed: {x: 2, y: 2}
+  dashSpeed: 2
   dashLength: 0.65
   dashCooldown: 3
   baseHp: 140
