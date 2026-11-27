@@ -23,15 +23,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] string mainMenuSceneName = "MainMenu";
 
     const string GOLD_KEY = "PlayerGold";
-    const string LEVEL_CLEARED_KEY_PREFIX = "level_cleared_";
+    const float UNLOCK_CHECK_INTERVAL = 0.5f;
 
     public GameState CurrentState { get; private set; } = GameState.MainMenu;
     public ClassSO SelectedClass => selectedClass;
+    public System.Collections.Generic.IReadOnlyList<ClassSO> AvailableClasses => availableClasses;
     /// <summary>The current run's player, or null if there is none (or it was destroyed with its scene).</summary>
     public IPlayer Player => player as Object != null ? player : null;
     public int Gold { get; private set; }
 
     IPlayer player;
+    float unlockCheckTimer;
 
     void Awake()
     {
@@ -43,6 +45,8 @@ public class GameManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         Gold = PlayerPrefs.GetInt(GOLD_KEY, 0);
+        // Silently record anything already earned (e.g. saves from before unlocks existed).
+        Unlocks.CollectNewUnlocks();
     }
 
     void OnEnable()
@@ -51,6 +55,8 @@ public class GameManager : MonoBehaviour
         SceneManager.sceneLoaded += OnSceneLoaded;
         GameEvents.PlayerDied += OnPlayerDied;
         GameEvents.BossDefeated += OnBossDefeated;
+        GameEvents.EnemyKilled += OnEnemyKilled;
+        GameEvents.LevelUp += OnLevelUp;
     }
 
     void OnDisable()
@@ -58,6 +64,8 @@ public class GameManager : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
         GameEvents.PlayerDied -= OnPlayerDied;
         GameEvents.BossDefeated -= OnBossDefeated;
+        GameEvents.EnemyKilled -= OnEnemyKilled;
+        GameEvents.LevelUp -= OnLevelUp;
     }
 
     void OnDestroy()
@@ -70,6 +78,7 @@ public class GameManager : MonoBehaviour
         if (mode != LoadSceneMode.Single) return;
 
         player = null;
+        PlayerProgress.Save();
         GameplayContext context = GameplayContext.EnsureForActiveScene();
         if (context == null)
         {
@@ -77,6 +86,8 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        RunGold = 0;
+        runGoldRemainder = 0f;
         SpawnPlayer(context);
         RefreshGoldText();
         SetState(GameState.Playing);
@@ -98,6 +109,7 @@ public class GameManager : MonoBehaviour
 
     void OnPlayerDied(IPlayer player)
     {
+        RecordRunProgress();
         SetState(GameState.GameOver);
         var screen = GameplayContext.Current != null ? GameplayContext.Current.GameOverScreen : null;
         if (screen != null) screen.Show();
@@ -105,7 +117,8 @@ public class GameManager : MonoBehaviour
 
     void OnBossDefeated()
     {
-        MarkLevelCleared(SceneManager.GetActiveScene().name);
+        PlayerProgress.MarkLevelCleared(SceneManager.GetActiveScene().name);
+        RecordRunProgress();
         SetState(GameState.GameWin);
         var screen = GameplayContext.Current != null ? GameplayContext.Current.GameWinScreen : null;
         if (screen != null) screen.Show();
@@ -152,20 +165,51 @@ public class GameManager : MonoBehaviour
         Transform spawn = context.PlayerSpawnPoint;
         GameObject playerObject = Instantiate(selectedClass.playerPrefab, spawn.position, spawn.rotation);
         player = playerObject.GetComponent<IPlayer>();
+        Constellation.ApplyTo(player); // Before PlayerSpawned, so the HUD sees the final max HP.
         GameEvents.RaisePlayerSpawned(player);
     }
 
     #endregion
 
+    #region Progress & unlocks
+
+    void Update()
+    {
+        if (CurrentState != GameState.Playing) return;
+        unlockCheckTimer -= Time.unscaledDeltaTime;
+        if (unlockCheckTimer > 0f) return;
+        unlockCheckTimer = UNLOCK_CHECK_INTERVAL;
+
+        var spawner = GameplayContext.Current != null ? GameplayContext.Current.Spawner : null;
+        if (spawner != null) PlayerProgress.RecordSurvivalTime(spawner.PlayTime);
+        AnnounceNewUnlocks();
+    }
+
+    void OnEnemyKilled(Enemy enemy) => PlayerProgress.AddKill();
+
+    void OnLevelUp(int level) => PlayerProgress.RecordPlayerLevel(level);
+
+    /// <summary>End of a run: save stats and announce anything they unlocked.</summary>
+    void RecordRunProgress()
+    {
+        var spawner = GameplayContext.Current != null ? GameplayContext.Current.Spawner : null;
+        if (spawner != null) PlayerProgress.RecordSurvivalTime(spawner.PlayTime);
+        PlayerProgress.Save();
+        AnnounceNewUnlocks();
+    }
+
+    static void AnnounceNewUnlocks()
+    {
+        foreach (string message in Unlocks.CollectNewUnlocks()) UnlockToast.Show(message);
+    }
+
+    void OnApplicationQuit() => PlayerProgress.Save();
+
+    #endregion
+
     #region Scenes
 
-    public static bool IsLevelCleared(string sceneName) => PlayerPrefs.GetInt(LEVEL_CLEARED_KEY_PREFIX + sceneName, 0) == 1;
-
-    static void MarkLevelCleared(string sceneName)
-    {
-        PlayerPrefs.SetInt(LEVEL_CLEARED_KEY_PREFIX + sceneName, 1);
-        PlayerPrefs.Save();
-    }
+    public static bool IsLevelCleared(string sceneName) => PlayerProgress.IsLevelCleared(sceneName);
 
     public void RestartRun() => LoadScene(SceneManager.GetActiveScene().name);
 
@@ -181,10 +225,46 @@ public class GameManager : MonoBehaviour
 
     #region Gold
 
+    /// <summary>Gold picked up during the current run (after Gold Gain bonuses).</summary>
+    public int RunGold { get; private set; }
+
+    float runGoldRemainder;
+
+    /// <summary>
+    /// Gold picked up in a run: scaled by the player's Gold Gain, with fractions carried over
+    /// between pickups so small bonuses still add up on 1-gold coins.
+    /// </summary>
+    public void GainRunGold(int baseAmount)
+    {
+        if (baseAmount <= 0) return;
+        float multiplier = Player != null ? Mathf.Max(0f, Player.Stats.Get(StatType.GoldGainMultiplier)) : 1f;
+        float total = baseAmount * multiplier + runGoldRemainder;
+        int whole = Mathf.FloorToInt(total);
+        runGoldRemainder = total - whole;
+        if (whole <= 0) return;
+        RunGold += whole;
+        GainGold(whole);
+    }
+
     public void GainGold(int amount)
     {
         Gold += amount;
         SaveGold();
+    }
+
+    /// <summary>Sets saved gold back to 0 (part of resetting all progress).</summary>
+    public static void ResetSavedGold()
+    {
+        if (Instance != null)
+        {
+            Instance.Gold = 0;
+            Instance.SaveGold();
+        }
+        else
+        {
+            PlayerPrefs.SetInt(GOLD_KEY, 0);
+            PlayerPrefs.Save();
+        }
     }
 
     public bool SpendGold(int amount)

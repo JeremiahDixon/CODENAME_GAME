@@ -24,6 +24,25 @@ public class PlayerStats
         Set(StatType.LifestealChance, 0f);
         Set(StatType.PickupRadiusMultiplier, 1f);
         Set(StatType.LootChanceMultiplier, 1f);
+        Set(StatType.DamageTakenMultiplier, 1f);
+        Set(StatType.GoldGainMultiplier, 1f);
+        Set(StatType.ExperienceMultiplier, 1f);
+        Set(StatType.Rerolls, 0f);
+        Set(StatType.Banishes, 0f);
+        Set(StatType.PowerupChoices, 0f);
+        Set(StatType.Revives, 0f);
+        Set(StatType.StartingLevelUps, 0f);
+        Set(StatType.EnemyHealthMultiplier, 1f);
+        Set(StatType.DashDamage, 0f);
+        Set(StatType.ThornsArmorBonus, 0f);
+        Set(StatType.MeleeDamageMultiplier, 1f);
+        Set(StatType.MeleeRangeMultiplier, 1f);
+        Set(StatType.ClassAbilityDamage, 1f);
+        Set(StatType.ClassAbilityCooldown, 1f);
+        Set(StatType.ClassAbilityCount, 0f);
+        Set(StatType.ClassAbilityDuration, 1f);
+        Set(StatType.ClassAbilityArea, 1f);
+        Set(StatType.ClassProcChance, 0f);
     }
 
     /// <summary>Scales a base cooldown by attack speed.</summary>

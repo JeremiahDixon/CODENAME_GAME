@@ -1,7 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>Orc passive: picking up a thrown axe returns it and gives a short speed boost.</summary>
+/// <summary>
+/// Orc passive (Axe Rush): picking up a thrown axe returns it and gives a short speed boost.
+/// Constellation class stars stretch it: ClassAbilityDuration lengthens the rush and
+/// ClassAbilityDamage above 1 adds that much bonus damage while it lasts.
+/// </summary>
 public class OrcClass : MonoBehaviour
 {
     const string AXE_TAG = "Axe";
@@ -30,8 +34,14 @@ public class OrcClass : MonoBehaviour
     {
         boosted = true;
         player.Stats.AddModifier(StatType.MoveSpeed, new StatModifier(ModifierKind.Flat, BOOST_AMOUNT, this));
-        yield return new WaitForSeconds(BOOST_DURATION);
+        float damageBonus = player.Stats.Get(StatType.ClassAbilityDamage) - 1f;
+        if (damageBonus > 0f)
+            player.Stats.AddModifier(StatType.DamageMultiplier, new StatModifier(ModifierKind.PercentAdd, damageBonus, this));
+
+        yield return new WaitForSeconds(BOOST_DURATION * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityDuration)));
+
         player.Stats.RemoveModifiersFromSource(StatType.MoveSpeed, this);
+        player.Stats.RemoveModifiersFromSource(StatType.DamageMultiplier, this);
         boosted = false;
     }
 }

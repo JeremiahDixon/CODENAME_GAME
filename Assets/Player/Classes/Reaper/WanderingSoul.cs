@@ -23,10 +23,13 @@ public class WanderingSoul : MonoBehaviour
     Vector2 velocity;
     Transform target;
 
-    public void Launch(IPlayer player, int burstDamage)
+    float radiusMultiplier = 1f;
+
+    public void Launch(IPlayer player, int burstDamage, float burstRadiusMultiplier = 1f)
     {
         owner = player;
         damage = burstDamage;
+        radiusMultiplier = Mathf.Max(0.1f, burstRadiusMultiplier);
         life = lifetime;
         retarget = 0f;
         target = null;
@@ -69,8 +72,9 @@ public class WanderingSoul : MonoBehaviour
 
     void Burst()
     {
-        CombatQuery.DamageArea(transform.position, burstRadius, damage, owner, 1.5f);
-        FxUtil.Burst(transform.position, burstRadius, burstColor, 0.3f);
+        float radius = burstRadius * radiusMultiplier;
+        CombatQuery.DamageArea(transform.position, radius, damage, owner, 1.5f);
+        FxUtil.Burst(transform.position, radius, burstColor, 0.3f);
         gameObject.SetActive(false);
     }
 }

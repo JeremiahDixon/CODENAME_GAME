@@ -3,8 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Spawns pooled enemies just off-screen according to a MobSpawnerSO, ramps difficulty with play
-/// time (spawn rates here, enemy health/damage through EnemyScaling), and spawns the boss when the
-/// boss phase starts.
+/// time (spawn rates here, enemy health/damage through EnemyScaling), and starts the boss phase once
+/// play time reaches the level's boss spawn time.
 /// </summary>
 public class MobSpawner : MonoBehaviour, IEnemyPool
 {
@@ -89,6 +89,13 @@ public class MobSpawner : MonoBehaviour, IEnemyPool
         playTime += Time.deltaTime;
         EnemyScaling.SetPlayTime(playTime);
         ApplyDifficulty();
+        if (playTime >= BossSpawnTime)
+        {
+            // Listeners (this spawner's SpawnBoss, the camera lock, ...) react to the event.
+            GameEvents.RaiseBossPhaseStarted();
+            return;
+        }
+        if (DevCheats.SpawningPaused) return;
 
         foreach (Tier tier in tiers.Values)
         {
@@ -174,8 +181,44 @@ public class MobSpawner : MonoBehaviour, IEnemyPool
 
     public void Respawn(Enemy enemy) => TrySpawn(enemy);
 
+    #region Dev tools
+
+    /// <summary>Seconds of play time this run (drives spawn rates and enemy scaling).</summary>
+    public float PlayTime => playTime;
+    public bool IsBossPhase => bossPhase;
+    /// <summary>Play time at which the boss phase starts.</summary>
+    public float BossSpawnTime => spawnerSo.BossSpawnTime;
+    /// <summary>Seconds of play time left before the boss phase (0 once it has started).</summary>
+    public float TimeUntilBoss => bossPhase ? 0f : Mathf.Max(0f, BossSpawnTime - playTime);
+    public int ActiveEnemyCount => spawned.Count;
+
+    /// <summary>Jumps play time forward (or back), updating spawn rates and enemy scaling immediately.
+    /// Jumping to or past the boss time starts the boss phase on the next frame.</summary>
+    public void DevAddPlayTime(float seconds)
+    {
+        if (bossPhase) return;
+        playTime = Mathf.Max(0f, playTime + seconds);
+        EnemyScaling.SetPlayTime(playTime);
+        ApplyDifficulty();
+    }
+
+    /// <summary>Spawns one enemy from the given tier right away (ignores its timer).</summary>
+    public bool DevSpawn(EnemyLevel level)
+    {
+        if (bossPhase || !tiers.TryGetValue(level, out Tier tier)) return false;
+        Enemy enemy = TakeRandom(tier);
+        if (enemy == null) return false;
+        TrySpawn(enemy);
+        return enemy.gameObject.activeSelf;
+    }
+
+    public IEnumerable<EnemyLevel> DevTierLevels => tiers.Keys;
+
+    #endregion
+
     void SpawnBoss()
     {
+        if (bossPhase) return;
         bossPhase = true;
         EnemyScaling.EnterBossPhase();
         DespawnAll();

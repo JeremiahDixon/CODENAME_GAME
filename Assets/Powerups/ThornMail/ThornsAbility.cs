@@ -39,6 +39,15 @@ public class ThornsAbility : MonoBehaviour
         if (cooldown > 0f) cooldown -= Time.deltaTime;
     }
 
+    /// <summary>Burst damage plus the Armor bonus from the Spite keystone (ThornsArmorBonus per 1.0 armor).</summary>
+    int ScaledDamage()
+    {
+        float perArmor = owner.Stats.Get(StatType.ThornsArmorBonus);
+        if (perArmor <= 0f) return damage;
+        float armor = Mathf.Clamp01(owner.Stats.Get(StatType.Armor));
+        return Mathf.RoundToInt(damage * (1f + perArmor * armor));
+    }
+
     void OnHealthChanged(int current, int max)
     {
         bool tookDamage = current < lastHealth;
@@ -47,7 +56,7 @@ public class ThornsAbility : MonoBehaviour
 
         cooldown = RETALIATE_COOLDOWN;
         Vector2 center = owner.transform.position;
-        CombatQuery.DamageArea(center, radius, damage, owner, knockback, 0.25f);
+        CombatQuery.DamageArea(center, radius, ScaledDamage(), owner, knockback, 0.25f);
         FxUtil.Burst(center, radius, ThornColor, 0.3f, ringOnly: true);
         FxUtil.Burst(center, radius * 0.6f, new Color(ThornColor.r, ThornColor.g, ThornColor.b, 0.25f), 0.2f);
     }

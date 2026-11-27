@@ -42,9 +42,19 @@ public static class EnemyScaling
 
     public static void EnterBossPhase() => bossPhase = true;
 
+    /// <summary>Enemy health bonus the player's own stars add (e.g. Midas). 1 outside a run.</summary>
+    static float PlayerEnemyHealthMultiplier
+    {
+        get
+        {
+            IPlayer player = GameManager.Instance != null ? GameManager.Instance.Player : null;
+            return player != null ? Mathf.Max(0.1f, player.Stats.Get(StatType.EnemyHealthMultiplier)) : 1f;
+        }
+    }
+
     public static int ScaleHealth(int baseHp, bool isBoss)
     {
-        float multiplier = isBoss ? BossHealthMultiplier : HealthMultiplier;
+        float multiplier = (isBoss ? BossHealthMultiplier : HealthMultiplier) * PlayerEnemyHealthMultiplier;
         return Mathf.Max(1, Mathf.RoundToInt(baseHp * multiplier));
     }
 

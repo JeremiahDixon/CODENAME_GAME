@@ -14,8 +14,12 @@ public class MobSpawnerSO : ScriptableObject
     [Tooltip("How enemy health and damage grow over the run. Empty = built-in defaults.")]
     [SerializeField] EnemyScalingSO scaling;
 
+    [Tooltip("Seconds of play time before the boss phase starts (regular spawns stop and the boss arrives).")]
+    [Min(1f)] [SerializeField] float bossSpawnTime = 900f;
+
     public IReadOnlyList<SpawnTier> Tiers => tiers;
     public EnemyScalingSO Scaling => scaling;
+    public float BossSpawnTime => bossSpawnTime;
     public IReadOnlyList<DifficultyStage> Difficulty => difficulty;
 
     /// <summary>Index of the difficulty stage active at <paramref name="playTime"/>, or -1 if none has started.</summary>

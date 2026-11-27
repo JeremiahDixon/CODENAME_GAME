@@ -17,6 +17,7 @@ public class SoundManager : MonoBehaviour
     readonly List<AudioSource> voices = new List<AudioSource>();
     int nextVoiceToSteal;
     AudioSource music;
+    float musicBaseVolume = 1f;
 
     void Awake()
     {
@@ -28,17 +29,26 @@ public class SoundManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         music = GetComponent<AudioSource>();
+        if (music != null) musicBaseVolume = music.volume;
+        ApplyMusicVolume();
     }
 
     void OnEnable()
     {
         if (Instance != this) return;
         GameEvents.StateChanged += OnStateChanged;
+        GameSettings.Changed += ApplyMusicVolume;
     }
 
     void OnDisable()
     {
         GameEvents.StateChanged -= OnStateChanged;
+        GameSettings.Changed -= ApplyMusicVolume;
+    }
+
+    void ApplyMusicVolume()
+    {
+        if (music != null) music.volume = musicBaseVolume * GameSettings.MusicVolume;
     }
 
     void OnDestroy()
@@ -53,7 +63,7 @@ public class SoundManager : MonoBehaviour
         AudioSource voice = GetFreeVoice();
         voice.transform.position = spawnTransform.position;
         voice.clip = clip;
-        voice.volume = volume;
+        voice.volume = volume * GameSettings.SfxVolume;
         voice.Play();
     }
 

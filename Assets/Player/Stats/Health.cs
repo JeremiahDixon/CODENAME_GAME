@@ -45,6 +45,15 @@ public class Health
         Changed?.Invoke(Current, Max);
     }
 
+    /// <summary>Sets max health (either direction) and fills current health to it. Used when a run starts.</summary>
+    public void SetMaxAndFill(int max)
+    {
+        if (IsDead) return;
+        Max = Mathf.Max(1, max);
+        Current = Max;
+        Changed?.Invoke(Current, Max);
+    }
+
     /// <summary>Raises max health. If healByAmount, current health goes up by the same amount.</summary>
     public void IncreaseMax(int amount, bool healByAmount)
     {

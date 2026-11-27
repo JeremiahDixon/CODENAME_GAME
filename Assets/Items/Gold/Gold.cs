@@ -10,7 +10,7 @@ public class Gold : MonoBehaviour
     {
         if (!other.CompareTag(PLAYER_TAG)) return;
 
-        GameManager.Instance.GainGold(goldAmount);
+        GameManager.Instance.GainRunGold(goldAmount);
         Destroy(gameObject);
     }
 }

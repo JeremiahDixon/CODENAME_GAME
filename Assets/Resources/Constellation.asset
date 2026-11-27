@@ -1,0 +1,2191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28c5f93170c863245a40a8b9d39ff2f7, type: 3}
+  m_Name: Constellation
+  m_EditorClassIdentifier: Assembly-CSharp::ConstellationSO
+  respecCost: 150
+  goldIcon: {fileID: 21300000, guid: ae620e9be6650424b9fb3795ca6c6466, type: 3}
+  branches:
+  - id: fortune
+    displayName: Fortune
+    color: {r: 1, g: 0.8, b: 0.3, a: 1}
+    labelPosition: {x: 1622, y: 0}
+    showTitle: 1
+  - id: tempest
+    displayName: Tempest
+    color: {r: 0.4, g: 0.85, b: 1, a: 1}
+    labelPosition: {x: -0, y: 1622}
+    showTitle: 1
+  - id: ember
+    displayName: Ember
+    color: {r: 1, g: 0.42, b: 0.25, a: 1}
+    labelPosition: {x: -1622, y: -0}
+    showTitle: 1
+  - id: bastion
+    displayName: Bastion
+    color: {r: 0.55, g: 0.95, b: 0.5, a: 1}
+    labelPosition: {x: 0, y: -1622}
+    showTitle: 1
+  - id: class_soldier
+    displayName: Soldier
+    color: {r: 0.72, g: 0.8, b: 1, a: 1}
+    labelPosition: {x: 0, y: 0}
+    showTitle: 0
+  - id: class_orc
+    displayName: Orc
+    color: {r: 0.9, g: 0.62, b: 0.35, a: 1}
+    labelPosition: {x: 0, y: 0}
+    showTitle: 0
+  - id: class_reaper
+    displayName: Reaper
+    color: {r: 0.75, g: 0.52, b: 1, a: 1}
+    labelPosition: {x: 0, y: 0}
+    showTitle: 0
+  - id: class_tinkerer
+    displayName: Tinkerer
+    color: {r: 0.35, g: 0.95, b: 0.8, a: 1}
+    labelPosition: {x: 0, y: 0}
+    showTitle: 0
+  nodes:
+  - id: core
+    displayName: Wellspring
+    kind: 0
+    branch: 
+    icon: {fileID: 21300000, guid: d8c0dce3516726049bd480889652f6c0, type: 3}
+    position: {x: 0, y: 0}
+    cost: 0
+    flavor: Every journey across the night sky begins here.
+    links: []
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_t1
+    displayName: Keen Edge
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: 5e68e655614952b48880463727578b11, type: 3}
+    position: {x: -150, y: -0}
+    cost: 40
+    flavor: 
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_t2
+    displayName: Quick Hands
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: eaa01c89039fb084899b0f7ff00dd1ab, type: 3}
+    position: {x: -264, y: -0}
+    cost: 40
+    flavor: 
+    links:
+    - ember_t1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_gate
+    displayName: Kindled
+    kind: 2
+    branch: ember
+    icon: {fileID: 21300160, guid: 4e799e9a72d583c4ebba9f2e35c2a5f4, type: 3}
+    position: {x: -385, y: -0}
+    cost: 350
+    flavor: The first spark is the hardest to strike.
+    links:
+    - ember_t2
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 5e78da5007430c64ca36462d87e99e75, type: 2}
+    requiredClass: 
+  - id: ember_a1
+    displayName: Heavy Blows
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: 7c911954cd449664bb4607f7537a621d, type: 3}
+    position: {x: -477, y: -121}
+    cost: 90
+    flavor: 
+    links:
+    - ember_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 5
+      modifierKind: 0
+      amount: 1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_a2
+    displayName: Keen Edge
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: 5e68e655614952b48880463727578b11, type: 3}
+    position: {x: -581, y: -173}
+    cost: 90
+    flavor: 
+    links:
+    - ember_a1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_a3
+    displayName: Heavy Blows
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: 7c911954cd449664bb4607f7537a621d, type: 3}
+    position: {x: -690, y: -173}
+    cost: 180
+    flavor: 
+    links:
+    - ember_a2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 5
+      modifierKind: 0
+      amount: 1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_aEnd
+    displayName: Meteoric
+    kind: 2
+    branch: ember
+    icon: {fileID: 21300000, guid: 992528f3a66ebe34faa89e0c25f6f161, type: 3}
+    position: {x: -811, y: -167}
+    cost: 600
+    flavor: Call the sky down on them.
+    links:
+    - ember_a3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: aff55dd8d92f2744a9480f7966221585, type: 2}
+    requiredClass: 
+  - id: ember_b1
+    displayName: Quick Hands
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: eaa01c89039fb084899b0f7ff00dd1ab, type: 3}
+    position: {x: -477, y: 121}
+    cost: 90
+    flavor: 
+    links:
+    - ember_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_b2
+    displayName: Quick Hands
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: eaa01c89039fb084899b0f7ff00dd1ab, type: 3}
+    position: {x: -581, y: 172}
+    cost: 90
+    flavor: 
+    links:
+    - ember_b1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_b3
+    displayName: Keen Edge
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: 5e68e655614952b48880463727578b11, type: 3}
+    position: {x: -690, y: 172}
+    cost: 180
+    flavor: 
+    links:
+    - ember_b2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_bEnd
+    displayName: Storm Caller
+    kind: 2
+    branch: ember
+    icon: {fileID: 21300000, guid: 3a52b3a4b9c71504492ba694114f8aa5, type: 3}
+    position: {x: -811, y: 167}
+    cost: 600
+    flavor: Lightning answers those who strike first.
+    links:
+    - ember_b3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 5f28710f2d97be5645f1a8eb7cfc5e7d, type: 2}
+    requiredClass: 
+  - id: ember_c1
+    displayName: Searing Edge
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: f5fbeeaf0fa266b4cac1404792812f31, type: 3}
+    position: {x: -891, y: -0}
+    cost: 180
+    flavor: 
+    links:
+    - ember_aEnd
+    - ember_bEnd
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_c2
+    displayName: Flurry
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: ade90628ba0ad7a44b0d438ad925d82b, type: 3}
+    position: {x: -1006, y: -0}
+    cost: 300
+    flavor: 
+    links:
+    - ember_c1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_c3
+    displayName: Searing Edge
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: f5fbeeaf0fa266b4cac1404792812f31, type: 3}
+    position: {x: -1121, y: -0}
+    cost: 300
+    flavor: 
+    links:
+    - ember_c2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_ka
+    displayName: Glass Cannon
+    kind: 4
+    branch: ember
+    icon: {fileID: 21300000, guid: b790ac98db729ae49847f3defa10d657, type: 3}
+    position: {x: -1248, y: -98}
+    cost: 1200
+    flavor: Hit harder than anything alive. Break just as easily.
+    links:
+    - ember_c3
+    exclusiveGroup: ember_keystone
+    effects:
+    - type: 0
+      stat: 6
+      modifierKind: 2
+      amount: 0.3
+      label: 
+    - type: 2
+      stat: 0
+      modifierKind: 1
+      amount: -0.25
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: ember_kb
+    displayName: Frenzy
+    kind: 4
+    branch: ember
+    icon: {fileID: 21300000, guid: 9e43230fa258c5648a684ee2e9b0eca7, type: 3}
+    position: {x: -1248, y: 98}
+    cost: 1200
+    flavor: Never stop swinging. Never stop running.
+    links:
+    - ember_c3
+    exclusiveGroup: ember_keystone
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 2
+      amount: 0.25
+      label: 
+    - type: 0
+      stat: 3
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_t1
+    displayName: Vigor
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: 0, y: -150}
+    cost: 40
+    flavor: 
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 5
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_t2
+    displayName: Iron Skin
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: e7dc964dd17dbb645ac29f41a6d69a6a, type: 3}
+    position: {x: 0, y: -264}
+    cost: 40
+    flavor: 
+    links:
+    - bastion_t1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: 0.02
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_gate
+    displayName: Buckled
+    kind: 2
+    branch: bastion
+    icon: {fileID: 21300000, guid: 3a47fb55f33dcef4f9686a4058dba7b1, type: 3}
+    position: {x: 0, y: -385}
+    cost: 350
+    flavor: A good shield is a promise kept.
+    links:
+    - bastion_t2
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: ae0a5a45d75001cf187991718500cc8d, type: 2}
+    requiredClass: 
+  - id: bastion_a1
+    displayName: Vigor
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: 121, y: -477}
+    cost: 90
+    flavor: 
+    links:
+    - bastion_gate
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 5
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_a2
+    displayName: Iron Skin
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: e7dc964dd17dbb645ac29f41a6d69a6a, type: 3}
+    position: {x: 173, y: -581}
+    cost: 90
+    flavor: 
+    links:
+    - bastion_a1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: 0.02
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_a3
+    displayName: Vigor
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: 173, y: -690}
+    cost: 180
+    flavor: 
+    links:
+    - bastion_a2
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 8
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_aEnd
+    displayName: Thornskin
+    kind: 2
+    branch: bastion
+    icon: {fileID: 21300000, guid: 4e2bbb8baf4113b4c952fb73d030c7a3, type: 3}
+    position: {x: 167, y: -811}
+    cost: 600
+    flavor: Let them learn what touching you costs.
+    links:
+    - bastion_a3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 091896f6044ed094385e7408623ba8f8, type: 2}
+    requiredClass: 
+  - id: bastion_b1
+    displayName: Bloodthirst
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: be546669148d4df4c8bc40f7ae435095, type: 3}
+    position: {x: -121, y: -477}
+    cost: 90
+    flavor: 
+    links:
+    - bastion_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 11
+      modifierKind: 0
+      amount: 0.01
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_b2
+    displayName: Vigor
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: -172, y: -581}
+    cost: 90
+    flavor: 
+    links:
+    - bastion_b1
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 5
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_b3
+    displayName: Bloodthirst
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: be546669148d4df4c8bc40f7ae435095, type: 3}
+    position: {x: -172, y: -690}
+    cost: 180
+    flavor: 
+    links:
+    - bastion_b2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 11
+      modifierKind: 0
+      amount: 0.01
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_bEnd
+    displayName: Bloodbound
+    kind: 2
+    branch: bastion
+    icon: {fileID: 21300000, guid: be546669148d4df4c8bc40f7ae435095, type: 3}
+    position: {x: -167, y: -811}
+    cost: 600
+    flavor: Drink deep from every fallen foe.
+    links:
+    - bastion_b3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: c79af1ed0e76281c3670d349ce38f1c5, type: 2}
+    requiredClass: 
+  - id: bastion_c1
+    displayName: Iron Skin
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: e7dc964dd17dbb645ac29f41a6d69a6a, type: 3}
+    position: {x: 0, y: -891}
+    cost: 180
+    flavor: 
+    links:
+    - bastion_aEnd
+    - bastion_bEnd
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: 0.02
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_c2
+    displayName: Stout Heart
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: 0, y: -1006}
+    cost: 300
+    flavor: 
+    links:
+    - bastion_c1
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 10
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_c3
+    displayName: Fortitude
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 3d09343241a49114f9b9064f8148cf85, type: 3}
+    position: {x: 0, y: -1121}
+    cost: 300
+    flavor: 
+    links:
+    - bastion_c2
+    exclusiveGroup: 
+    effects:
+    - type: 2
+      stat: 0
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_ka
+    displayName: Juggernaut
+    kind: 4
+    branch: bastion
+    icon: {fileID: 21300000, guid: 71cabb5cac27d8e40a40bbde5738f965, type: 3}
+    position: {x: 155, y: -1230}
+    cost: 1200
+    flavor: Slow to start, impossible to stop.
+    links:
+    - bastion_c3
+    exclusiveGroup: bastion_keystone
+    effects:
+    - type: 2
+      stat: 0
+      modifierKind: 1
+      amount: 0.4
+      label: 
+    - type: 0
+      stat: 0
+      modifierKind: 2
+      amount: -0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_kb
+    displayName: Bulwark
+    kind: 4
+    branch: bastion
+    icon: {fileID: 21300000, guid: 6c2939aa639e6974684be2308644e96f, type: 3}
+    position: {x: -155, y: -1230}
+    cost: 1200
+    flavor: Become the wall. Let the wall do the killing.
+    links:
+    - bastion_c3
+    exclusiveGroup: bastion_keystone
+    effects:
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: 0.12
+      label: 
+    - type: 0
+      stat: 6
+      modifierKind: 2
+      amount: -0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bastion_kc
+    displayName: Spite
+    kind: 4
+    branch: bastion
+    icon: {fileID: 21300000, guid: e12871c01c5255342bd1b40b9d8adf84, type: 3}
+    position: {x: 0, y: -1305}
+    cost: 1200
+    flavor: Every scratch they give you, they get back tenfold.
+    links:
+    - bastion_c3
+    exclusiveGroup: bastion_keystone
+    effects:
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: 0.06
+      label: 
+    - type: 0
+      stat: 24
+      modifierKind: 0
+      amount: 3
+      label: 
+    - type: 0
+      stat: 0
+      modifierKind: 2
+      amount: -0.1
+      label: 
+    startingPowerup: {fileID: 11400000, guid: 091896f6044ed094385e7408623ba8f8, type: 2}
+    requiredClass: 
+  - id: tempest_t1
+    displayName: Swift Step
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 721e10c5b1fe0c64a8b605f3f4a6ec4c, type: 3}
+    position: {x: -0, y: 150}
+    cost: 40
+    flavor: 
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.03
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_t2
+    displayName: Quick Recovery
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: d44d696022d096b43a618aaa086ea54a, type: 3}
+    position: {x: -0, y: 264}
+    cost: 40
+    flavor: 
+    links:
+    - tempest_t1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 3
+      modifierKind: 1
+      amount: -0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_gate
+    displayName: Light Feet
+    kind: 2
+    branch: tempest
+    icon: {fileID: 21300000, guid: e5e6c0f4becb97f479c9de852ec0ede2, type: 3}
+    position: {x: -0, y: 385}
+    cost: 350
+    flavor: The wind was never in a hurry. You are.
+    links:
+    - tempest_t2
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: d995d108845a1497e826530feceb1e02, type: 2}
+    requiredClass: 
+  - id: tempest_a1
+    displayName: Swift Step
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 721e10c5b1fe0c64a8b605f3f4a6ec4c, type: 3}
+    position: {x: -121, y: 477}
+    cost: 90
+    flavor: 
+    links:
+    - tempest_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.03
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_a2
+    displayName: Quick Hands
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: eaa01c89039fb084899b0f7ff00dd1ab, type: 3}
+    position: {x: -173, y: 581}
+    cost: 90
+    flavor: 
+    links:
+    - tempest_a1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.03
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_a3
+    displayName: Swift Step
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 721e10c5b1fe0c64a8b605f3f4a6ec4c, type: 3}
+    position: {x: -173, y: 690}
+    cost: 180
+    flavor: 
+    links:
+    - tempest_a2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.03
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_aEnd
+    displayName: Stillness
+    kind: 2
+    branch: tempest
+    icon: {fileID: 21300000, guid: baad92f8ddb9fef48bddfe161bcddc6d, type: 3}
+    position: {x: -167, y: 811}
+    cost: 600
+    flavor: Between two heartbeats, the world can wait.
+    links:
+    - tempest_a3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 32baa5358d59a399d716aa9e1a5794d6, type: 2}
+    requiredClass: 
+  - id: tempest_b1
+    displayName: Quick Recovery
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: d44d696022d096b43a618aaa086ea54a, type: 3}
+    position: {x: 121, y: 477}
+    cost: 90
+    flavor: 
+    links:
+    - tempest_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 3
+      modifierKind: 1
+      amount: -0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_b2
+    displayName: Long Stride
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 49f26f8b7f2597544ac43077beded0c4, type: 3}
+    position: {x: 172, y: 581}
+    cost: 90
+    flavor: 
+    links:
+    - tempest_b1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 2
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_b3
+    displayName: Quick Recovery
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: d44d696022d096b43a618aaa086ea54a, type: 3}
+    position: {x: 172, y: 690}
+    cost: 180
+    flavor: 
+    links:
+    - tempest_b2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 3
+      modifierKind: 1
+      amount: -0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_bEnd
+    displayName: Fleetfoot
+    kind: 2
+    branch: tempest
+    icon: {fileID: 21300430, guid: 4e799e9a72d583c4ebba9f2e35c2a5f4, type: 3}
+    position: {x: 167, y: 811}
+    cost: 600
+    flavor: Be somewhere else when the blow lands.
+    links:
+    - tempest_b3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 2be90addac6ddd4458e3bb974d7a7116, type: 2}
+    requiredClass: 
+  - id: tempest_c1
+    displayName: Gale Step
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 5a4a36c4cb62786489d8f5f5b06a18ba, type: 3}
+    position: {x: -0, y: 891}
+    cost: 180
+    flavor: 
+    links:
+    - tempest_aEnd
+    - tempest_bEnd
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_c2
+    displayName: Long Stride
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 76386808e8ff17c4abf9ab4251ada3a8, type: 3}
+    position: {x: -0, y: 1006}
+    cost: 300
+    flavor: 
+    links:
+    - tempest_c1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 2
+      modifierKind: 1
+      amount: 0.08
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_c3
+    displayName: Gale Step
+    kind: 1
+    branch: tempest
+    icon: {fileID: 21300000, guid: 5a4a36c4cb62786489d8f5f5b06a18ba, type: 3}
+    position: {x: -0, y: 1121}
+    cost: 300
+    flavor: 
+    links:
+    - tempest_c2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_ka
+    displayName: Overdrive
+    kind: 4
+    branch: tempest
+    icon: {fileID: 21300000, guid: 4627f32b0852d7d46b605b821ad565bb, type: 3}
+    position: {x: -155, y: 1230}
+    cost: 1200
+    flavor: Faster in every way, including how fast you fall.
+    links:
+    - tempest_c3
+    exclusiveGroup: tempest_keystone
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 2
+      amount: 0.2
+      label: 
+    - type: 0
+      stat: 9
+      modifierKind: 2
+      amount: 0.2
+      label: 
+    - type: 0
+      stat: 14
+      modifierKind: 1
+      amount: 0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_kb
+    displayName: Phantom
+    kind: 4
+    branch: tempest
+    icon: {fileID: 21300000, guid: bdebc7d2531897e4d9449db738982b49, type: 3}
+    position: {x: 155, y: 1230}
+    cost: 1200
+    flavor: Here, then gone, then here again.
+    links:
+    - tempest_c3
+    exclusiveGroup: tempest_keystone
+    effects:
+    - type: 0
+      stat: 3
+      modifierKind: 1
+      amount: -0.35
+      label: 
+    - type: 0
+      stat: 2
+      modifierKind: 1
+      amount: 0.25
+      label: 
+    - type: 2
+      stat: 0
+      modifierKind: 1
+      amount: -0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: tempest_kc
+    displayName: Windwalker
+    kind: 4
+    branch: tempest
+    icon: {fileID: 21300000, guid: e6c0463ba69a9a44aa144a20a94ae70d, type: 3}
+    position: {x: -0, y: 1305}
+    cost: 1200
+    flavor: Don't dodge through them. Cut through them.
+    links:
+    - tempest_c3
+    exclusiveGroup: tempest_keystone
+    effects:
+    - type: 0
+      stat: 23
+      modifierKind: 0
+      amount: 1.5
+      label: 
+    - type: 0
+      stat: 3
+      modifierKind: 1
+      amount: -0.1
+      label: 
+    - type: 0
+      stat: 9
+      modifierKind: 2
+      amount: -0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_t1
+    displayName: Pull
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 2c6fe777fc400584d9074eeff80ffd78, type: 3}
+    position: {x: 150, y: 0}
+    cost: 40
+    flavor: 
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_t2
+    displayName: Fortune's Favor
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 42faa60e579468c48bc9cc1b46955cf6, type: 3}
+    position: {x: 264, y: 0}
+    cost: 40
+    flavor: 
+    links:
+    - fortune_t1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_gate
+    displayName: Magnetized
+    kind: 2
+    branch: fortune
+    icon: {fileID: 21300000, guid: 2c6fe777fc400584d9074eeff80ffd78, type: 3}
+    position: {x: 385, y: 0}
+    cost: 350
+    flavor: What's yours finds its way to you.
+    links:
+    - fortune_t2
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 7dd1c80782c1aa6ae36deb457e3890c2, type: 2}
+    requiredClass: 
+  - id: fortune_a1
+    displayName: Pull
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 2c6fe777fc400584d9074eeff80ffd78, type: 3}
+    position: {x: 477, y: 121}
+    cost: 90
+    flavor: 
+    links:
+    - fortune_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_a2
+    displayName: Fortune's Favor
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 42faa60e579468c48bc9cc1b46955cf6, type: 3}
+    position: {x: 581, y: 172}
+    cost: 90
+    flavor: 
+    links:
+    - fortune_a1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_a3
+    displayName: Pull
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 2c6fe777fc400584d9074eeff80ffd78, type: 3}
+    position: {x: 690, y: 172}
+    cost: 180
+    flavor: 
+    links:
+    - fortune_a2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_aEnd
+    displayName: Lucky Charm
+    kind: 2
+    branch: fortune
+    icon: {fileID: 21300000, guid: 2ec2d9e7f645a1640806fec867839849, type: 3}
+    position: {x: 811, y: 167}
+    cost: 600
+    flavor: Not so lucky for the rabbit.
+    links:
+    - fortune_a3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 41c89b0aa2308b6e17c15e63a8c93c60, type: 2}
+    requiredClass: 
+  - id: fortune_b1
+    displayName: Fortune's Favor
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 42faa60e579468c48bc9cc1b46955cf6, type: 3}
+    position: {x: 477, y: -121}
+    cost: 90
+    flavor: 
+    links:
+    - fortune_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_b2
+    displayName: Vigor
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: 581, y: -172}
+    cost: 90
+    flavor: 
+    links:
+    - fortune_b1
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 5
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_b3
+    displayName: Fortune's Favor
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 42faa60e579468c48bc9cc1b46955cf6, type: 3}
+    position: {x: 690, y: -172}
+    cost: 180
+    flavor: 
+    links:
+    - fortune_b2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_bEnd
+    displayName: Hale
+    kind: 2
+    branch: fortune
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: 811, y: -167}
+    cost: 600
+    flavor: Wealth means nothing to the dead.
+    links:
+    - fortune_b3
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: a1d3e6d510578094badce6c03c7e9839, type: 2}
+    requiredClass: 
+  - id: fortune_c1
+    displayName: Golden Touch
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 38f5bd72f54301b4cb2a713ed4cc31a1, type: 3}
+    position: {x: 891, y: 0}
+    cost: 180
+    flavor: 
+    links:
+    - fortune_aEnd
+    - fortune_bEnd
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_c2
+    displayName: Long Reach
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 341d346bfc8f12548b11aaf1db065b4d, type: 3}
+    position: {x: 1006, y: 0}
+    cost: 300
+    flavor: 
+    links:
+    - fortune_c1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_c3
+    displayName: Golden Touch
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 38f5bd72f54301b4cb2a713ed4cc31a1, type: 3}
+    position: {x: 1121, y: 0}
+    cost: 300
+    flavor: 
+    links:
+    - fortune_c2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_ka
+    displayName: Treasure Hunter
+    kind: 4
+    branch: fortune
+    icon: {fileID: 21300000, guid: 5b5887f8bcab54b43a134b6a6786b7b2, type: 3}
+    position: {x: 1230, y: 155}
+    cost: 1200
+    flavor: Every fight is a chance to get paid.
+    links:
+    - fortune_c3
+    exclusiveGroup: fortune_keystone
+    effects:
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 0
+      stat: 6
+      modifierKind: 2
+      amount: -0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_kb
+    displayName: Lodestar
+    kind: 4
+    branch: fortune
+    icon: {fileID: 21300000, guid: 59b278f91307fa24d8bbc347f74fd17c, type: 3}
+    position: {x: 1230, y: -155}
+    cost: 1200
+    flavor: All things fall toward you. Including trouble.
+    links:
+    - fortune_c3
+    exclusiveGroup: fortune_keystone
+    effects:
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 1
+      label: 
+    - type: 0
+      stat: 13
+      modifierKind: 1
+      amount: 0.2
+      label: 
+    - type: 2
+      stat: 0
+      modifierKind: 1
+      amount: -0.2
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: fortune_kc
+    displayName: Midas
+    kind: 4
+    branch: fortune
+    icon: {fileID: 21300000, guid: a78dcaef4cdc2fb4eb025f51987ab6a9, type: 3}
+    position: {x: 1305, y: 0}
+    cost: 1200
+    flavor: Everything you touch turns to gold. So do they, eventually.
+    links:
+    - fortune_c3
+    exclusiveGroup: fortune_keystone
+    effects:
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 0
+      stat: 22
+      modifierKind: 1
+      amount: 0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bridge_windfall
+    displayName: Windfall
+    kind: 3
+    branch: fortune
+    icon: {fileID: 21300000, guid: 885fb469fd81b844d96a449dd8edcefb, type: 3}
+    position: {x: 529, y: 529}
+    cost: 600
+    flavor: Fortune favours the fast.
+    links:
+    - fortune_a3
+    - tempest_b3
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 0.15
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bridge_skirmisher
+    displayName: Skirmisher
+    kind: 3
+    branch: ember
+    icon: {fileID: 21300000, guid: efe213278a41d2644b822419cc946280, type: 3}
+    position: {x: -529, y: 529}
+    cost: 600
+    flavor: Strike, step, strike again.
+    links:
+    - tempest_a3
+    - ember_b3
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    - type: 0
+      stat: 0
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bridge_bloodlust
+    displayName: Bloodlust
+    kind: 3
+    branch: ember
+    icon: {fileID: 21300000, guid: 2c020aad06e98c145ae255799f0ed416, type: 3}
+    position: {x: -529, y: -529}
+    cost: 600
+    flavor: Every wound you deal closes one of yours.
+    links:
+    - ember_a3
+    - bastion_b3
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 11
+      modifierKind: 0
+      amount: 0.02
+      label: 
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: bridge_scavenger
+    displayName: Scavenger
+    kind: 3
+    branch: bastion
+    icon: {fileID: 21300000, guid: 9b87c33d358561c4e8fb4f11c0b38745, type: 3}
+    position: {x: 529, y: -529}
+    cost: 600
+    flavor: Survive long enough and the battlefield provides.
+    links:
+    - bastion_a3
+    - fortune_b3
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 12
+      modifierKind: 1
+      amount: 0.2
+      label: 
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 10
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_insight_s1
+    displayName: Insight
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 3bd1c65a40f51814e8578f23e7b43ef9, type: 3}
+    position: {x: 626, y: 626}
+    cost: 180
+    flavor: 
+    links:
+    - bridge_windfall
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 16
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_insight_s2
+    displayName: Insight
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 3bd1c65a40f51814e8578f23e7b43ef9, type: 3}
+    position: {x: 720, y: 720}
+    cost: 300
+    flavor: 
+    links:
+    - arm_insight_s1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 16
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_insight_end
+    displayName: Prodigy
+    kind: 2
+    branch: fortune
+    icon: {fileID: 21300000, guid: 58c19ee930abe36468372529ad3f7397, type: 3}
+    position: {x: 821, y: 821}
+    cost: 900
+    flavor: Some are born ahead. You simply started earlier.
+    links:
+    - arm_insight_s2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 21
+      modifierKind: 0
+      amount: 2
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_tactician_s1
+    displayName: Quick Hands
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: eaa01c89039fb084899b0f7ff00dd1ab, type: 3}
+    position: {x: -626, y: 626}
+    cost: 180
+    flavor: 
+    links:
+    - bridge_skirmisher
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.04
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_tactician_s2
+    displayName: Cull
+    kind: 1
+    branch: ember
+    icon: {fileID: 21300000, guid: 3792a7a1ebad2fb44b9874ea27a6b73c, type: 3}
+    position: {x: -720, y: 720}
+    cost: 300
+    flavor: 
+    links:
+    - arm_tactician_s1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 18
+      modifierKind: 0
+      amount: 1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_tactician_end
+    displayName: Tactician
+    kind: 2
+    branch: ember
+    icon: {fileID: 21300000, guid: ffec05f18024bbc43bd19fb30c7bd42b, type: 3}
+    position: {x: -821, y: 821}
+    cost: 900
+    flavor: A wider view of the board.
+    links:
+    - arm_tactician_s2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 19
+      modifierKind: 0
+      amount: 1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_laststand_s1
+    displayName: Stout Heart
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: 50f10800049962b48a21230f84fdb2ae, type: 3}
+    position: {x: -626, y: -626}
+    cost: 180
+    flavor: 
+    links:
+    - bridge_bloodlust
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 10
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_laststand_s2
+    displayName: Bloodthirst
+    kind: 1
+    branch: bastion
+    icon: {fileID: 21300000, guid: be546669148d4df4c8bc40f7ae435095, type: 3}
+    position: {x: -720, y: -720}
+    cost: 300
+    flavor: 
+    links:
+    - arm_laststand_s1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 11
+      modifierKind: 0
+      amount: 0.01
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_laststand_end
+    displayName: Second Wind
+    kind: 2
+    branch: bastion
+    icon: {fileID: 21300000, guid: 4089a6e3f18995c4ab5f140533e6268b, type: 3}
+    position: {x: -821, y: -821}
+    cost: 900
+    flavor: Not today.
+    links:
+    - arm_laststand_s2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 20
+      modifierKind: 0
+      amount: 1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_plunder_s1
+    displayName: Plunder
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 3518b5ef6b4513a4fb658158c81dcc03, type: 3}
+    position: {x: 626, y: -626}
+    cost: 180
+    flavor: 
+    links:
+    - bridge_scavenger
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_plunder_s2
+    displayName: Plunder
+    kind: 1
+    branch: fortune
+    icon: {fileID: 21300000, guid: 3518b5ef6b4513a4fb658158c81dcc03, type: 3}
+    position: {x: 720, y: -720}
+    cost: 300
+    flavor: 
+    links:
+    - arm_plunder_s1
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.05
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: arm_plunder_end
+    displayName: Second Look
+    kind: 2
+    branch: fortune
+    icon: {fileID: 21300000, guid: 2c893fe26b7404e498bb38cc939cb606, type: 3}
+    position: {x: 821, y: -821}
+    cost: 900
+    flavor: Fate is just a first draft.
+    links:
+    - arm_plunder_s2
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 17
+      modifierKind: 0
+      amount: 2
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 
+  - id: class_soldier_gate
+    displayName: Soldier
+    kind: 2
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: c1633ed86b9398741a7456c6667cd4f1, type: 3}
+    position: {x: -146, y: -146}
+    cost: 100
+    flavor: Discipline wins more fights than strength.
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 25
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Soldier
+  - id: class_soldier_second
+    displayName: Long Reach
+    kind: 1
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: d970cb893e3d12e4bb91a80d667a541c, type: 3}
+    position: {x: -224, y: -224}
+    cost: 160
+    flavor: 
+    links:
+    - class_soldier_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 26
+      modifierKind: 1
+      amount: 0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Soldier
+  - id: class_soldier_signature
+    displayName: Quartermaster
+    kind: 2
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: eab53a4c2a8867841bd5873bf2adfb1c, type: 3}
+    position: {x: -301, y: -301}
+    cost: 450
+    flavor: Requisitioned, signed for, and very cold.
+    links:
+    - class_soldier_second
+    exclusiveGroup: 
+    effects: []
+    startingPowerup: {fileID: 11400000, guid: 68395902f8de72f4abe7276ede4c31c6, type: 2}
+    requiredClass: Soldier
+  - id: class_soldier_sideA
+    displayName: Shield Wall
+    kind: 1
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: 9b3fad2cd87cdf64ca576fa433764985, type: 3}
+    position: {x: -281, y: -403}
+    cost: 300
+    flavor: 
+    links:
+    - class_soldier_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: 0.03
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Soldier
+  - id: class_soldier_sideB
+    displayName: Fletcher
+    kind: 1
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: bf915eaa79f371e478034169c8be138b, type: 3}
+    position: {x: -403, y: -281}
+    cost: 300
+    flavor: 
+    links:
+    - class_soldier_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 9
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Soldier
+  - id: class_soldier_mastery
+    displayName: Veteran
+    kind: 5
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: ede252c561c7f4541b6cf61673832d7d, type: 3}
+    position: {x: -394, y: -394}
+    cost: 1500
+    flavor: Every scar is a lesson. You have many.
+    links:
+    - class_soldier_sideA
+    - class_soldier_sideB
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 7
+      modifierKind: 0
+      amount: 1
+      label: 
+    - type: 0
+      stat: 25
+      modifierKind: 1
+      amount: 0.1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Soldier
+  - id: class_orc_gate
+    displayName: Orc
+    kind: 2
+    branch: class_orc
+    icon: {fileID: 21300000, guid: c7d957a3ea5cfe24382452942466d830, type: 3}
+    position: {x: 146, y: -146}
+    cost: 100
+    flavor: Hit it until it stops moving.
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 25
+      modifierKind: 1
+      amount: 0.06
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: class_orc_second
+    displayName: Thick Hide
+    kind: 1
+    branch: class_orc
+    icon: {fileID: 21300000, guid: 192469f1842c81648b31d3319b869caf, type: 3}
+    position: {x: 224, y: -224}
+    cost: 160
+    flavor: 
+    links:
+    - class_orc_gate
+    exclusiveGroup: 
+    effects:
+    - type: 1
+      stat: 0
+      modifierKind: 1
+      amount: 10
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: class_orc_signature
+    displayName: Bloodrush
+    kind: 2
+    branch: class_orc
+    icon: {fileID: 21300000, guid: bb2e2abbca8520b42972124983f948f4, type: 3}
+    position: {x: 301, y: -301}
+    cost: 450
+    flavor: Catch the axe. Feel the blood rise.
+    links:
+    - class_orc_second
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 30
+      modifierKind: 1
+      amount: 0.75
+      label: Axe Rush Duration
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.2
+      label: Damage during Axe Rush
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: class_orc_sideA
+    displayName: Cleaver
+    kind: 1
+    branch: class_orc
+    icon: {fileID: 21300000, guid: eca24ead20040be458a146e791c6db07, type: 3}
+    position: {x: 403, y: -281}
+    cost: 300
+    flavor: 
+    links:
+    - class_orc_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 26
+      modifierKind: 1
+      amount: 0.12
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: class_orc_sideB
+    displayName: Heavy Arms
+    kind: 1
+    branch: class_orc
+    icon: {fileID: 21300000, guid: 2aea4bf3e41bba044a9546c84e2d3e4e, type: 3}
+    position: {x: 281, y: -403}
+    cost: 300
+    flavor: 
+    links:
+    - class_orc_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 5
+      modifierKind: 0
+      amount: 2
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: class_orc_mastery
+    displayName: Warchief
+    kind: 5
+    branch: class_orc
+    icon: {fileID: 21300000, guid: 81b56637ad341794383a14fdb14e295c, type: 3}
+    position: {x: 394, y: -394}
+    cost: 1500
+    flavor: Where the axe lands, the horde follows.
+    links:
+    - class_orc_sideA
+    - class_orc_sideB
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.3
+      label: Damage during Axe Rush
+    - type: 0
+      stat: 30
+      modifierKind: 1
+      amount: 0.5
+      label: Axe Rush Duration
+    - type: 0
+      stat: 25
+      modifierKind: 1
+      amount: 0.08
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: class_reaper_gate
+    displayName: Reaper
+    kind: 2
+    branch: class_reaper
+    icon: {fileID: 21300000, guid: 36f4a5ffde7811744b33279f697d3427, type: 3}
+    position: {x: -146, y: 146}
+    cost: 100
+    flavor: Every harvest begins with a single cut.
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.1
+      label: Soul Damage
+    startingPowerup: {fileID: 0}
+    requiredClass: Reaper
+  - id: class_reaper_second
+    displayName: Harvest
+    kind: 1
+    branch: class_reaper
+    icon: {fileID: 21300000, guid: 19a32404858771a4ab20cc6dcd4cd93a, type: 3}
+    position: {x: -224, y: 224}
+    cost: 160
+    flavor: 
+    links:
+    - class_reaper_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 32
+      modifierKind: 0
+      amount: 0.05
+      label: Soul Chance on Kill
+    startingPowerup: {fileID: 0}
+    requiredClass: Reaper
+  - id: class_reaper_signature
+    displayName: Soul Storm
+    kind: 2
+    branch: class_reaper
+    icon: {fileID: 21300000, guid: 2d8ee5c1429d59b4383b317737af8625, type: 3}
+    position: {x: -301, y: 301}
+    cost: 450
+    flavor: Let them all out at once.
+    links:
+    - class_reaper_second
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 2
+      label: Souls per Soul Storm
+    startingPowerup: {fileID: 0}
+    requiredClass: Reaper
+  - id: class_reaper_sideA
+    displayName: Restless
+    kind: 1
+    branch: class_reaper
+    icon: {fileID: 21300000, guid: baad92f8ddb9fef48bddfe161bcddc6d, type: 3}
+    position: {x: -403, y: 281}
+    cost: 300
+    flavor: 
+    links:
+    - class_reaper_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 28
+      modifierKind: 1
+      amount: -0.15
+      label: Soul Storm Cooldown
+    startingPowerup: {fileID: 0}
+    requiredClass: Reaper
+  - id: class_reaper_sideB
+    displayName: Wide Reaping
+    kind: 1
+    branch: class_reaper
+    icon: {fileID: 21300000, guid: ad7afcdb277e4a44eafafaa234d777c2, type: 3}
+    position: {x: -281, y: 403}
+    cost: 300
+    flavor: 
+    links:
+    - class_reaper_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 31
+      modifierKind: 1
+      amount: 0.25
+      label: Soul Burst Radius
+    startingPowerup: {fileID: 0}
+    requiredClass: Reaper
+  - id: class_reaper_mastery
+    displayName: Lord of Souls
+    kind: 5
+    branch: class_reaper
+    icon: {fileID: 21300000, guid: e0380c46c8cfbed4abae352b538ee69d, type: 3}
+    position: {x: -394, y: 394}
+    cost: 1500
+    flavor: The dead answer to you now.
+    links:
+    - class_reaper_sideA
+    - class_reaper_sideB
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.25
+      label: Soul Damage
+    - type: 0
+      stat: 32
+      modifierKind: 0
+      amount: 0.1
+      label: Soul Chance on Kill
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 2
+      label: Souls per Soul Storm
+    startingPowerup: {fileID: 0}
+    requiredClass: Reaper
+  - id: class_tinkerer_gate
+    displayName: Tinkerer
+    kind: 2
+    branch: class_tinkerer
+    icon: {fileID: 21300000, guid: 60a68af46a963fc44a5cf81013350ceb, type: 3}
+    position: {x: 146, y: 146}
+    cost: 100
+    flavor: Measure twice, detonate once.
+    links:
+    - core
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.1
+      label: Turret Damage
+    startingPowerup: {fileID: 0}
+    requiredClass: Tinkerer
+  - id: class_tinkerer_second
+    displayName: Blast Powder
+    kind: 1
+    branch: class_tinkerer
+    icon: {fileID: 21300000, guid: 6f8b40b72308aa342be268dd18e9839d, type: 3}
+    position: {x: 224, y: 224}
+    cost: 160
+    flavor: 
+    links:
+    - class_tinkerer_gate
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 31
+      modifierKind: 1
+      amount: 0.15
+      label: Bomb Blast Radius
+    startingPowerup: {fileID: 0}
+    requiredClass: Tinkerer
+  - id: class_tinkerer_signature
+    displayName: Spare Parts
+    kind: 2
+    branch: class_tinkerer
+    icon: {fileID: 21300000, guid: e2813a99a8b324a44920e1760d3bf8db, type: 3}
+    position: {x: 301, y: 301}
+    cost: 450
+    flavor: There's always room for one more.
+    links:
+    - class_tinkerer_second
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 1
+      label: Turret out at once
+    startingPowerup: {fileID: 0}
+    requiredClass: Tinkerer
+  - id: class_tinkerer_sideA
+    displayName: Overclock
+    kind: 1
+    branch: class_tinkerer
+    icon: {fileID: 21300000, guid: 5fb1faf4d0429774ea6c8716e545e3d3, type: 3}
+    position: {x: 281, y: 403}
+    cost: 300
+    flavor: 
+    links:
+    - class_tinkerer_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 30
+      modifierKind: 1
+      amount: 0.3
+      label: Turret Lifetime
+    startingPowerup: {fileID: 0}
+    requiredClass: Tinkerer
+  - id: class_tinkerer_sideB
+    displayName: Quick Deploy
+    kind: 1
+    branch: class_tinkerer
+    icon: {fileID: 21300000, guid: 1d584f3e22ecb3d4bb00a53bd92456b0, type: 3}
+    position: {x: 403, y: 281}
+    cost: 300
+    flavor: 
+    links:
+    - class_tinkerer_signature
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 28
+      modifierKind: 1
+      amount: -0.15
+      label: Turret Cooldown
+    startingPowerup: {fileID: 0}
+    requiredClass: Tinkerer
+  - id: class_tinkerer_mastery
+    displayName: Arsenal
+    kind: 5
+    branch: class_tinkerer
+    icon: {fileID: 21300000, guid: dae945a557a3d9f469cc25812b5583e0, type: 3}
+    position: {x: 394, y: 394}
+    cost: 1500
+    flavor: A workshop's worth of bad news.
+    links:
+    - class_tinkerer_sideA
+    - class_tinkerer_sideB
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 1
+      label: Turret out at once
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.25
+      label: Turret Damage
+    - type: 0
+      stat: 31
+      modifierKind: 1
+      amount: 0.15
+      label: Bomb Blast Radius
+    startingPowerup: {fileID: 0}
+    requiredClass: Tinkerer

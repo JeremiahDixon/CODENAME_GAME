@@ -1,7 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 public class MainMenuScript : MonoBehaviour
 {
@@ -12,36 +10,29 @@ public class MainMenuScript : MonoBehaviour
     [SerializeField] bool isMain;
     [SerializeField] bool isClassSelect;
     [SerializeField] bool isSettings;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    // Selection for keyboard/gamepad (and clearing it for the mouse) is handled by UIInputMode;
+    // the menu only says where navigation should start.
     void Start()
     {
         isMain = true;
-        EventSystem.current.SetSelectedGameObject(_mainMenuFirst);
+        UIInputMode.Focus(_mainMenuFirst);
     }
 
-    void Update()
+    void OnEnable()
     {
-        if(Gamepad.current != null && Gamepad.current.wasUpdatedThisFrame && EventSystem.current.currentSelectedGameObject == null)
-        {
-            if(isMain)
-            {
-                EventSystem.current.SetSelectedGameObject(_mainMenuFirst);
-            }else if(isClassSelect)
-            {
-                EventSystem.current.SetSelectedGameObject(_classMenuFirst);
-            }
-        }
+        // Back from a sub-screen (e.g. the constellation): start from the main column again.
+        if (isMain) UIInputMode.Focus(_mainMenuFirst);
     }
 
     public void LoadClassSelectMenu(){
         isMain = false;
-        isClassSelect = true;
-        EventSystem.current.SetSelectedGameObject(_classMenuFirst);
         foreach (Transform child in transform) {
             child.gameObject.SetActive(false);
         }
         GetComponent<Image>().enabled = false;
         classSelectMenu.SetActive(true);
+        UIInputMode.Focus(_classMenuFirst);
     }
 
     public void Exit(){
@@ -50,7 +41,6 @@ public class MainMenuScript : MonoBehaviour
 
     public void LoadSettingsMenu()
     {
-        //EventSystem.current.SetSelectedGameObject(_settingsMenuFirst);
-        Debug.Log("Settings doesnt work yet!");
+        SettingsMenu.Open();
     }
 }

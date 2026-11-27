@@ -48,15 +48,16 @@ public class TinkererClass : MonoBehaviour
         if (turretPrefab == null) return;
 
         deployed.RemoveAll(t => t == null || !t.IsActive);
-        while (deployed.Count >= maxTurrets)
+        int limit = Mathf.Max(1, maxTurrets + Mathf.RoundToInt(player.Stats.Get(StatType.ClassAbilityCount)));
+        while (deployed.Count >= limit)
         {
             deployed[0].Shutdown();
             deployed.RemoveAt(0);
         }
 
         Turret turret = PrefabPool.Get<Turret>(turretPrefab, transform.position);
-        turret.Deploy(player, turretLifetime);
+        turret.Deploy(player, turretLifetime * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityDuration)));
         deployed.Add(turret);
-        cooldown = player.Stats.ScaleCooldown(deployCooldown);
+        cooldown = player.Stats.ScaleCooldown(deployCooldown) * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityCooldown));
     }
 }

@@ -39,7 +39,8 @@ public class ReaperClass : MonoBehaviour
 
     void OnEnemyKilled(Enemy enemy)
     {
-        if (Random.value < soulChanceOnKill) SpawnSoul(enemy.transform.position);
+        float chance = soulChanceOnKill + (player != null ? player.Stats.Get(StatType.ClassProcChance) : 0f);
+        if (Random.value < chance) SpawnSoul(enemy.transform.position);
     }
 
     void Update()
@@ -61,10 +62,11 @@ public class ReaperClass : MonoBehaviour
 
         if (secondary != null && secondary.WasPressedThisFrame())
         {
-            cooldown = player.Stats.ScaleCooldown(stormCooldown);
-            for (int i = 0; i < stormSouls; i++)
+            cooldown = player.Stats.ScaleCooldown(stormCooldown) * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityCooldown));
+            int souls = stormSouls + Mathf.RoundToInt(player.Stats.Get(StatType.ClassAbilityCount));
+            for (int i = 0; i < souls; i++)
             {
-                float angle = i * Mathf.PI * 2f / stormSouls;
+                float angle = i * Mathf.PI * 2f / souls;
                 SpawnSoul(transform.position + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.5f);
             }
             FxUtil.Burst(transform.position, 1.2f, readyFlash, 0.35f);
@@ -74,6 +76,7 @@ public class ReaperClass : MonoBehaviour
     void SpawnSoul(Vector3 position)
     {
         if (soulPrefab == null) return;
-        PrefabPool.Get<WanderingSoul>(soulPrefab, position).Launch(player, soulDamage);
+        int damage = Mathf.Max(1, Mathf.RoundToInt(soulDamage * player.Stats.Get(StatType.ClassAbilityDamage)));
+        PrefabPool.Get<WanderingSoul>(soulPrefab, position).Launch(player, damage, player.Stats.Get(StatType.ClassAbilityArea));
     }
 }

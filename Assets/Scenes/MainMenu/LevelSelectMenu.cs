@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Level select panel shown after picking a class. Each button calls PlayLevel(index).
 /// Button labels are filled in from the level list, with a mark on levels whose boss has been beaten.
+/// Locked levels (see Resources/UnlockConfig) are greyed out and show what unlocks them.
 /// </summary>
 public class LevelSelectMenu : MonoBehaviour
 {
@@ -22,6 +23,12 @@ public class LevelSelectMenu : MonoBehaviour
         public Button button;
     }
 
+    // With the pixel button sprite (Tools/CODENAME/Build Pixel UI) these multiply the sprite: white shows it as drawn.
+    static readonly Color UnlockedColor = Color.white;
+    static readonly Color LockedColor = new Color(0.55f, 0.55f, 0.62f, 1f);
+    static readonly Color LegacyUnlockedColor = new Color(0.35f, 0.22f, 0.14f, 0.9f);
+    static readonly Color LegacyLockedColor = new Color(0.18f, 0.16f, 0.15f, 0.9f);
+
     [SerializeField] LevelEntry[] levels;
     [Tooltip("Panel to return to with the Back button.")]
     [SerializeField] GameObject classSelectPanel;
@@ -30,16 +37,6 @@ public class LevelSelectMenu : MonoBehaviour
     void OnEnable()
     {
         RefreshLabels();
-    }
-
-    void Update()
-    {
-        // Keep gamepad navigation alive if the selection gets cleared (e.g. by a mouse click elsewhere).
-        if (Gamepad.current != null && Gamepad.current.wasUpdatedThisFrame && EventSystem.current != null
-            && EventSystem.current.currentSelectedGameObject == null)
-        {
-            SelectFirst();
-        }
     }
 
     public void Open()
@@ -53,7 +50,7 @@ public class LevelSelectMenu : MonoBehaviour
     {
         gameObject.SetActive(false);
         if (classSelectPanel != null) classSelectPanel.SetActive(true);
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        UIInputMode.Focus(null); // UIInputMode picks the class screen's first button if the player is navigating
     }
 
     /// <summary>Called by the level buttons.</summary>
@@ -64,6 +61,7 @@ public class LevelSelectMenu : MonoBehaviour
             Debug.LogError($"No level at index {index}.", this);
             return;
         }
+        if (!Unlocks.IsLevelUnlocked(levels[index].sceneName)) return; // The label already says what's needed.
         GameManager.Instance.LoadScene(levels[index].sceneName);
     }
 
@@ -76,14 +74,31 @@ public class LevelSelectMenu : MonoBehaviour
             var label = level.button.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label == null) continue;
 
-            string cleared = GameManager.IsLevelCleared(level.sceneName) ? "  <color=#FFD54A>[CLEARED]</color>" : "";
-            label.text = $"<b>{level.displayName}</b>{cleared}\n<size=70%>{level.description}</size>";
+            bool unlocked = Unlocks.IsLevelUnlocked(level.sceneName);
+            if (level.button.targetGraphic != null)
+            {
+                bool pixelStyle = level.button.transition == Selectable.Transition.SpriteSwap;
+                level.button.targetGraphic.color = pixelStyle
+                    ? (unlocked ? UnlockedColor : LockedColor)
+                    : (unlocked ? LegacyUnlockedColor : LegacyLockedColor);
+            }
+
+            if (unlocked)
+            {
+                string cleared = GameManager.IsLevelCleared(level.sceneName) ? "  <color=#FFD54A>[CLEARED]</color>" : "";
+                label.text = $"<b>{level.displayName}</b>{cleared}\n<size=70%>{level.description}</size>";
+            }
+            else
+            {
+                string requirement = Unlocks.LevelRequirementText(level.sceneName).Replace("\n", "  -  ");
+                label.text = $"<color=#9A9A9A><b>{level.displayName}</b>  [LOCKED]</color>\n<size=70%><color=#FFB36B>{requirement}</color></size>";
+            }
         }
     }
 
     void SelectFirst()
     {
-        if (EventSystem.current == null || levels == null || levels.Length == 0 || levels[0].button == null) return;
-        EventSystem.current.SetSelectedGameObject(levels[0].button.gameObject);
+        if (levels == null || levels.Length == 0 || levels[0].button == null) return;
+        UIInputMode.Focus(levels[0].button.gameObject);
     }
 }

@@ -27,7 +27,7 @@ public class TinkerBomb : Projectile
         target = to;
         elapsed = 0f;
         ClearMarker();
-        marker = FxUtil.Telegraph(target, blastRadius, markerColor);
+        marker = FxUtil.Telegraph(target, BlastRadius, markerColor);
     }
 
     void Update()
@@ -42,12 +42,15 @@ public class TinkerBomb : Projectile
         if (t >= 1f) Explode();
     }
 
+    /// <summary>Blast radius after the Tinkerer's ClassAbilityArea bonus.</summary>
+    float BlastRadius => blastRadius * (Owner != null ? Mathf.Max(0.1f, Owner.Stats.Get(StatType.ClassAbilityArea)) : 1f);
+
     void Explode()
     {
         ClearMarker();
-        CombatQuery.DamageArea(target, blastRadius, damage, Owner, knockbackForce, 0.2f);
-        FxUtil.Burst(target, blastRadius, blastColor, 0.3f);
-        FxUtil.Burst(target, blastRadius * 1.15f, new Color(1f, 0.45f, 0.15f, 0.6f), 0.35f, ringOnly: true);
+        CombatQuery.DamageArea(target, BlastRadius, damage, Owner, knockbackForce, 0.2f);
+        FxUtil.Burst(target, BlastRadius, blastColor, 0.3f);
+        FxUtil.Burst(target, BlastRadius * 1.15f, new Color(1f, 0.45f, 0.15f, 0.6f), 0.35f, ringOnly: true);
         weapon.Recall(gameObject);
     }
 

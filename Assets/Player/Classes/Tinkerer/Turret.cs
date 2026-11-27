@@ -74,7 +74,7 @@ public class Turret : MonoBehaviour
         {
             float angle = (i - (shots - 1) / 2f) * spreadDegrees;
             Vector2 direction = Quaternion.Euler(0f, 0f, angle) * aim;
-            PrefabPool.Get<PlayerBolt>(boltPrefab, transform.position).Launch(owner, direction * boltSpeed, boltDamage);
+            PrefabPool.Get<PlayerBolt>(boltPrefab, transform.position).Launch(owner, direction * boltSpeed, Mathf.Max(1, Mathf.RoundToInt(boltDamage * owner.Stats.Get(StatType.ClassAbilityDamage))));
         }
 
         // Face the target (sprites face right by default).

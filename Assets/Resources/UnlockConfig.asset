@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e625683dddbcbc43a34a6c9025eecf8, type: 3}
+  m_Name: UnlockConfig
+  m_EditorClassIdentifier: Assembly-CSharp::UnlockConfig
+  classes:
+  - id: Soldier
+    displayName: Soldier
+    requirement:
+      condition: 0
+      amount: 0
+      levelScene: 
+      descriptionOverride: 
+  - id: Orc
+    displayName: Orc
+    requirement:
+      condition: 2
+      amount: 10
+      levelScene: 
+      descriptionOverride: 
+  - id: Reaper
+    displayName: Reaper
+    requirement:
+      condition: 4
+      amount: 10
+      levelScene: 
+      descriptionOverride: 
+  - id: Tinkerer
+    displayName: Tinkerer
+    requirement:
+      condition: 3
+      amount: 3000
+      levelScene: 
+      descriptionOverride: 
+  levels:
+  - id: VS
+    displayName: Dark Forest
+    requirement:
+      condition: 0
+      amount: 0
+      levelScene: 
+      descriptionOverride: 
+  - id: VS 2
+    displayName: Heatwave Ruins
+    requirement:
+      condition: 1
+      amount: 0
+      levelScene: VS
+      descriptionOverride: 
+  - id: VS 3
+    displayName: Crimson Crypt
+    requirement:
+      condition: 1
+      amount: 0
+      levelScene: VS 2
+      descriptionOverride: 

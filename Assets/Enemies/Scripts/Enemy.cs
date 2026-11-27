@@ -139,6 +139,7 @@ public class Enemy : MonoBehaviour, IEnemy
     public virtual void TakeDamage(int damage)
     {
         if (dying) return;
+        if (DevCheats.OneHitKills && !(this is Boss) && damage > 0) damage = Mathf.Max(damage, hp);
 
         hp -= damage;
         if (damagedClips.Length > 0)

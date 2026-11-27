@@ -73,6 +73,16 @@ public class VSPlayer : MonoBehaviour, IPlayer
     float dashTimeLeft;
     float dashCooldownLeft;
     bool IsDashing => dashTimeLeft > 0f;
+    const float DASH_HIT_RADIUS = 0.8f;
+    readonly HashSet<GameObject> hitThisDash = new HashSet<GameObject>();
+
+    // Revive (Second Wind)
+    const float REVIVE_HEALTH_FRACTION = 0.3f;
+    const float REVIVE_INVULNERABLE_SECONDS = 2f;
+    const float REVIVE_BLAST_RADIUS = 3.5f;
+    static readonly Color ReviveColor = new Color(1f, 0.85f, 0.35f, 0.6f);
+    int revivesUsed;
+    float invulnerableTimeLeft;
 
     // Melee combo
     int comboStep;
@@ -166,6 +176,13 @@ public class VSPlayer : MonoBehaviour, IPlayer
 
         inputVector = move.ReadValue<Vector2>();
 
+        if (invulnerableTimeLeft > 0f)
+        {
+            invulnerableTimeLeft -= Time.deltaTime;
+            // Blink while invulnerable after a revive.
+            spriteRenderer.enabled = invulnerableTimeLeft <= 0f || Mathf.Repeat(invulnerableTimeLeft, 0.2f) > 0.1f;
+        }
+
         UpdateDash();
         UpdateFacing();
         UpdateLocomotionAnimation();
@@ -203,13 +220,24 @@ public class VSPlayer : MonoBehaviour, IPlayer
 
         if (IsDashing)
         {
+            DamageDashedThrough();
             dashTimeLeft -= Time.deltaTime;
             if (!IsDashing) dashCooldownLeft = Stats.Get(StatType.DashCooldown);
         }
         else if (dash.WasPressedThisFrame() && dashCooldownLeft <= 0f)
         {
             dashTimeLeft = Stats.Get(StatType.DashLength);
+            hitThisDash.Clear();
         }
+    }
+
+    /// <summary>Windwalker: hit each enemy the dash passes through once.</summary>
+    void DamageDashedThrough()
+    {
+        float fraction = Stats.Get(StatType.DashDamage);
+        if (fraction <= 0f) return;
+        int damage = Mathf.Max(1, Mathf.RoundToInt(Stats.Get(StatType.AttackStrength) * fraction));
+        CombatQuery.DamageAreaOnce(transform.position, DASH_HIT_RADIUS, damage, this, hitThisDash, knockbackForce, knockbackDuration);
     }
 
     void UpdateFacing()
@@ -330,13 +358,14 @@ public class VSPlayer : MonoBehaviour, IPlayer
     {
         shouldBeDamaging = true;
         bool shook = false;
-        int damage = Stats.ScaleDamage(Stats[StatType.AttackStrength].IntValue);
+        int damage = Mathf.Max(1, Mathf.RoundToInt(Stats.ScaleDamage(Stats[StatType.AttackStrength].IntValue) * Stats.Get(StatType.MeleeDamageMultiplier)));
+        float range = attackRange * Mathf.Max(0.1f, Stats.Get(StatType.MeleeRangeMultiplier));
         var filter = new ContactFilter2D { useLayerMask = true, layerMask = whatIsEnemies | whatIsTerrain, useTriggers = true };
 
         while (shouldBeDamaging)
         {
             Vector2 center = facingRight ? attackPos.position : attackPosLeft.position;
-            Physics2D.OverlapCircle(center, attackRange, filter, overlapResults);
+            Physics2D.OverlapCircle(center, range, filter, overlapResults);
 
             foreach (var hit in overlapResults)
             {
@@ -384,13 +413,34 @@ public class VSPlayer : MonoBehaviour, IPlayer
 
     public void TakeDamage(int amount)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || DevCheats.GodMode || invulnerableTimeLeft > 0f || Health.IsDead) return;
         // Enemy damage scaling is applied here so every source (melee, projectiles, hazards, bosses)
         // is covered. Armor then blocks a percentage, so it stays useful as enemies scale up.
         int scaled = EnemyScaling.ScaleDamage(amount);
         float armor = Mathf.Clamp(Stats.Get(StatType.Armor), 0f, MAX_ARMOR);
-        int taken = Mathf.RoundToInt(scaled * (1f - armor));
-        Health.TakeDamage(Mathf.Max(MIN_DAMAGE_TAKEN, taken));
+        float takenMultiplier = Mathf.Max(0f, Stats.Get(StatType.DamageTakenMultiplier));
+        int taken = Mathf.Max(MIN_DAMAGE_TAKEN, Mathf.RoundToInt(scaled * takenMultiplier * (1f - armor)));
+        if (taken >= Health.Current && TryRevive()) return;
+        Health.TakeDamage(taken);
+    }
+
+    /// <summary>Second Wind: instead of dying, drop to 30% HP, blast enemies away and become briefly invulnerable.</summary>
+    bool TryRevive()
+    {
+        if (revivesUsed >= Mathf.RoundToInt(Stats.Get(StatType.Revives))) return false;
+        revivesUsed++;
+
+        int target = Mathf.Max(1, Mathf.RoundToInt(Health.Max * REVIVE_HEALTH_FRACTION));
+        if (target > Health.Current) Health.Heal(target - Health.Current);
+        else Health.TakeDamage(Health.Current - target);
+        invulnerableTimeLeft = REVIVE_INVULNERABLE_SECONDS;
+
+        Vector2 center = transform.position;
+        CombatQuery.DamageArea(center, REVIVE_BLAST_RADIUS, Mathf.RoundToInt(Stats.Get(StatType.AttackStrength)), this, 14f, 0.35f);
+        FxUtil.Burst(center, REVIVE_BLAST_RADIUS, ReviveColor, 0.45f, ringOnly: true);
+        FxUtil.Burst(center, REVIVE_BLAST_RADIUS * 0.6f, new Color(ReviveColor.r, ReviveColor.g, ReviveColor.b, 0.3f), 0.35f);
+        if (impulseSource != null) impulseSource.GenerateImpulse();
+        return true;
     }
 
     public void Heal(int amount) => Health.Heal(amount);
