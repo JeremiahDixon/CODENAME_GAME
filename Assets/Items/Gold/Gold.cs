@@ -11,6 +11,7 @@ public class Gold : MonoBehaviour
         if (!other.CompareTag(PLAYER_TAG)) return;
 
         GameManager.Instance.GainRunGold(goldAmount);
+        Juice.GoldPicked(transform.position);
         Destroy(gameObject);
     }
 }

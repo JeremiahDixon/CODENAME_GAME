@@ -61,10 +61,11 @@ public class MobSpawner : MonoBehaviour, IEnemyPool
                 continue;
             }
 
-            var tier = new Tier { Config = config, Timer = config.initialDelay, Interval = config.interval };
+            var tier = new Tier { Config = config, Timer = config.initialDelay, Interval = config.interval / SpawnRate };
             tiers.Add(config.level, tier);
 
-            foreach (GameObject prefab in config.prefabs)
+            GameObject[] prefabs = config.level == EnemyLevel.Legendary ? BossPrefabs(config.prefabs) : config.prefabs;
+            foreach (GameObject prefab in prefabs)
             {
                 for (int i = 0; i < config.poolSizePerPrefab; i++)
                 {
@@ -122,8 +123,25 @@ public class MobSpawner : MonoBehaviour, IEnemyPool
 
         foreach (TierInterval entry in spawnerSo.Difficulty[stage].intervals)
         {
-            if (tiers.TryGetValue(entry.level, out Tier tier)) tier.Interval = entry.interval;
+            if (tiers.TryGetValue(entry.level, out Tier tier)) tier.Interval = entry.interval / SpawnRate;
         }
+    }
+
+    /// <summary>Spawn rate from the run's candle (Hungry Wax): 1.4 = 40% more spawns.</summary>
+    static float SpawnRate => Mathf.Max(0.1f, RunSession.Modifiers.spawnRate);
+
+    /// <summary>
+    /// The boss tier's prefabs, or with the Crossed Bell burning, one boss from another level
+    /// (ReliquaryConfig.bossPool, minus this level's own bosses).
+    /// </summary>
+    static GameObject[] BossPrefabs(GameObject[] own)
+    {
+        if (!RunSession.Modifiers.bossSwap) return own;
+        var choices = new List<GameObject>();
+        foreach (GameObject prefab in Reliquary.Config.bossPool)
+            if (prefab != null && System.Array.IndexOf(own, prefab) < 0 && prefab.GetComponent<Boss>() != null) choices.Add(prefab);
+        if (choices.Count == 0) return own;
+        return new[] { choices[Random.Range(0, choices.Count)] };
     }
 
     Enemy TakeRandom(Tier tier)
@@ -187,7 +205,7 @@ public class MobSpawner : MonoBehaviour, IEnemyPool
     public float PlayTime => playTime;
     public bool IsBossPhase => bossPhase;
     /// <summary>Play time at which the boss phase starts.</summary>
-    public float BossSpawnTime => spawnerSo.BossSpawnTime;
+    public float BossSpawnTime => RunSession.Modifiers.bossTime > 0f ? RunSession.Modifiers.bossTime : spawnerSo.BossSpawnTime;
     /// <summary>Seconds of play time left before the boss phase (0 once it has started).</summary>
     public float TimeUntilBoss => bossPhase ? 0f : Mathf.Max(0f, BossSpawnTime - playTime);
     public int ActiveEnemyCount => spawned.Count;

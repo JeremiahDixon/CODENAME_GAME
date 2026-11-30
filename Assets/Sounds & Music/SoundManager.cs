@@ -56,14 +56,18 @@ public class SoundManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public void PlaySoundEffect(AudioClip clip, Transform spawnTransform, float volume)
+    public void PlaySoundEffect(AudioClip clip, Transform spawnTransform, float volume) =>
+        PlaySoundEffect(clip, spawnTransform != null ? spawnTransform.position : Vector3.zero, volume, 1f);
+
+    public void PlaySoundEffect(AudioClip clip, Vector3 position, float volume, float pitch)
     {
         if (clip == null) return;
 
         AudioSource voice = GetFreeVoice();
-        voice.transform.position = spawnTransform.position;
+        voice.transform.position = position;
         voice.clip = clip;
         voice.volume = volume * GameSettings.SfxVolume;
+        voice.pitch = pitch;
         voice.Play();
     }
 

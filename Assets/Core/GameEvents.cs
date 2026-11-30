@@ -41,6 +41,12 @@ public static class GameEvents
     /// <summary>Raised when the game state changes. Args: previous, current.</summary>
     public static event Action<GameManager.GameState, GameManager.GameState> StateChanged;
 
+    /// <summary>Raised when the player loses health to a hit. Arg: damage taken.</summary>
+    public static event Action<int> PlayerDamaged;
+
+    /// <summary>Raised when the player picks up a health pod.</summary>
+    public static event Action HealthPodCollected;
+
     public static void RaisePlayerSpawned(IPlayer player) => PlayerSpawned?.Invoke(player);
     public static void RaisePlayerDied(IPlayer player) => PlayerDied?.Invoke(player);
     public static void RaiseEnemyKilled(Enemy enemy) => EnemyKilled?.Invoke(enemy);
@@ -54,6 +60,8 @@ public static class GameEvents
     public static void RaiseGoldChanged(int gold) => GoldChanged?.Invoke(gold);
     public static void RaiseStateChanged(GameManager.GameState previous, GameManager.GameState current) =>
         StateChanged?.Invoke(previous, current);
+    public static void RaisePlayerDamaged(int amount) => PlayerDamaged?.Invoke(amount);
+    public static void RaiseHealthPodCollected() => HealthPodCollected?.Invoke();
 
     // Static events survive play sessions when "Enter Play Mode Options" disables domain reload.
     // Clear them on startup so stale subscribers from a previous session can't leak in.
@@ -71,5 +79,7 @@ public static class GameEvents
         BossDefeated = null;
         GoldChanged = null;
         StateChanged = null;
+        PlayerDamaged = null;
+        HealthPodCollected = null;
     }
 }

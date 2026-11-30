@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 /// In-game testing overlay. Created automatically in the editor and in development builds; release
 /// builds don't include it.
 ///
-/// Hotkeys:  F1 panel · F2 god mode · F3 level up · F4 kill all enemies · F5 pause spawning ·
+/// Hotkeys:  F1 or ` (backquote) panel · F2 god mode · F3 level up · F4 kill all enemies · F5 pause spawning ·
 ///           F6 cycle game speed · F7 collect all XP · F8 jump to boss (level up + skip the clock)
 /// </summary>
 public class DevTools : MonoBehaviour
@@ -44,6 +44,13 @@ public class DevTools : MonoBehaviour
         var go = new GameObject("DevTools");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<DevTools>();
+    }
+
+    /// <summary>Shows the panel (used by the pause menu's Dev Tools button).</summary>
+    public static void ShowPanel()
+    {
+        if (instance == null) Bootstrap();
+        instance.visible = true;
     }
 
     void Start()
@@ -94,7 +101,8 @@ public class DevTools : MonoBehaviour
 
         var kb = Keyboard.current;
         if (kb == null) return;
-        if (kb.f1Key.wasPressedThisFrame) visible = !visible;
+        // Backquote too: browsers (itch.io) swallow F1 for their help page.
+        if (kb.f1Key.wasPressedThisFrame || kb.backquoteKey.wasPressedThisFrame) visible = !visible;
         if (kb.f2Key.wasPressedThisFrame) Toggle(ref DevCheats.GodMode, "God mode");
         if (kb.f3Key.wasPressedThisFrame) LevelUp(1);
         if (kb.f4Key.wasPressedThisFrame) KillAllEnemies();
@@ -242,7 +250,7 @@ public class DevTools : MonoBehaviour
             return;
         }
 
-        windowRect = GUI.Window(WINDOW_ID, windowRect, DrawWindow, "Dev Tools  (F1)");
+        windowRect = GUI.Window(WINDOW_ID, windowRect, DrawWindow, "Dev Tools  (F1 / `)");
     }
 
     string ActiveCheatsLabel()
@@ -311,6 +319,8 @@ public class DevTools : MonoBehaviour
         if (GUILayout.Button($"Unlight stars ({Constellation.LitCount})")) Constellation.ResetAll();
         GUILayout.EndHorizontal();
 
+        DrawReliquary();
+
         GUILayout.Label("<b>Progression</b>", Rich);
         DevCheats.AutoPickPowerups = GUILayout.Toggle(DevCheats.AutoPickPowerups, " Auto-pick random powerup on level up");
         GUILayout.BeginHorizontal();
@@ -362,6 +372,20 @@ public class DevTools : MonoBehaviour
         if (GUILayout.Button("Boss -10%")) DamageBoss(0.1f);
         if (GUILayout.Button("Boss -35%")) DamageBoss(0.35f);
         if (GUILayout.Button("Kill boss")) DamageBoss(1.5f);
+        GUILayout.EndHorizontal();
+    }
+
+    void DrawReliquary()
+    {
+        string cls = GameManager.Instance != null && GameManager.Instance.SelectedClass != null ? GameManager.Instance.SelectedClass.className : "Soldier";
+        string candle = RunSession.Candle != null ? RunSession.Candle.displayName : "none";
+        string item = RunSession.Item != null ? RunSession.Item.displayName : "none";
+        GUILayout.Label($"<b>Reliquary</b>  Essence {Reliquary.Essence:N0} · {cls} web Lv {Reliquary.Level(cls)} P{Reliquary.Prestige(cls)} · burning {candle} · item {item}", Rich);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("+5000 Essence")) Reliquary.AddEssence(5000);
+        if (GUILayout.Button("Grant all x3")) { Reliquary.DevGrantAll(3); Toast("3 of every candle, item and add-on"); }
+        if (GUILayout.Button($"Complete {cls} web")) { Reliquary.DevCompleteWeb(cls); Toast($"{cls} web Lv {Reliquary.Level(cls)}"); }
+        if (GUILayout.Button("Reset Reliquary")) { Reliquary.ResetAll(); Toast("Reliquary wiped"); }
         GUILayout.EndHorizontal();
     }
 

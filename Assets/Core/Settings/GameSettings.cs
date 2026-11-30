@@ -22,6 +22,8 @@ public static class GameSettings
     const string RES_HEIGHT_KEY = "Settings_ResHeight";
     const string VSYNC_KEY = "Settings_VSync";
     const string FPS_CAP_KEY = "Settings_FpsCap";
+    const string DAMAGE_NUMBERS_KEY = "Settings_DamageNumbers";
+    const string SCREEN_SHAKE_KEY = "Settings_ScreenShake";
 
     /// <summary>Frame-rate cap choices; 0 = unlimited. Only used while VSync is off.</summary>
     public static readonly int[] FpsCapOptions = { 30, 60, 120, 144, 165, 240, 0 };
@@ -33,6 +35,8 @@ public static class GameSettings
     public static Vector2Int Resolution { get; private set; }
     public static bool VSync { get; private set; } = true;
     public static int FpsCap { get; private set; } = 0;
+    public static bool DamageNumbers { get; private set; } = true;
+    public static bool ScreenShake { get; private set; } = true;
 
     static bool loaded;
 
@@ -57,6 +61,8 @@ public static class GameSettings
             PlayerPrefs.GetInt(RES_HEIGHT_KEY, Screen.currentResolution.height));
         VSync = PlayerPrefs.GetInt(VSYNC_KEY, 1) == 1;
         FpsCap = PlayerPrefs.GetInt(FPS_CAP_KEY, 0);
+        DamageNumbers = PlayerPrefs.GetInt(DAMAGE_NUMBERS_KEY, 1) == 1;
+        ScreenShake = PlayerPrefs.GetInt(SCREEN_SHAKE_KEY, 1) == 1;
 
         ApplyAudio();
         ApplyFrameRate();
@@ -80,6 +86,24 @@ public static class GameSettings
     }
 
     static void ApplyAudio() => AudioListener.volume = MasterVolume;
+
+    #endregion
+
+    #region Gameplay
+
+    public static void SetDamageNumbers(bool on)
+    {
+        DamageNumbers = on;
+        PlayerPrefs.SetInt(DAMAGE_NUMBERS_KEY, on ? 1 : 0);
+        Changed?.Invoke();
+    }
+
+    public static void SetScreenShake(bool on)
+    {
+        ScreenShake = on;
+        PlayerPrefs.SetInt(SCREEN_SHAKE_KEY, on ? 1 : 0);
+        Changed?.Invoke();
+    }
 
     #endregion
 

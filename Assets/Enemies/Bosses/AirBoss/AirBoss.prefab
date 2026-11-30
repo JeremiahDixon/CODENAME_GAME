@@ -213,6 +213,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 0
+  juiceColor: {r: 0.9590149, g: 0.54405487, b: 0.4096407, a: 1}
   phaseThresholds:
   - 0.66
   - 0.33
@@ -230,6 +231,8 @@ MonoBehaviour:
   burstForce: 6
   enragedSpeedMultiplier: 1.4
   enragedColor: {r: 0.7, g: 0.85, b: 1, a: 1}
+  spreadShake: 0.12
+  burstShake: 0.45
 --- !u!114 &8796737663051738467
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -54,6 +54,15 @@ public class Health
         Changed?.Invoke(Current, Max);
     }
 
+    /// <summary>Lowers max health (never below 1); current health is capped to the new max.</summary>
+    public void DecreaseMax(int amount)
+    {
+        if (amount <= 0 || IsDead) return;
+        Max = Mathf.Max(1, Max - amount);
+        Current = Mathf.Min(Current, Max);
+        Changed?.Invoke(Current, Max);
+    }
+
     /// <summary>Raises max health. If healByAmount, current health goes up by the same amount.</summary>
     public void IncreaseMax(int amount, bool healByAmount)
     {

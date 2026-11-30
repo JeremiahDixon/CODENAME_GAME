@@ -25,14 +25,32 @@ public class MainMenuScript : MonoBehaviour
         if (isMain) UIInputMode.Focus(_mainMenuFirst);
     }
 
+    // Main-menu children that were showing when the class select opened, so Back restores exactly those.
+    readonly System.Collections.Generic.List<GameObject> hiddenForClassSelect = new System.Collections.Generic.List<GameObject>();
+
     public void LoadClassSelectMenu(){
         isMain = false;
+        hiddenForClassSelect.Clear();
         foreach (Transform child in transform) {
+            if (!child.gameObject.activeSelf) continue;
+            hiddenForClassSelect.Add(child.gameObject);
             child.gameObject.SetActive(false);
         }
         GetComponent<Image>().enabled = false;
         classSelectMenu.SetActive(true);
         UIInputMode.Focus(_classMenuFirst);
+    }
+
+    /// <summary>Back from the class select (its Back button, Esc or gamepad B).</summary>
+    public void ReturnFromClassSelect(){
+        classSelectMenu.SetActive(false);
+        GetComponent<Image>().enabled = true;
+        foreach (GameObject go in hiddenForClassSelect) {
+            if (go != null) go.SetActive(true);
+        }
+        hiddenForClassSelect.Clear();
+        isMain = true;
+        UIInputMode.Focus(_mainMenuFirst);
     }
 
     public void Exit(){

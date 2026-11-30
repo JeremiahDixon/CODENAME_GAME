@@ -176,7 +176,7 @@ public abstract class Boss : Enemy
 
     protected void Shake(float strength)
     {
-        if (impulseSource != null) impulseSource.GenerateImpulse(new Vector3(-strength, -strength, 0f));
+        if (impulseSource != null && GameSettings.ScreenShake) impulseSource.GenerateImpulse(new Vector3(-strength, -strength, 0f));
     }
 
     /// <summary>World-space point at the given viewport coordinates (z = 0).</summary>

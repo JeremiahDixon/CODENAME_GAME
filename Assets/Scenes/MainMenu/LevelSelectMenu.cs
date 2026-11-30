@@ -34,9 +34,21 @@ public class LevelSelectMenu : MonoBehaviour
     [SerializeField] GameObject classSelectPanel;
     [SerializeField] GameObject backButton;
 
+    int openedFrame;
+
     void OnEnable()
     {
+        openedFrame = Time.frameCount;
         RefreshLabels();
+    }
+
+    void Update()
+    {
+        // Esc / gamepad B: back to the class select (not on the frame we opened, or a held press would bounce).
+        if (Time.frameCount == openedFrame) return;
+        bool back = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);
+        if (back) Back();
     }
 
     public void Open()
@@ -62,7 +74,12 @@ public class LevelSelectMenu : MonoBehaviour
             return;
         }
         if (!Unlocks.IsLevelUnlocked(levels[index].sceneName)) return; // The label already says what's needed.
-        GameManager.Instance.LoadScene(levels[index].sceneName);
+
+        // Pick a candle / item for the run first. This panel hides meanwhile so navigation can't reach it.
+        LevelEntry level = levels[index];
+        GameObject button = level.button != null ? level.button.gameObject : null;
+        gameObject.SetActive(false);
+        PreparationPanel.Open(level.sceneName, level.displayName, button, () => gameObject.SetActive(true));
     }
 
     void RefreshLabels()

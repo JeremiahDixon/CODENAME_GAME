@@ -42,6 +42,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &696501288382591135
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -60,6 +61,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -81,9 +84,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 491491893
   m_SortingLayer: 4
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c651fd76c1f85054e9254ae9a44cccaf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -93,7 +98,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &5658359755842631287
 Animator:
@@ -184,49 +188,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbe293995716df447abf920bce51aecb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enemySo: {fileID: 11400000, guid: 472693e7a0cee6a458d22b2beb707ce9, type: 2}
   damagedClips:
   - {fileID: 8300000, guid: 5533246ab38d16e43b618dfe471d3a1f, type: 3}
   whatIsPlayer:
     serializedVersion: 2
     m_Bits: 8
-  loot: []
-  enemySo: {fileID: 11400000, guid: 472693e7a0cee6a458d22b2beb707ce9, type: 2}
-  enemyLevel: 3
   detectionRadius: 0.2
   separationStrength: 1
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 0
-  timeBtwAttack: 0
-  attackPos: {fileID: 8575935487428392944}
-  gasCloudPrefab: {fileID: 8976496974152768478, guid: b3ed266471b042c499abd262be7d3203, type: 3}
-  numberOfClouds: 5
-  slamTime: 5
-  startSlamTime: 5
+  juiceColor: {r: 0.67106736, g: 0.25983134, b: 0.8993867, a: 1}
+  phaseThresholds:
+  - 0.6
+  - 0.25
+  phaseTransitionTime: 1.5
+  deathSequenceTime: 2
+  endsRunOnDefeat: 1
   mushroomPrefab: {fileID: 7972992333229994541, guid: 98bf8caf334c11e4fba9301c69738fe2, type: 3}
   spawnInterval: 0.125
   maxDistance: 20
   spawnOffset: 0.75
-  spawnPoint: {fileID: 8575935487428392944}
   ogSpawnPoint: {fileID: 7249810151025586961}
+  fanSpread: 22
   sporeBombPrefab: {fileID: 1545743211241906437, guid: abe308b5fc130554181d0ad487fb9fe9, type: 3}
   attackDuration: 10
   bombSpawnInterval: 0.5
   spawnRadius: 4
+  sporeRingCount: 8
   mushroomPatchPrefab: {fileID: 957412244852052023, guid: a7fbcd72e4e9742759e91e940a83fc80, type: 3}
   maxPatches: 3
-  terrainTilemap: {fileID: 6650253063584381363, guid: 1dadd18a60c944a40a2f070785f1f731, type: 3}
-  jumpHeight: 5
-  jumpDuration: 1
-  groundPosition: {fileID: 8428177196295970000}
-  theShockwave: {fileID: 0}
-  numberOfShockwaves: 1
-  timeBetweenShockwaves: 3
   terrainLayer:
     serializedVersion: 2
     m_Bits: 512
   terrainCheckRadius: 4
+  jumpHeight: 5
+  jumpDuration: 1
+  slamRadius: 2.5
+  slamDamage: 30
+  slamKnockback: 8
+  gasCloudPrefab: {fileID: 8976496974152768478, guid: b3ed266471b042c499abd262be7d3203, type: 3}
+  numberOfClouds: 5
+  gasIntervals:
+  - 10
+  - 8
+  - 6
+  enragedSpeedMultiplier: 1.35
+  enragedColor: {r: 1, g: 0.65, b: 0.65, a: 1}
 --- !u!114 &-4212067131235920549
 MonoBehaviour:
   m_ObjectHideFlags: 0

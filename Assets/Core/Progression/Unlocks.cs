@@ -79,6 +79,7 @@ public static class Unlocks
         }
         PlayerProgress.ResetAll(scenes);
         Constellation.ResetAll();
+        Reliquary.ResetAll();
         GameManager.ResetSavedGold();
     }
 

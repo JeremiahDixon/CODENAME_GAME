@@ -23,6 +23,8 @@ public class Enemy : MonoBehaviour, IEnemy
     [SerializeField] protected float separationStrength;
     [SerializeField] protected LayerMask enemyLayer;
     [SerializeField] protected bool canBeKnockedBack = true;
+    [Tooltip("Colour of the shards this enemy bursts into when it dies.")]
+    [SerializeField] protected Color juiceColor = new Color(1f, 0.92f, 0.82f);
 
     protected int hp;
     protected int maxHp;
@@ -39,6 +41,8 @@ public class Enemy : MonoBehaviour, IEnemy
     IEnemyPool pool;
     Coroutine freezeRoutine;
     bool dying;
+    float vulnerableUntil;
+    float vulnerableMultiplier = 1f;
 
     Vector2 knockbackDirection;
     float knockbackTimeLeft;
@@ -53,6 +57,7 @@ public class Enemy : MonoBehaviour, IEnemy
     public bool IsFreezable => enemySo.IsFreezable;
     public int CurrentHp => hp;
     public int MaxHp => maxHp;
+    public Color JuiceColor => juiceColor;
     /// <summary>Active and not in the middle of dying.</summary>
     public bool IsAlive => !dying && gameObject.activeInHierarchy;
     /// <summary>True while a freeze effect holds this enemy in place.</summary>
@@ -80,6 +85,7 @@ public class Enemy : MonoBehaviour, IEnemy
         speed = enemySo.RollSpeed();
         currentSpeed = speed;
         dying = false;
+        vulnerableUntil = 0f;
         knockbackTimeLeft = 0f;
         freezeRoutine = null;
         if (spriteRenderer != null) spriteRenderer.color = Color.white;
@@ -136,12 +142,21 @@ public class Enemy : MonoBehaviour, IEnemy
         if (pool != null) pool.Respawn(this);
     }
 
+    /// <summary>Takes <paramref name="multiplier"/>x damage for <paramref name="seconds"/> (e.g. the Hourglass's Shattered Moment).</summary>
+    public void MakeVulnerable(float multiplier, float seconds)
+    {
+        vulnerableMultiplier = Mathf.Max(1f, multiplier);
+        vulnerableUntil = Time.time + seconds;
+    }
+
     public virtual void TakeDamage(int damage)
     {
         if (dying) return;
+        if (damage > 0 && Time.time < vulnerableUntil) damage = Mathf.RoundToInt(damage * vulnerableMultiplier);
         if (DevCheats.OneHitKills && !(this is Boss) && damage > 0) damage = Mathf.Max(damage, hp);
 
         hp -= damage;
+        Juice.EnemyHit(this, spriteRenderer, damage);
         if (damagedClips.Length > 0)
         {
             AudioClip clip = damagedClips[Random.Range(0, damagedClips.Length)];
@@ -192,12 +207,20 @@ public class Enemy : MonoBehaviour, IEnemy
 
         if (roll < commonChance)
         {
-            Instantiate(loot[0], transform.position, Quaternion.identity);
+            SpawnLoot(loot[0]);
         }
         else if (roll >= 100f - secondaryChance && loot.Length > 1)
         {
-            Instantiate(loot[1], transform.position, Quaternion.identity);
+            SpawnLoot(loot[1]);
         }
+    }
+
+    void SpawnLoot(GameObject prefab)
+    {
+        if (prefab == null) return;
+        // The Ashen Candle stops health pods dropping.
+        if (RunSession.Modifiers.noHealthPods && prefab.GetComponent<HealthPod>() != null) return;
+        Instantiate(prefab, transform.position, Quaternion.identity);
     }
 
     void DetachStuckProjectiles()

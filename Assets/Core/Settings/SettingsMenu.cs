@@ -49,7 +49,7 @@ public class SettingsMenu : MonoBehaviour
     GameObject canvasGo;
     TextMeshProUGUI title;
     RectTransform footer;
-    Button resumeButton, mainMenuButton, backButton;
+    Button resumeButton, mainMenuButton, backButton, devToolsButton;
     List<Vector2Int> resolutions;
     GameObject previousSelection;
     bool open, pausedGame;
@@ -94,6 +94,7 @@ public class SettingsMenu : MonoBehaviour
         title.text = pause ? "Paused" : "Settings";
         resumeButton.gameObject.SetActive(pause);
         mainMenuButton.gameObject.SetActive(pause);
+        if (devToolsButton != null) devToolsButton.gameObject.SetActive(pause);
         backButton.gameObject.SetActive(!pause);
 
         resolutions = GameSettings.AvailableResolutions();
@@ -304,6 +305,14 @@ public class SettingsMenu : MonoBehaviour
             },
             () => !GameSettings.VSync);
 
+        AddHeader(panelRect, "Gameplay");
+        AddCycler(panelRect, "Damage Numbers",
+            () => GameSettings.DamageNumbers ? "On" : "Off",
+            _ => GameSettings.SetDamageNumbers(!GameSettings.DamageNumbers));
+        AddCycler(panelRect, "Screen Shake",
+            () => GameSettings.ScreenShake ? "On" : "Off",
+            _ => GameSettings.SetScreenShake(!GameSettings.ScreenShake));
+
         // Footer buttons
         var footerGo = new GameObject("Footer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         footer = (RectTransform)footerGo.transform;
@@ -318,6 +327,10 @@ public class SettingsMenu : MonoBehaviour
         SetHeight(footerGo, 70f + 24f);
 
         resumeButton = AddButton("Resume", Close);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // F1 doesn't reach the game in a browser (itch.io), so the pause menu offers the panel too.
+        devToolsButton = AddButton("Dev Tools", () => { Close(); DevTools.ShowPanel(); });
+#endif
         mainMenuButton = AddButton("Main Menu", QuitToMainMenu);
         backButton = AddButton("Back", Close);
 

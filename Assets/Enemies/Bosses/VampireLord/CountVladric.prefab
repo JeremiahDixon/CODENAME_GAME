@@ -242,6 +242,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 0
+  juiceColor: {r: 0.92598283, g: 0.2959608, b: 0.42013857, a: 1}
   phaseThresholds:
   - 0.66
   - 0.33

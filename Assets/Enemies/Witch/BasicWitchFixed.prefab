@@ -38,6 +38,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6922586133048253867
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -56,6 +57,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -77,9 +80,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 491491893
   m_SortingLayer: 4
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 6c21c27f0443def48a49c449b0515500, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -89,7 +94,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &3788196489595636272
 Animator:
@@ -178,29 +182,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b1dea5df778cd849819b18a5775a246, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enemySo: {fileID: 11400000, guid: 1b057d585291ac84a86376080c53350e, type: 2}
   damagedClips:
   - {fileID: 8300000, guid: a9251a67137733c4487d77e7c334dcc8, type: 3}
   - {fileID: 8300000, guid: 4052d073e0465ff4ab261803e486fb22, type: 3}
   whatIsPlayer:
     serializedVersion: 2
     m_Bits: 8
-  loot: []
-  enemySo: {fileID: 11400000, guid: 1b057d585291ac84a86376080c53350e, type: 2}
-  enemyLevel: 4
   detectionRadius: 0.1
   separationStrength: 0.25
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 1
+  juiceColor: {r: 0.20210575, g: 0.3395957, b: 0.8023733, a: 1}
   laserPrefab: {fileID: 6398607262131415198, guid: bcc2ecbb2e16e5f409fb2fc35213a090, type: 3}
   firePoint: {fileID: 6281747006994287103}
   fireRate: 2
+  laserSpeed: 8
+  leadAccuracy: 0.75
+  aimSpread: 4
+  aimDelay: 0.5
+  shotsPerPosition: 2
   edgePadding: 0.05
   idleDuration: 10
   minPlayerDistance: 3.5
-  avoidDistance: 6
-  laserSpeed: 8
+  preferredDistance: 6
+  rangeTolerance: 1.5
+  strafeArc: 70
+  fleeSpeedMultiplier: 1.3
   terrainLayer:
     serializedVersion: 2
     m_Bits: 512

@@ -16,16 +16,38 @@ public abstract class EndScreen : MonoBehaviour
     [SerializeField] GameObject firstSelected;
     [Tooltip("Where the 'gold earned this run' line sits, relative to the screen centre.")]
     [SerializeField] Vector2 runGoldPosition = new Vector2(0f, -290f);
+    [Tooltip("Where the Essence breakdown (four category emblems) sits, relative to the screen centre.")]
+    [SerializeField] Vector2 essencePosition = new Vector2(0f, 300f);
 
     public void Show()
     {
+        RaiseAboveHud();
         GetComponent<Image>().enabled = true;
         foreach (Transform child in transform)
         {
             child.gameObject.SetActive(true);
         }
         ShowRunGold();
+        EssenceResultsPanel.Show(transform, essencePosition);
         UIInputMode.Focus(firstSelected); // selected straight away only for keyboard/gamepad players
+    }
+
+    /// <summary>
+    /// The HUD (health bar etc.) lives on other overlay canvases with the same sorting order, so which one
+    /// draws on top was down to luck. Give the end screen its own sorting order above the HUD but under
+    /// the settings / pause menu (900) and unlock toasts (500).
+    /// </summary>
+    void RaiseAboveHud()
+    {
+        const int END_SCREEN_ORDER = 300;
+        Canvas canvas = GetComponent<Canvas>();
+        if (canvas == null)
+        {
+            canvas = gameObject.AddComponent<Canvas>();
+            if (GetComponent<GraphicRaycaster>() == null) gameObject.AddComponent<GraphicRaycaster>(); // keep buttons clickable
+        }
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = END_SCREEN_ORDER;
     }
 
     /// <summary>"Gold earned: X (total Y)", created the first time it's needed.</summary>

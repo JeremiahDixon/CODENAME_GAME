@@ -187,6 +187,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 1
+  juiceColor: {r: 0.75877386, g: 0.83817905, b: 0.23761219, a: 1}
   contactRadius: 0.3
   contactCooldown: 0.8
   fuseRange: 1.4

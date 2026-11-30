@@ -77,6 +77,8 @@ public class GameManager : MonoBehaviour
     {
         if (mode != LoadSceneMode.Single) return;
 
+        // Leaving a run mid-way (quit to menu, restart) ends it: Essence is still paid, the item counts as lost.
+        if (RunSession.Active) RunSession.Finish(RunSession.RunEnd.Quit);
         player = null;
         PlayerProgress.Save();
         GameplayContext context = GameplayContext.EnsureForActiveScene();
@@ -109,6 +111,7 @@ public class GameManager : MonoBehaviour
 
     void OnPlayerDied(IPlayer player)
     {
+        RunSession.Finish(RunSession.RunEnd.Death);
         RecordRunProgress();
         SetState(GameState.GameOver);
         var screen = GameplayContext.Current != null ? GameplayContext.Current.GameOverScreen : null;
@@ -118,6 +121,7 @@ public class GameManager : MonoBehaviour
     void OnBossDefeated()
     {
         PlayerProgress.MarkLevelCleared(SceneManager.GetActiveScene().name);
+        RunSession.Finish(RunSession.RunEnd.BossDefeated);
         RecordRunProgress();
         SetState(GameState.GameWin);
         var screen = GameplayContext.Current != null ? GameplayContext.Current.GameWinScreen : null;
@@ -166,6 +170,7 @@ public class GameManager : MonoBehaviour
         GameObject playerObject = Instantiate(selectedClass.playerPrefab, spawn.position, spawn.rotation);
         player = playerObject.GetComponent<IPlayer>();
         Constellation.ApplyTo(player); // Before PlayerSpawned, so the HUD sees the final max HP.
+        RunSession.Begin(player);       // Burns the candle and brings the item picked in the Preparation panel.
         GameEvents.RaisePlayerSpawned(player);
     }
 
@@ -203,7 +208,11 @@ public class GameManager : MonoBehaviour
         foreach (string message in Unlocks.CollectNewUnlocks()) UnlockToast.Show(message);
     }
 
-    void OnApplicationQuit() => PlayerProgress.Save();
+    void OnApplicationQuit()
+    {
+        if (RunSession.Active) RunSession.Finish(RunSession.RunEnd.Quit);
+        PlayerProgress.Save();
+    }
 
     #endregion
 

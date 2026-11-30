@@ -38,6 +38,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4595001749574302015
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -56,6 +57,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -77,9 +80,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 491491893
   m_SortingLayer: 4
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 2be621c1563984c42897c687558644ce, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -89,7 +94,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &3381873660739485610
 Animator:
@@ -125,21 +129,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 613d9045dde4443a796cd153cd4a7604, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enemySo: {fileID: 11400000, guid: 68cf798b24bff4f6dbe904ab40363cc5, type: 2}
   damagedClips:
   - {fileID: 8300000, guid: 6e4bd0dc8e1d10549b5bcc6da1504cf7, type: 3}
   - {fileID: 8300000, guid: 0e7a4c6d62772b44f82c719969a5a711, type: 3}
   whatIsPlayer:
     serializedVersion: 2
     m_Bits: 8
-  loot: []
-  enemySo: {fileID: 11400000, guid: 68cf798b24bff4f6dbe904ab40363cc5, type: 2}
-  enemyLevel: 0
   detectionRadius: 0.2
   separationStrength: 1
   enemyLayer:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 1
+  juiceColor: {r: 0.7053172, g: 0.30341482, b: 0.47333843, a: 1}
   timeBtwAttack: 0
   attackPos: {fileID: 5503563829884814610}
   attackRange: 0.4

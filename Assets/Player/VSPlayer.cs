@@ -374,7 +374,7 @@ public class VSPlayer : MonoBehaviour, IPlayer
 
                 if (target.TryGetComponent(out IEnemy enemy))
                 {
-                    if (!shook)
+                    if (!shook && GameSettings.ScreenShake)
                     {
                         impulseSource.GenerateImpulse(new Vector3(0, -0.1f, 0));
                         shook = true;
@@ -422,6 +422,14 @@ public class VSPlayer : MonoBehaviour, IPlayer
         int taken = Mathf.Max(MIN_DAMAGE_TAKEN, Mathf.RoundToInt(scaled * takenMultiplier * (1f - armor)));
         if (taken >= Health.Current && TryRevive()) return;
         Health.TakeDamage(taken);
+        Juice.PlayerHit(this, spriteRenderer, taken);
+        GameEvents.RaisePlayerDamaged(taken);
+    }
+
+    /// <summary>Ignores all damage for <paramref name="seconds"/> (blinking), e.g. after a Hardened Draught.</summary>
+    public void GrantInvulnerability(float seconds)
+    {
+        invulnerableTimeLeft = Mathf.Max(invulnerableTimeLeft, seconds);
     }
 
     /// <summary>Second Wind: instead of dying, drop to 30% HP, blast enemies away and become briefly invulnerable.</summary>
@@ -439,7 +447,7 @@ public class VSPlayer : MonoBehaviour, IPlayer
         CombatQuery.DamageArea(center, REVIVE_BLAST_RADIUS, Mathf.RoundToInt(Stats.Get(StatType.AttackStrength)), this, 14f, 0.35f);
         FxUtil.Burst(center, REVIVE_BLAST_RADIUS, ReviveColor, 0.45f, ringOnly: true);
         FxUtil.Burst(center, REVIVE_BLAST_RADIUS * 0.6f, new Color(ReviveColor.r, ReviveColor.g, ReviveColor.b, 0.3f), 0.35f);
-        if (impulseSource != null) impulseSource.GenerateImpulse();
+        if (impulseSource != null && GameSettings.ScreenShake) impulseSource.GenerateImpulse();
         return true;
     }
 

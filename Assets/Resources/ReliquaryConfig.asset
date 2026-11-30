@@ -1,0 +1,1387 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a7173954b789d0418035a3bd7cd74ee, type: 3}
+  m_Name: ReliquaryConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ReliquaryConfigSO
+  ringSizes: 06000000080000000a000000
+  ringRadii:
+  - 210
+  - 390
+  - 570
+  maxLevel: 25
+  maxPrestige: 3
+  prestigeLevelShift: 9
+  candleWeight: 45
+  addonWeight: 25
+  itemWeight: 15
+  cacheWeight: 10
+  costs: 280000004600000078000000c800000040010000
+  relicCost: 250
+  cacheRefund: {x: 0.6, y: 1.2}
+  rarityBands:
+  - fromLevel: 1
+    weights:
+    - 60
+    - 30
+    - 10
+    - 0
+    - 0
+  - fromLevel: 10
+    weights:
+    - 40
+    - 35
+    - 20
+    - 5
+    - 0
+  - fromLevel: 20
+    weights:
+    - 25
+    - 35
+    - 25
+    - 12
+    - 3
+  categoryCap: 250
+  killsPerEssence: 8
+  essencePerMinute: 12
+  noHitMinuteBonus: 5
+  goldPerEssence: 5
+  essencePerHealthPod: 2
+  valorPerBossPercent: 1.5
+  valorForBossKill: 100
+  candles:
+  - id: tallow_slaughter
+    displayName: Tallow Stub of Slaughter
+    rarity: 0
+    description: +25% Slaughter Essence.
+    flavor: A stub of plain tallow, scored with a single word.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.42, b: 0.38, a: 1}
+    family: 0
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0.25
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: tallow_endurance
+    displayName: Tallow Stub of Endurance
+    rarity: 0
+    description: +25% Endurance Essence.
+    flavor: A stub of plain tallow, scored with a single word.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.45, g: 0.85, b: 1, a: 1}
+    family: 0
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0.25
+      plunderEssence: 0
+      valorEssence: 0
+  - id: tallow_plunder
+    displayName: Tallow Stub of Plunder
+    rarity: 0
+    description: +25% Plunder Essence.
+    flavor: A stub of plain tallow, scored with a single word.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.84, b: 0.3, a: 1}
+    family: 0
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0.25
+      valorEssence: 0
+  - id: tallow_valor
+    displayName: Tallow Stub of Valor
+    rarity: 0
+    description: +25% Valor Essence.
+    flavor: A stub of plain tallow, scored with a single word.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.82, g: 0.55, b: 1, a: 1}
+    family: 0
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0.25
+  - id: bright_taper
+    displayName: Bright Taper
+    rarity: 1
+    description: +25% Essence in every category.
+    flavor: Burns clean and tall.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.95, g: 0.9, b: 0.78, a: 1}
+    family: 0
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0.25
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: gilded_candle
+    displayName: Gilded Candle
+    rarity: 1
+    description: +40% gold.
+    flavor: Gold leaf curls off it as it melts.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.82, b: 0.32, a: 1}
+    family: 0
+    effects:
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.4
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: hoarders_wick
+    displayName: Hoarder's Wick
+    rarity: 2
+    description: '+75% gold.
+
+      +50% Plunder Essence.'
+    flavor: Never lit twice. Never wasted.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.82, b: 0.32, a: 1}
+    family: 0
+    effects:
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.75
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0.5
+      valorEssence: 0
+  - id: blood_moon
+    displayName: Blood Moon
+    rarity: 1
+    description: 'Enemies have +30% HP.
+
+      +60% XP.
+
+      +25% Slaughter Essence.'
+    flavor: The night runs red, and so do they.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.9, g: 0.22, b: 0.25, a: 1}
+    family: 1
+    effects:
+    - type: 0
+      stat: 22
+      modifierKind: 1
+      amount: 0.3
+      label: 
+    - type: 0
+      stat: 16
+      modifierKind: 1
+      amount: 0.6
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0.25
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: hungry_wax
+    displayName: Hungry Wax
+    rarity: 2
+    description: '+40% enemy spawns.
+
+      +25% XP.'
+    flavor: It draws them in like moths.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.9, g: 0.22, b: 0.25, a: 1}
+    family: 1
+    effects:
+    - type: 0
+      stat: 16
+      modifierKind: 1
+      amount: 0.25
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1.4
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: ashen_candle
+    displayName: Ashen Candle
+    rarity: 2
+    description: 'No health pods drop.
+
+      +50% Essence in every category.'
+    flavor: Nothing grows where its smoke settles.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.55, g: 0.55, b: 0.6, a: 1}
+    family: 1
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 1
+      keepItemOnDeath: 0
+      allEssence: 0.5
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: black_candle
+    displayName: Black Candle
+    rarity: 3
+    description: 'Enemies have +50% HP and deal +30% damage.
+
+      +100% Essence
+      in every category.
+
+      +50% gold.'
+    flavor: Its flame gives no light.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.35, g: 0.2, b: 0.45, a: 1}
+    family: 1
+    effects:
+    - type: 0
+      stat: 22
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 0
+      stat: 14
+      modifierKind: 1
+      amount: 0.3
+      label: 
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 1
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: eclipse_candle
+    displayName: Eclipse Candle
+    rarity: 4
+    description: 'Black Candle and Early Bell together:
+
+      enemies +50% HP, +30%
+      damage, boss at 10:00.
+
+      +200% Essence in every category. +50% gold.'
+    flavor: Two flames, one wick.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.95, g: 0.35, b: 0.2, a: 1}
+    family: 1
+    effects:
+    - type: 0
+      stat: 22
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 0
+      stat: 14
+      modifierKind: 1
+      amount: 0.3
+      label: 
+    - type: 0
+      stat: 15
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    modifiers:
+      bossTime: 600
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 2
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: late_bell
+    displayName: Late Bell
+    rarity: 0
+    description: 'The boss arrives at 18:00 instead of 15:00.
+
+      +25% Endurance
+      Essence.'
+    flavor: Rung a little behind the hour.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.85, g: 0.6, b: 0.3, a: 1}
+    family: 2
+    effects: []
+    modifiers:
+      bossTime: 1080
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0.25
+      plunderEssence: 0
+      valorEssence: 0
+  - id: early_bell
+    displayName: Early Bell
+    rarity: 1
+    description: 'The boss arrives at 10:00.
+
+      Valor Essence x1.5.'
+    flavor: It never waits for the hour.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.85, g: 0.6, b: 0.3, a: 1}
+    family: 2
+    effects: []
+    modifiers:
+      bossTime: 600
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0.5
+  - id: crossed_bell
+    displayName: Crossed Bell
+    rarity: 3
+    description: 'This level''s boss is replaced by another level''s boss.
+
+      Valor
+      Essence x2.'
+    flavor: Two bells, two tolls, one answer.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.7, g: 0.45, b: 1, a: 1}
+    family: 2
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 1
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 1
+  - id: pale_candle
+    displayName: Pale Candle
+    rarity: 0
+    description: +1 level-up reroll.
+    flavor: A second look, by candlelight.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.75, g: 0.85, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 17
+      modifierKind: 0
+      amount: 1
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: scholars_candle
+    displayName: Scholar's Candle
+    rarity: 1
+    description: Start with 2 free level-ups.
+    flavor: Burned down to the last page.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.75, g: 0.85, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 21
+      modifierKind: 0
+      amount: 2
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: seers_candle
+    displayName: Seer's Candle
+    rarity: 2
+    description: +1 powerup choice on every level-up.
+    flavor: Shows one more road.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.75, g: 0.85, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 19
+      modifierKind: 0
+      amount: 1
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: votive_of_return
+    displayName: Votive of Return
+    rarity: 3
+    description: '+1 revive: survive a killing blow at 30% HP.'
+    flavor: Lit for someone who came back.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.82, b: 0.32, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 20
+      modifierKind: 0
+      amount: 1
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: ward_candle
+    displayName: Ward Candle
+    rarity: 3
+    description: Your item is not lost if you die before the boss.
+    flavor: What is warded is not taken.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.75, g: 0.85, b: 1, a: 1}
+    family: 3
+    effects: []
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 1
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: ascendant_candle
+    displayName: Ascendant Candle
+    rarity: 4
+    description: '+1 revive.
+
+      +1 powerup choice on every level-up.
+
+      +100%
+      Essence in every category.'
+    flavor: Only rolls at Prestige III.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 1
+    color: {r: 1, g: 0.82, b: 0.32, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 20
+      modifierKind: 0
+      amount: 1
+      label: 
+    - type: 0
+      stat: 19
+      modifierKind: 0
+      amount: 1
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 1
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: soldier_candle
+    displayName: Drill Candle
+    rarity: 2
+    description: '+25% melee damage.
+
+      +15% melee range.'
+    flavor: Soldier only. Unlocked by a Relic.
+    requiredClass: Soldier
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.6, g: 0.75, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 25
+      modifierKind: 1
+      amount: 0.25
+      label: 
+    - type: 0
+      stat: 26
+      modifierKind: 1
+      amount: 0.15
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: orc_candle
+    displayName: Warpaint Candle
+    rarity: 2
+    description: 'Axe rush lasts 50% longer.
+
+      +25% axe rush damage.'
+    flavor: Orc only. Unlocked by a Relic.
+    requiredClass: Orc
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 1, g: 0.55, b: 0.3, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 30
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.25
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: reaper_candle
+    displayName: Soulwick
+    rarity: 2
+    description: 'Soul storm cooldown -20%.
+
+      +1 soul per storm.
+
+      +5%
+      soul chance on kill.'
+    flavor: Reaper only. Unlocked by a Relic.
+    requiredClass: Reaper
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.7, g: 0.6, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 28
+      modifierKind: 1
+      amount: -0.2
+      label: 
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 1
+      label: 
+    - type: 0
+      stat: 32
+      modifierKind: 0
+      amount: 0.05
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: tinkerer_candle
+    displayName: Tinker's Taper
+    rarity: 2
+    description: 'Turret cooldown -20%.
+
+      +1 turret out at once.'
+    flavor: Tinkerer only. Unlocked by a Relic.
+    requiredClass: Tinkerer
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.5, g: 1, b: 0.7, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 28
+      modifierKind: 1
+      amount: -0.2
+      label: 
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 1
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: soldier_ultra
+    displayName: Last Rites
+    rarity: 4
+    description: '+60% melee damage.
+
+      You take +25% damage.'
+    flavor: Soldier only. Unlocked by a Relic.
+    requiredClass: Soldier
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.9, g: 0.9, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 25
+      modifierKind: 1
+      amount: 0.6
+      label: 
+    - type: 0
+      stat: 14
+      modifierKind: 1
+      amount: 0.25
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: orc_ultra
+    displayName: Bloodfrenzy Candle
+    rarity: 4
+    description: 'Axe rush lasts twice as long.
+
+      +50% axe rush damage.
+
+      -10%
+      armor.'
+    flavor: Orc only. Unlocked by a Relic.
+    requiredClass: Orc
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.9, g: 0.22, b: 0.25, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 30
+      modifierKind: 1
+      amount: 1
+      label: 
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 0
+      stat: 10
+      modifierKind: 0
+      amount: -0.1
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: reaper_ultra
+    displayName: Harvest Moon
+    rarity: 4
+    description: '+25% soul chance on kill.
+
+      +50% soul damage.
+
+      -25%
+      max HP.'
+    flavor: Reaper only. Unlocked by a Relic.
+    requiredClass: Reaper
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 1, g: 0.75, b: 0.35, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 32
+      modifierKind: 0
+      amount: 0.25
+      label: 
+    - type: 0
+      stat: 27
+      modifierKind: 1
+      amount: 0.5
+      label: 
+    - type: 2
+      stat: 0
+      modifierKind: 1
+      amount: -0.25
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  - id: tinkerer_ultra
+    displayName: Overclock
+    rarity: 4
+    description: '+2 turrets out at once.
+
+      -20% damage.'
+    flavor: Tinkerer only. Unlocked by a Relic.
+    requiredClass: Tinkerer
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.4, g: 1, b: 1, a: 1}
+    family: 3
+    effects:
+    - type: 0
+      stat: 29
+      modifierKind: 0
+      amount: 2
+      label: 
+    - type: 0
+      stat: 6
+      modifierKind: 1
+      amount: -0.2
+      label: 
+    modifiers:
+      bossTime: 0
+      bossSwap: 0
+      spawnRate: 1
+      noHealthPods: 0
+      keepItemOnDeath: 0
+      allEssence: 0
+      slaughterEssence: 0
+      enduranceEssence: 0
+      plunderEssence: 0
+      valorEssence: 0
+  items:
+  - id: hourglass
+    displayName: Hourglass
+    rarity: 1
+    description: Freeze every enemy on screen for 3 s.
+    flavor: The sand runs up.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.95, g: 0.85, b: 0.5, a: 1}
+    kind: 0
+    charges: 2
+  - id: grave_bell
+    displayName: Grave Bell
+    rarity: 0
+    description: A shockwave knocks back and stuns nearby enemies for 1 s.
+    flavor: It tolls for them.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.85, g: 0.6, b: 0.3, a: 1}
+    kind: 1
+    charges: 3
+  - id: lantern
+    displayName: Lantern of Gathering
+    rarity: 1
+    description: Pull every XP orb and gold coin on the map to you.
+    flavor: All lost things come to its light.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.75, b: 0.35, a: 1}
+    kind: 2
+    charges: 2
+  - id: bone_flask
+    displayName: Bone Flask
+    rarity: 0
+    description: Heal 40% of your max HP.
+    flavor: Tastes of marrow.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.85, g: 0.95, b: 0.75, a: 1}
+    kind: 3
+    charges: 1
+  - id: lucky_coin
+    displayName: Lucky Coin
+    rarity: 2
+    description: 'Passive: +1 level-up reroll and +1 banish.'
+    flavor: Heads, you live.
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 1, g: 0.82, b: 0.32, a: 1}
+    kind: 4
+    charges: 0
+  - id: war_horn
+    displayName: War Horn
+    rarity: 2
+    description: +40% damage and attack speed for 8 s.
+    flavor: Soldier only. Unlocked by a Relic.
+    requiredClass: Soldier
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.75, g: 0.8, b: 1, a: 1}
+    kind: 5
+    charges: 2
+  - id: blood_totem
+    displayName: Blood Totem
+    rarity: 2
+    description: Heal 25% of your max HP and gain +30% damage for 6 s.
+    flavor: Orc only. Unlocked by a Relic.
+    requiredClass: Orc
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.9, g: 0.22, b: 0.25, a: 1}
+    kind: 6
+    charges: 2
+  - id: soul_jar
+    displayName: Soul Jar
+    rarity: 2
+    description: 'Release a burst of souls: 4x Attack Strength to every enemy near
+      you.'
+    flavor: Reaper only. Unlocked by a Relic.
+    requiredClass: Reaper
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.7, g: 0.6, b: 1, a: 1}
+    kind: 7
+    charges: 2
+  - id: overcharger
+    displayName: Overcharger
+    rarity: 2
+    description: 'For 10 s: turret cooldown -60% and turrets last 50% longer.'
+    flavor: Tinkerer only. Unlocked by a Relic.
+    requiredClass: Tinkerer
+    unlockedByRelic: 1
+    prestigeOnly: 0
+    color: {r: 0.4, g: 1, b: 0.8, a: 1}
+    kind: 8
+    charges: 2
+  addons:
+  - id: cracked_glass
+    displayName: Cracked Glass
+    rarity: 0
+    description: 'Hourglass: +1 charge.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.82, g: 0.8, b: 0.76, a: 1}
+    itemId: hourglass
+    effect: 0
+    amount: 1
+  - id: still_sand
+    displayName: Still Sand
+    rarity: 1
+    description: 'Hourglass: freeze lasts 1.5 s longer.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: hourglass
+    effect: 1
+    amount: 1.5
+  - id: shattered_moment
+    displayName: Shattered Moment
+    rarity: 2
+    description: 'Hourglass: frozen enemies take +50% damage.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.38, g: 0.62, b: 1, a: 1}
+    itemId: hourglass
+    effect: 2
+    amount: 0.5
+  - id: iron_clapper
+    displayName: Iron Clapper
+    rarity: 0
+    description: 'Grave Bell: +40% radius.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.82, g: 0.8, b: 0.76, a: 1}
+    itemId: grave_bell
+    effect: 3
+    amount: 0.4
+  - id: funeral_toll
+    displayName: Funeral Toll
+    rarity: 2
+    description: 'Grave Bell: the wave deals 20% of max HP to non-bosses.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.38, g: 0.62, b: 1, a: 1}
+    itemId: grave_bell
+    effect: 4
+    amount: 0.2
+  - id: tithe
+    displayName: Tithe
+    rarity: 1
+    description: 'Grave Bell: enemies the wave kills give 3 gold each.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: grave_bell
+    effect: 5
+    amount: 3
+  - id: wide_wick
+    displayName: Wide Wick
+    rarity: 1
+    description: 'Lantern: +1 charge.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: lantern
+    effect: 0
+    amount: 1
+  - id: rich_oil
+    displayName: Rich Oil
+    rarity: 0
+    description: 'Lantern: gathered XP is worth +25%.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.82, g: 0.8, b: 0.76, a: 1}
+    itemId: lantern
+    effect: 6
+    amount: 0.25
+  - id: moth_glass
+    displayName: Moth Glass
+    rarity: 1
+    description: 'Lantern: heal 1 HP per orb gathered (up to 25% of max HP).'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: lantern
+    effect: 7
+    amount: 1
+  - id: marrow
+    displayName: Marrow
+    rarity: 1
+    description: 'Bone Flask: +1 charge.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: bone_flask
+    effect: 0
+    amount: 1
+  - id: hardened_draught
+    displayName: Hardened Draught
+    rarity: 2
+    description: 'Bone Flask: 3 s invulnerable after drinking.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.38, g: 0.62, b: 1, a: 1}
+    itemId: bone_flask
+    effect: 8
+    amount: 3
+  - id: bitter_dregs
+    displayName: Bitter Dregs
+    rarity: 0
+    description: 'Bone Flask: heals 60% instead, but -10% max HP for the run.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.82, g: 0.8, b: 0.76, a: 1}
+    itemId: bone_flask
+    effect: 9
+    amount: 0.1
+  - id: two_faced
+    displayName: Two-Faced
+    rarity: 1
+    description: 'Lucky Coin: +1 more reroll and banish.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: lucky_coin
+    effect: 10
+    amount: 1
+  - id: gilded_edge
+    displayName: Gilded Edge
+    rarity: 2
+    description: 'Lucky Coin: +1 powerup choice on every level-up.'
+    flavor: 
+    requiredClass: 
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.38, g: 0.62, b: 1, a: 1}
+    itemId: lucky_coin
+    effect: 11
+    amount: 1
+  - id: spare_reed
+    displayName: Spare Reed
+    rarity: 1
+    description: 'War Horn: +1 charge.'
+    flavor: 
+    requiredClass: Soldier
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: war_horn
+    effect: 0
+    amount: 1
+  - id: totem_fang
+    displayName: Totem Fang
+    rarity: 1
+    description: 'Blood Totem: +1 charge.'
+    flavor: 
+    requiredClass: Orc
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: blood_totem
+    effect: 0
+    amount: 1
+  - id: jar_stopper
+    displayName: Jar Stopper
+    rarity: 1
+    description: 'Soul Jar: +1 charge.'
+    flavor: 
+    requiredClass: Reaper
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: soul_jar
+    effect: 0
+    amount: 1
+  - id: spare_coil
+    displayName: Spare Coil
+    rarity: 1
+    description: 'Overcharger: +1 charge.'
+    flavor: 
+    requiredClass: Tinkerer
+    unlockedByRelic: 0
+    prestigeOnly: 0
+    color: {r: 0.42, g: 0.86, b: 0.42, a: 1}
+    itemId: overcharger
+    effect: 0
+    amount: 1
+  relics:
+  - classId: Soldier
+    level: 5
+    reward: 0
+    unlockId: soldier_candle
+    displayName: 'Relic: Drill Candle'
+    description: Drill Candle can now roll in the Soldier's web.
+  - classId: Soldier
+    level: 10
+    reward: 1
+    unlockId: war_horn
+    displayName: 'Relic: War Horn'
+    description: The War Horn and its add-on can now roll in the Soldier's web.
+  - classId: Soldier
+    level: 15
+    reward: 2
+    unlockId: 
+    displayName: 'Relic: Shrouded Palette'
+    description: An alternate colour palette for the Soldier. Toggle it in the Reliquary.
+  - classId: Soldier
+    level: 20
+    reward: 3
+    unlockId: soldier_ultra
+    displayName: 'Relic: Last Rites'
+    description: Last Rites, an Ultra Rare candle, can now roll in the Soldier's
+      web.
+  - classId: Soldier
+    level: 25
+    reward: 4
+    unlockId: the Unbroken
+    displayName: 'Relic: "the Unbroken"'
+    description: The title "Soldier the Unbroken" on the class select card. Completing
+      this web unlocks Prestige.
+  - classId: Orc
+    level: 5
+    reward: 0
+    unlockId: orc_candle
+    displayName: 'Relic: Warpaint Candle'
+    description: Warpaint Candle can now roll in the Orc's web.
+  - classId: Orc
+    level: 10
+    reward: 1
+    unlockId: blood_totem
+    displayName: 'Relic: Blood Totem'
+    description: The Blood Totem and its add-on can now roll in the Orc's web.
+  - classId: Orc
+    level: 15
+    reward: 2
+    unlockId: 
+    displayName: 'Relic: Shrouded Palette'
+    description: An alternate colour palette for the Orc. Toggle it in the Reliquary.
+  - classId: Orc
+    level: 20
+    reward: 3
+    unlockId: orc_ultra
+    displayName: 'Relic: Bloodfrenzy Candle'
+    description: Bloodfrenzy Candle, an Ultra Rare candle, can now roll in the Orc's
+      web.
+  - classId: Orc
+    level: 25
+    reward: 4
+    unlockId: the Red Tide
+    displayName: 'Relic: "the Red Tide"'
+    description: The title "Orc the Red Tide" on the class select card. Completing
+      this web unlocks Prestige.
+  - classId: Reaper
+    level: 5
+    reward: 0
+    unlockId: reaper_candle
+    displayName: 'Relic: Soulwick'
+    description: Soulwick can now roll in the Reaper's web.
+  - classId: Reaper
+    level: 10
+    reward: 1
+    unlockId: soul_jar
+    displayName: 'Relic: Soul Jar'
+    description: The Soul Jar and its add-on can now roll in the Reaper's web.
+  - classId: Reaper
+    level: 15
+    reward: 2
+    unlockId: 
+    displayName: 'Relic: Shrouded Palette'
+    description: An alternate colour palette for the Reaper. Toggle it in the Reliquary.
+  - classId: Reaper
+    level: 20
+    reward: 3
+    unlockId: reaper_ultra
+    displayName: 'Relic: Harvest Moon'
+    description: Harvest Moon, an Ultra Rare candle, can now roll in the Reaper's
+      web.
+  - classId: Reaper
+    level: 25
+    reward: 4
+    unlockId: the Ferryman
+    displayName: 'Relic: "the Ferryman"'
+    description: The title "Reaper the Ferryman" on the class select card. Completing
+      this web unlocks Prestige.
+  - classId: Tinkerer
+    level: 5
+    reward: 0
+    unlockId: tinkerer_candle
+    displayName: 'Relic: Tinker''s Taper'
+    description: Tinker's Taper can now roll in the Tinkerer's web.
+  - classId: Tinkerer
+    level: 10
+    reward: 1
+    unlockId: overcharger
+    displayName: 'Relic: Overcharger'
+    description: The Overcharger and its add-on can now roll in the Tinkerer's web.
+  - classId: Tinkerer
+    level: 15
+    reward: 2
+    unlockId: 
+    displayName: 'Relic: Shrouded Palette'
+    description: An alternate colour palette for the Tinkerer. Toggle it in the Reliquary.
+  - classId: Tinkerer
+    level: 20
+    reward: 3
+    unlockId: tinkerer_ultra
+    displayName: 'Relic: Overclock'
+    description: Overclock, an Ultra Rare candle, can now roll in the Tinkerer's
+      web.
+  - classId: Tinkerer
+    level: 25
+    reward: 4
+    unlockId: the Clockwright
+    displayName: 'Relic: "the Clockwright"'
+    description: The title "Tinkerer the Clockwright" on the class select card. Completing
+      this web unlocks Prestige.
+  bossPool:
+  - {fileID: 6552569215787082959, guid: 57893923bf6a7ed41a4a97f39f692406, type: 3}
+  - {fileID: 1682183932814266441, guid: b7197c9b1295ff643bea1baa2a82dbbc, type: 3}
+  - {fileID: 74967740486132380, guid: 8ea82414331a0ed4986c91fa127848bd, type: 3}

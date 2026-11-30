@@ -67,6 +67,7 @@ public class ExperienceOrb : MonoBehaviour
         int collected = Value;
         Value = 0; // Guards against a second player collider triggering in the same step.
         gameObject.SetActive(false);
+        Juice.XpPicked(transform.position);
 
         var context = GameplayContext.Current;
         if (context != null && context.PlaySystem != null) context.PlaySystem.GainExperience(collected);

@@ -195,6 +195,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   canBeKnockedBack: 1
+  juiceColor: {r: 0.89660025, g: 0.45547274, b: 0.3745728, a: 1}
   contactRadius: 0.3
   contactCooldown: 0.8
   preferredDistance: 4.5
