@@ -83,6 +83,8 @@ public class StarEffect
             case StatType.Revives: return count == 1 ? "Once per run, survive a killing blow at 30% HP" : $"Survive {count} killing blows per run";
             case StatType.StartingLevelUps: return $"Start each run with {count} free level-up{(count == 1 ? "" : "s")}";
             case StatType.DashDamage: return $"Dashing through enemies deals {Mathf.RoundToInt(amount * 100f)}% of Attack Strength";
+            case StatType.WeaponSlots: return $"+{count} weapon slot{(count == 1 ? "" : "s")}";
+            case StatType.PassiveSlots: return $"+{count} passive slot{(count == 1 ? "" : "s")}";
             case StatType.ThornsArmorBonus: return $"Thorn Mail deals +{amount:0.#}% damage per 1% Armor";
             default: return null;
         }

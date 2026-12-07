@@ -8,7 +8,7 @@ public static class JuiceSfx
 {
     const int RATE = 44100;
 
-    static AudioClip pop, xp, coin, heal, levelUp, hurt, bossDown;
+    static AudioClip pop, xp, coin, heal, levelUp, hurt, bossDown, warning;
 
     /// <summary>Enemy killed: a short soft "pop" (falling tone with a puff of noise).</summary>
     public static AudioClip Pop => pop != null ? pop : pop = Tone("juice_pop", 0.11f, Seed(3), (t, noise) =>
@@ -55,6 +55,15 @@ public static class JuiceSfx
         float env = Mathf.Exp(-t * 2.6f) * Mathf.Clamp01(t * 300f);
         float f = Mathf.Lerp(90f, 38f, Mathf.Clamp01(t / 1.2f));
         return (Mathf.Sin(2f * Mathf.PI * f * t) * 0.75f + noise() * 0.45f * Mathf.Exp(-t * 3.5f)) * env;
+    });
+
+    /// <summary>Swarm/ring warning: two quick alarm blips.</summary>
+    public static AudioClip Warning => warning != null ? warning : warning = Tone("juice_warning", 0.5f, null, (t, _) =>
+    {
+        float local = Mathf.Repeat(t, 0.22f);
+        if (t > 0.44f || local > 0.16f) return 0f;
+        float env = Mathf.Exp(-local * 9f) * Mathf.Clamp01(local * 600f);
+        return Square(local, 740f) * env * 0.22f;
     });
 
     static float Square(float t, float frequency)

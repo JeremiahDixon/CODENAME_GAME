@@ -22,9 +22,17 @@ public class ClassSO : ScriptableObject
     public float dashLength;
     public float dashCooldown;
 
+    [Header("Special (melee / secondary button)")]
+    [Tooltip("Shown on the cooldown HUD and in first-run hints, e.g. \"Soul Storm\".")]
+    public string specialName;
+    [Tooltip("One-line explanation for the first-run hint. {SwordAttack} becomes the bound key.")]
+    [TextArea] public string specialHint;
+    public Sprite specialIcon;
+    public Sprite dashIcon;
+
     [Header("Growth per player level")]
     [Tooltip("Max HP gained (and healed) on every level up.")]
-    [Min(0)] public int hpPerLevel = 4;
+    [Min(0)] public int hpPerLevel = 6;
     [Tooltip("Damage multiplier gained on every level up (0.03 = +3%). Stacks additively with Damage Up.")]
     [Min(0f)] public float damagePerLevel = 0.03f;
 }

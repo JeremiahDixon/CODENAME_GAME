@@ -406,7 +406,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   classSo: {fileID: 11400000, guid: d2a22a87580b085428f6cf3a075f7098, type: 2}
+  artFacesLeft: 1
   hasMeleeCombo: 0
+  autoCombo: 0
   attackPos: {fileID: 5645309248595465576}
   attackPosLeft: {fileID: 3050630699352763778}
   whatIsEnemies:
@@ -475,5 +477,5 @@ MonoBehaviour:
   soulChanceOnKill: 0.25
   soulDamage: 30
   stormSouls: 6
-  stormCooldown: 7
+  stormCooldown: 12
   readyFlash: {r: 0.6, g: 0.95, b: 1, a: 0.5}

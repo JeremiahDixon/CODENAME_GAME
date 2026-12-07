@@ -12,13 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5e0165caa9374b69ba54206b1d26817, type: 3}
   m_Name: OrcSO
   m_EditorClassIdentifier: 
-  moveSpeed: 2
   className: Orc
   playerPrefab: {fileID: 2823653483410812319, guid: 4255df7f1b34ef9449faa8aa7baff06b, type: 3}
-  startTimeBtwAttack: 1
+  sprite: {fileID: 5120410236738981136, guid: 68fc90e4ed1b44150a0134bd68a6173e, type: 3}
+  baseHp: 140
+  moveSpeed: 2
   baseAttackStrength: 80
+  startTimeBtwAttack: 5
   dashSpeed: 2
   dashLength: 0.65
   dashCooldown: 3
-  baseHp: 140
-  sprite: {fileID: 5120410236738981136, guid: 68fc90e4ed1b44150a0134bd68a6173e, type: 3}
+  specialName: Axe Combo
+  specialHint: '{SwordAttack} swings your axe. Walk over a thrown axe to pick it
+    up and get a burst of speed.'
+  specialIcon: {fileID: 21300000, guid: c7d957a3ea5cfe24382452942466d830, type: 3}
+  dashIcon: {fileID: 21300000, guid: 721e10c5b1fe0c64a8b605f3f4a6ec4c, type: 3}
+  hpPerLevel: 6
+  damagePerLevel: 0.03

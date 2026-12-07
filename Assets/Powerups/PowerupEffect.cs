@@ -20,7 +20,42 @@ public enum PowerupEffectType
     Aura,
     /// <summary>Adds or upgrades Meteor Tome strikes. Uses: count (meteors per volley), damage, radius (blast), amount (seconds between volleys).</summary>
     MeteorStrike,
+    /// <summary>Adds or upgrades the Arcane Wand. Uses: count (bolts per volley), damage, radius (search range), amount (seconds between volleys), sprite (bolt).</summary>
+    ArcaneWand,
+    /// <summary>Adds or upgrades Holy Water. Uses: count (flasks), damage (per tick), radius (puddle), amount (seconds between throws), sprite (flask).</summary>
+    HolyWater,
+    /// <summary>Adds or upgrades the Frost Rune nova. Uses: count (shards), damage, radius (shard reach), amount (seconds between novas), sprite (shard).</summary>
+    FrostRune,
+    /// <summary>Adds or upgrades Phantom Blades. Uses: count (blades), damage (per slash), radius (hunt range), amount (seconds between slashes), sprite (blade).</summary>
+    PhantomBlade,
+    /// <summary>Turns on an evolved mode. Uses: evolution.</summary>
+    Evolve,
+    /// <summary>Gives run gold (fallback reward). Uses: count.</summary>
+    GainGold,
+    /// <summary>Heals a fraction of max HP (fallback reward). Uses: amount (0.3 = 30%).</summary>
+    HealPercent,
     // Values are serialized as ints in powerup assets: only ever append.
+}
+
+/// <summary>Evolved modes switched on by <see cref="PowerupEffectType.Evolve"/>. Serialized as ints: only ever append.</summary>
+public enum EvolutionKind
+{
+    None,
+    MagnetarHammers,
+    EternalTempest,
+    SanguineLantern,
+    CataclysmCodex,
+    BrambleBastion,
+    GlacierVolley,
+    ArchmageScepter,
+    FontOfRenewal,
+    BlizzardSigil,
+    FatesEdge,
+    // Class Ascensions: the class weapon reads StatType.ClassAscended.
+    BerserkersReturn,
+    Vanguard,
+    GrimHarvest,
+    ClusterWorks,
 }
 
 /// <summary>One thing a powerup level does. Only the fields relevant to <see cref="type"/> are used.</summary>
@@ -41,6 +76,9 @@ public class PowerupEffect
     public int count;
     public int damage;
     public float radius;
+
+    [Header("Evolve")]
+    public EvolutionKind evolution;
 
     public void Apply(IPlayer player, PowerupSO source)
     {
@@ -77,6 +115,34 @@ public class PowerupEffect
 
             case PowerupEffectType.MeteorStrike:
                 player.GetOrAddAbility<MeteorTome>().Configure(player, count, damage, radius, amount);
+                break;
+
+            case PowerupEffectType.ArcaneWand:
+                player.GetOrAddAbility<ArcaneWand>().Configure(player, count, damage, radius, amount, sprite);
+                break;
+
+            case PowerupEffectType.HolyWater:
+                player.GetOrAddAbility<HolyWater>().Configure(player, count, damage, radius, amount, sprite);
+                break;
+
+            case PowerupEffectType.FrostRune:
+                player.GetOrAddAbility<FrostRune>().Configure(player, count, damage, radius, amount, sprite);
+                break;
+
+            case PowerupEffectType.PhantomBlade:
+                player.GetOrAddAbility<PhantomBlades>().Configure(player, count, damage, radius, amount, sprite);
+                break;
+
+            case PowerupEffectType.Evolve:
+                Evolutions.Apply(this, player);
+                break;
+
+            case PowerupEffectType.GainGold:
+                if (GameManager.Instance != null) GameManager.Instance.GainRunGold(count);
+                break;
+
+            case PowerupEffectType.HealPercent:
+                player.Heal(Mathf.Max(1, Mathf.RoundToInt(player.Health.Max * amount)));
                 break;
         }
     }

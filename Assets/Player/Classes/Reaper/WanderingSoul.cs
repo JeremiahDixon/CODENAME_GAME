@@ -24,9 +24,11 @@ public class WanderingSoul : MonoBehaviour
     Transform target;
 
     float radiusMultiplier = 1f;
+    float seekMultiplier = 1f;
 
-    public void Launch(IPlayer player, int burstDamage, float burstRadiusMultiplier = 1f)
+    public void Launch(IPlayer player, int burstDamage, float burstRadiusMultiplier = 1f, float seekRangeMultiplier = 1f)
     {
+        seekMultiplier = Mathf.Max(0.1f, seekRangeMultiplier);
         owner = player;
         damage = burstDamage;
         radiusMultiplier = Mathf.Max(0.1f, burstRadiusMultiplier);
@@ -48,7 +50,7 @@ public class WanderingSoul : MonoBehaviour
         if (retarget <= 0f || !CombatQuery.IsAliveTarget(target))
         {
             retarget = RETARGET_INTERVAL;
-            target = CombatQuery.NearestEnemy(transform.position, seekRange);
+            target = CombatQuery.NearestEnemy(transform.position, seekRange * seekMultiplier);
         }
 
         Vector2 desired;

@@ -26,6 +26,7 @@ public class RunHud : MonoBehaviour
     TextMeshProUGUI itemName, itemHint;
     readonly List<Image> pips = new List<Image>();
     float itemFlash;
+    bool itemPassive = true;
     Image candleGlow;
     AudioSource audioSource;
 
@@ -104,12 +105,9 @@ public class RunHud : MonoBehaviour
         if (itemPanel == null) return;
         foreach (Image pip in pips) if (pip != null) Destroy(pip.gameObject);
         pips.Clear();
-        if (passive)
-        {
-            itemHint.text = "Passive";
-            return;
-        }
-        itemHint.text = UIInputMode.UsingGamepad ? "(Y)" : "[E]";
+        itemPassive = passive;
+        RefreshItemHint();
+        if (passive) return;
         // Pips get their own row between the name (top) and the hint (bottom-right), and squeeze
         // together when an item has many charges so they never run into either.
         const float rowLeft = 96f, rowWidth = 220f, pipSize = 14f, rowY = 42f;
@@ -123,6 +121,27 @@ public class RunHud : MonoBehaviour
             pips.Add(pip);
         }
         itemFlash = 1f;
+    }
+
+    /// <summary>Shows the current Use Item key, for the device in use (and after a rebind).</summary>
+    void RefreshItemHint()
+    {
+        if (itemHint == null) return;
+        itemHint.text = itemPassive ? "Passive" : InputBindings.Prompt("Interact");
+    }
+
+    void RefreshItemHint(UIInputMode.Device _) => RefreshItemHint();
+
+    void OnEnable()
+    {
+        UIInputMode.Changed += RefreshItemHint;
+        InputBindings.Changed += RefreshItemHint;
+    }
+
+    void OnDisable()
+    {
+        UIInputMode.Changed -= RefreshItemHint;
+        InputBindings.Changed -= RefreshItemHint;
     }
 
     /// <summary>Feedback when the use button is pressed with no charges left.</summary>

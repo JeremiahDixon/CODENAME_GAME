@@ -21,6 +21,7 @@ public class VSPlayer : MonoBehaviour, IPlayer
     const string KM_SCHEME = "Keyboard&Mouse";
     const int MAX_COMBO_STEP = 3;
     const float COMBO_BUFFER_WINDOW = 0.7f;
+    const float AUTO_COMBO_GRACE = 1.5f;
     const float STEP_SOUND_VOLUME = 0.05f;
     const int MIN_DAMAGE_TAKEN = 1;
     const float MAX_ARMOR = 0.75f; // Armor can never block more than this fraction of a hit.
@@ -28,10 +29,14 @@ public class VSPlayer : MonoBehaviour, IPlayer
 
     [Tooltip("Class used when none was chosen in the menu (e.g. playing the scene directly).")]
     [SerializeField] ClassSO classSo;
+    [Tooltip("Tick if the character art faces left (e.g. PixelMobs sheets), so facing the mouse flips the right way.")]
+    [SerializeField] bool artFacesLeft;
 
     [Header("Melee")]
     [Tooltip("Classes whose attacks come from other components (e.g. Reaper, Tinkerer) turn this off.")]
     [SerializeField] bool hasMeleeCombo = true;
+    [Tooltip("One press plays the whole combo (each swing chains into the next); presses during it are ignored.")]
+    [SerializeField] bool autoCombo;
     [SerializeField] Transform attackPos;
     [SerializeField] Transform attackPosLeft;
     [SerializeField] LayerMask whatIsEnemies;
@@ -48,6 +53,15 @@ public class VSPlayer : MonoBehaviour, IPlayer
     [SerializeField] float stepTimer;
 
     public ClassSO Class { get; private set; }
+    /// <summary>Abilities shown on the cooldown HUD (special/melee, dash), in registration order.</summary>
+    public IReadOnlyList<AbilityCooldown> Cooldowns => cooldowns;
+    /// <summary>Raised when an ability is added to <see cref="Cooldowns"/>.</summary>
+    public event System.Action CooldownsChanged;
+    /// <summary>Raised when a melee swing starts dealing damage: (combo step 1-3, facing direction).</summary>
+    public event System.Action<int, Vector2> SwingStarted;
+    /// <summary>Damage multiplier for the last hit of the combo (Soldier's Finisher sets this).</summary>
+    public float FinisherDamageMultiplier { get; set; } = 1f;
+    public bool FacingRight => facingRight;
     public PlayerStats Stats { get; private set; }
     public Health Health { get; private set; }
 
@@ -57,6 +71,9 @@ public class VSPlayer : MonoBehaviour, IPlayer
     Unity.Cinemachine.CinemachineImpulseSource impulseSource;
     IWeapon weapon;
     readonly Dictionary<GameObject, HammerSpin> orbitals = new Dictionary<GameObject, HammerSpin>();
+    readonly List<AbilityCooldown> cooldowns = new List<AbilityCooldown>();
+    float lastDashCooldown = 1f;
+    float lastMeleeCooldown = 1f;
 
     PlayerInput playerInput;
     InputActionAsset playerControls;
@@ -107,6 +124,7 @@ public class VSPlayer : MonoBehaviour, IPlayer
         impulseSource = GetComponent<Unity.Cinemachine.CinemachineImpulseSource>();
         playerInput = GetComponent<PlayerInput>();
         playerControls = playerInput.actions;
+        InputBindings.Register(playerControls); // the player's custom key bindings
         weapon = GetComponentInChildren<IWeapon>(true);
 
         Class = GameManager.Instance != null && GameManager.Instance.SelectedClass != null
@@ -118,6 +136,36 @@ public class VSPlayer : MonoBehaviour, IPlayer
         Health.Died += OnDied;
 
         if (Class.sprite != null) spriteRenderer.sprite = Class.sprite;
+        ApplyFacing();
+
+        if (hasMeleeCombo)
+        {
+            AddCooldown(new AbilityCooldown
+            {
+                Label = string.IsNullOrEmpty(Class.specialName) ? "Melee" : Class.specialName,
+                Action = SWORD_ATTACK_ACTION,
+                Icon = Class.specialIcon,
+                Order = AbilityCooldown.ORDER_SPECIAL,
+                Remaining = () => timeBtwAttack,
+                Duration = () => lastMeleeCooldown,
+            });
+        }
+        AddCooldown(new AbilityCooldown
+        {
+            Label = "Dash",
+            Action = "Dash",
+            Icon = Class.dashIcon,
+            Order = AbilityCooldown.ORDER_DASH,
+            Remaining = () => IsDashing ? 0f : dashCooldownLeft,
+            Duration = () => lastDashCooldown,
+        });
+    }
+
+    public void AddCooldown(AbilityCooldown cooldown)
+    {
+        if (cooldown == null || cooldowns.Contains(cooldown)) return;
+        cooldowns.Add(cooldown);
+        CooldownsChanged?.Invoke();
     }
 
     void Start()
@@ -160,6 +208,20 @@ public class VSPlayer : MonoBehaviour, IPlayer
         }
     }
 
+    float regenBuffer;
+
+    /// <summary>Vital Root (HealthRegen stat): heals whole HP as the fractional per-second rate adds up.</summary>
+    void UpdateRegen()
+    {
+        float perSecond = Stats.Get(StatType.HealthRegen);
+        if (perSecond <= 0f || Health.IsDead || Health.Current >= Health.Max) { regenBuffer = 0f; return; }
+        regenBuffer += perSecond * Time.deltaTime;
+        if (regenBuffer < 1f) return;
+        int amount = Mathf.FloorToInt(regenBuffer);
+        regenBuffer -= amount;
+        Heal(amount);
+    }
+
     void OnEnemyKilled(Enemy enemy)
     {
         if (Random.value < Stats.Get(StatType.LifestealChance)) Heal(LIFESTEAL_HEAL);
@@ -186,6 +248,7 @@ public class VSPlayer : MonoBehaviour, IPlayer
         UpdateDash();
         UpdateFacing();
         UpdateLocomotionAnimation();
+        UpdateRegen();
 
         if (!hasMeleeCombo) return;
 
@@ -222,7 +285,7 @@ public class VSPlayer : MonoBehaviour, IPlayer
         {
             DamageDashedThrough();
             dashTimeLeft -= Time.deltaTime;
-            if (!IsDashing) dashCooldownLeft = Stats.Get(StatType.DashCooldown);
+            if (!IsDashing) dashCooldownLeft = lastDashCooldown = Mathf.Max(0.01f, Stats.Get(StatType.DashCooldown));
         }
         else if (dash.WasPressedThisFrame() && dashCooldownLeft <= 0f)
         {
@@ -287,7 +350,12 @@ public class VSPlayer : MonoBehaviour, IPlayer
     void Flip()
     {
         facingRight = !facingRight;
-        spriteRenderer.flipX = !facingRight;
+        ApplyFacing();
+    }
+
+    void ApplyFacing()
+    {
+        spriteRenderer.flipX = artFacesLeft ? facingRight : !facingRight;
     }
 
     #region Melee combo
@@ -304,6 +372,10 @@ public class VSPlayer : MonoBehaviour, IPlayer
             anim.SetInteger(COMBO_STEP, comboStep);
             anim.SetBool(IS_ATTACKING, true);
             anim.SetTrigger(SWORD_TRIGGER);
+        }
+        else if (autoCombo)
+        {
+            // The combo is already playing itself out.
         }
         else if (comboStep < MAX_COMBO_STEP && comboTimer > 0)
         {
@@ -327,7 +399,8 @@ public class VSPlayer : MonoBehaviour, IPlayer
         if (!isAttacking) return;
 
         comboTimer -= Time.deltaTime;
-        if (comboTimer <= 0) EndCombo();
+        // An auto combo is driven by the swing animations; the timer is only a safety net if one gets interrupted.
+        if (comboTimer <= (autoCombo ? -AUTO_COMBO_GRACE : 0f)) EndCombo();
     }
 
     void EndCombo()
@@ -336,15 +409,22 @@ public class VSPlayer : MonoBehaviour, IPlayer
         comboStep = 0;
         bufferedInput = false;
         anim.SetBool(IS_ATTACKING, false);
-        timeBtwAttack = Stats.ScaleCooldown(Stats.Get(StatType.AttackCooldown));
+        StartMeleeCooldown();
+    }
+
+    void StartMeleeCooldown()
+    {
+        // Melee is the Soldier/Orc class special, so class-cooldown perks shorten it too (like Soul Storm / Turret).
+        timeBtwAttack = lastMeleeCooldown = Stats.ScaleCooldown(Stats.Get(StatType.AttackCooldown))
+                                            * Mathf.Max(0.1f, Stats.Get(StatType.ClassAbilityCooldown));
     }
 
     // Animation event
     public void OnAttackAnimationEnd()
     {
-        if (comboStep >= MAX_COMBO_STEP || comboTimer <= 0) EndCombo();
-        else if (bufferedInput) TriggerNextAttack();
-        else timeBtwAttack = Stats.ScaleCooldown(Stats.Get(StatType.AttackCooldown));
+        if (comboStep >= MAX_COMBO_STEP || (!autoCombo && comboTimer <= 0)) EndCombo();
+        else if (bufferedInput || autoCombo) TriggerNextAttack();
+        else StartMeleeCooldown();
     }
 
     // Animation event. progress ranges from 0 to 1.
@@ -358,7 +438,10 @@ public class VSPlayer : MonoBehaviour, IPlayer
     {
         shouldBeDamaging = true;
         bool shook = false;
-        int damage = Mathf.Max(1, Mathf.RoundToInt(Stats.ScaleDamage(Stats[StatType.AttackStrength].IntValue) * Stats.Get(StatType.MeleeDamageMultiplier)));
+        int step = comboStep;
+        float finisher = step >= MAX_COMBO_STEP ? Mathf.Max(1f, FinisherDamageMultiplier) : 1f;
+        int damage = Mathf.Max(1, Mathf.RoundToInt(Stats.ScaleDamage(Stats[StatType.AttackStrength].IntValue) * Stats.Get(StatType.MeleeDamageMultiplier) * finisher));
+        SwingStarted?.Invoke(step, facingRight ? Vector2.right : Vector2.left);
         float range = attackRange * Mathf.Max(0.1f, Stats.Get(StatType.MeleeRangeMultiplier));
         var filter = new ContactFilter2D { useLayerMask = true, layerMask = whatIsEnemies | whatIsTerrain, useTriggers = true };
 

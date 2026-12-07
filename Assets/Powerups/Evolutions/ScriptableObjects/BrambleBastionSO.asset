@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd478e3db48c18e44a124749f551b4b3, type: 3}
+  m_Name: BrambleBastionSO
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
+  powerupName: Bramble Bastion
+  sprite: {fileID: 21300000, guid: d1cbfe4b783251c488409033dbf87e4f, type: 3}
+  category: 2
+  classSpecific: 0
+  usableClasses: []
+  levels:
+  - description: Thorn bursts add half your max HP as damage and erupt on their own
+      every few seconds.
+    effects:
+    - type: 5
+      stat: 0
+      modifierKind: 0
+      amount: 8
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 150
+      radius: 2.8
+      evolution: 0
+    - type: 12
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+      evolution: 5
+  evolvesFrom: {fileID: 11400000, guid: 091896f6044ed094385e7408623ba8f8, type: 2}
+  requires: {fileID: 11400000, guid: a1d3e6d510578094badce6c03c7e9839, type: 2}
+  requiresMaxedPassive: 0

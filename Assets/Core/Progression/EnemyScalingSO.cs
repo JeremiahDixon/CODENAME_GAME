@@ -19,17 +19,32 @@ public class EnemyScalingSO : ScriptableObject
     [Tooltip("Applied to damage from regular enemies in this level, on top of the curve.")]
     [Min(0.01f)] public float baseDamageMultiplier = 1f;
 
-    [Header("Ramp over the run (x = minutes played, y = multiplier)")]
+    [Header("Ramp over the run (x = minutes played, y = multiplier). Tuned for a 10-minute run (boss at 10:00).")]
     [Tooltip("Enemy max health multiplier. Should grow faster than the player's passive damage growth so powerup picks matter.")]
-    public AnimationCurve healthOverTime = new AnimationCurve(
-        new Keyframe(0f, 1f), new Keyframe(5f, 1.6f), new Keyframe(10f, 2.6f), new Keyframe(15f, 4f), new Keyframe(20f, 6f));
-    [Tooltip("Enemy damage multiplier. Keep it roughly in step with the player's max health growth.")]
-    public AnimationCurve damageOverTime = new AnimationCurve(
-        new Keyframe(0f, 1f), new Keyframe(5f, 1.25f), new Keyframe(10f, 1.6f), new Keyframe(15f, 2f), new Keyframe(20f, 2.5f));
+    public AnimationCurve healthOverTime = Linear(
+        (0f, 0.85f), (2f, 1.3f), (4f, 1.9f), (6f, 2.7f), (8f, 3.6f), (10f, 4.6f), (12f, 6f), (14f, 7.5f));
+    [Tooltip("Enemy damage multiplier. Keep it roughly in step with the player's max health growth. " +
+             "Starts low (opening grace: no defensive picks yet) and rejoins the main line at 3:00.")]
+    public AnimationCurve damageOverTime = Linear(
+        (0f, 0.6f), (1.5f, 0.85f), (3f, 1.21f), (4f, 1.3f), (6f, 1.55f), (8f, 1.85f), (10f, 2.2f), (12f, 2.55f), (14f, 2.9f));
     [Tooltip("Experience multiplier for enemy drops. Kept below the health curve on purpose: tougher enemies pay more, " +
              "but not fully, so late levels still slow down a little. PlaySystemManager's thresholds are tuned against this.")]
-    public AnimationCurve experienceOverTime = new AnimationCurve(
-        new Keyframe(0f, 1f), new Keyframe(5f, 1.3f), new Keyframe(10f, 1.75f), new Keyframe(15f, 2.3f), new Keyframe(20f, 3f));
+    public AnimationCurve experienceOverTime = Linear(
+        (0f, 1f), (2f, 1.15f), (4f, 1.37f), (6f, 1.65f), (8f, 1.97f), (10f, 2.3f), (12f, 2.65f), (14f, 3f));
+
+    /// <summary>Straight lines between the points (Keyframe's default flat tangents make steps at every point).</summary>
+    public static AnimationCurve Linear(params (float time, float value)[] points)
+    {
+        var keys = new Keyframe[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            float inSlope = i > 0 ? (points[i].value - points[i - 1].value) / (points[i].time - points[i - 1].time) : 0f;
+            float outSlope = i < points.Length - 1 ? (points[i + 1].value - points[i].value) / (points[i + 1].time - points[i].time) : inSlope;
+            if (i == 0) inSlope = outSlope;
+            keys[i] = new Keyframe(points[i].time, points[i].value, inSlope, outSlope);
+        }
+        return new AnimationCurve(keys);
+    }
 
     [Header("Bosses")]
     [Min(0.01f)] public float bossHealthMultiplier = 1f;
@@ -44,7 +59,7 @@ public class EnemyScalingSO : ScriptableObject
     void LogScalingTable()
     {
         var sb = new System.Text.StringBuilder($"{name}: minute -> enemy health x / damage x / experience x\n");
-        for (int minute = 0; minute <= 20; minute++)
+        for (int minute = 0; minute <= 14; minute++)
         {
             sb.AppendLine($"{minute,2}: {HealthMultiplierAt(minute):0.00} / {DamageMultiplierAt(minute):0.00} / {ExperienceMultiplierAt(minute):0.00}");
         }

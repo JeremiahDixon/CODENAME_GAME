@@ -93,22 +93,22 @@ public static class ReliquaryDefaults
         list.Add(black);
 
         var eclipse = Candle("eclipse_candle", "Eclipse Candle", CandleFamily.Ritual, Rarity.UltraRare, new Color(0.95f, 0.35f, 0.2f),
-            "Black Candle and Early Bell together:\nenemies +50% HP, +30% damage, boss at 10:00.\n+200% Essence in every category. +50% gold.", "Two flames, one wick.");
+            "Black Candle and Early Bell together:\nenemies +50% HP, +30% damage, boss at 7:00.\n+200% Essence in every category. +50% gold.", "Two flames, one wick.");
         eclipse.effects.Add(Pct(StatType.EnemyHealthMultiplier, 0.5f));
         eclipse.effects.Add(Pct(StatType.DamageTakenMultiplier, 0.3f));
         eclipse.effects.Add(Pct(StatType.GoldGainMultiplier, 0.5f));
-        eclipse.modifiers.bossTime = 600f;
+        eclipse.modifiers.bossTime = 420f;
         eclipse.modifiers.allEssence = 2f;
         list.Add(eclipse);
 
         // Bell: moves the boss.
-        var late = Candle("late_bell", "Late Bell", CandleFamily.Bell, Rarity.Common, Bronze, "The boss arrives at 18:00 instead of 15:00.\n+25% Endurance Essence.", "Rung a little behind the hour.");
-        late.modifiers.bossTime = 1080f;
+        var late = Candle("late_bell", "Late Bell", CandleFamily.Bell, Rarity.Common, Bronze, "The boss arrives at 12:00 instead of 10:00.\n+25% Endurance Essence.", "Rung a little behind the hour.");
+        late.modifiers.bossTime = 720f;
         late.modifiers.enduranceEssence = 0.25f;
         list.Add(late);
 
-        var early = Candle("early_bell", "Early Bell", CandleFamily.Bell, Rarity.Uncommon, Bronze, "The boss arrives at 10:00.\nValor Essence x1.5.", "It never waits for the hour.");
-        early.modifiers.bossTime = 600f;
+        var early = Candle("early_bell", "Early Bell", CandleFamily.Bell, Rarity.Uncommon, Bronze, "The boss arrives at 7:00.\nValor Essence x1.5.", "It never waits for the hour.");
+        early.modifiers.bossTime = 420f;
         early.modifiers.valorEssence = 0.5f;
         list.Add(early);
 

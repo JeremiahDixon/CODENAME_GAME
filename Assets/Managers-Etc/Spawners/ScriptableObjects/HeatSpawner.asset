@@ -11,85 +11,246 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a706f334841967742987a5340ced715c, type: 3}
   m_Name: HeatSpawner
-  m_EditorClassIdentifier:
-  tiers:
-  - level: 0
-    prefabs:
-    - {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
-    - {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
-    poolSizePerPrefab: 30
-    spawnOnTimer: 1
-    initialDelay: 0
-    interval: 0.75
-  - level: 1
-    prefabs:
-    - {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
-    poolSizePerPrefab: 30
-    spawnOnTimer: 1
-    initialDelay: 10
-    interval: 10
-  - level: 2
-    prefabs:
-    - {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
-    poolSizePerPrefab: 30
-    spawnOnTimer: 1
-    initialDelay: 20
-    interval: 20
-  - level: 3
-    prefabs:
-    - {fileID: 74967740486132380, guid: 8ea82414331a0ed4986c91fa127848bd, type: 3}
-    poolSizePerPrefab: 1
-    spawnOnTimer: 0
-    initialDelay: 29
-    interval: 29
-  difficulty:
-  - startTime: 30
-    intervals:
-    - level: 0
-      interval: 0.7
-    - level: 1
-      interval: 7
-    - level: 2
-      interval: 15
-    - level: 3
-      interval: 25
-  - startTime: 60
-    intervals:
-    - level: 0
-      interval: 0.6
-    - level: 1
-      interval: 6
-    - level: 2
-      interval: 12
-    - level: 3
-      interval: 20
-  - startTime: 120
-    intervals:
-    - level: 0
-      interval: 0.5
-    - level: 1
-      interval: 2
-    - level: 2
-      interval: 5
-    - level: 3
-      interval: 10
-  - startTime: 180
-    intervals:
-    - level: 0
-      interval: 0.4
-    - level: 1
-      interval: 0.5
-    - level: 2
-      interval: 1
-    - level: 3
-      interval: 5
-  - startTime: 300
-    intervals:
-    - level: 0
-      interval: 1
-    - level: 1
-      interval: 0.5
-    - level: 2
-      interval: 1
-    - level: 3
-      interval: 1
+  m_EditorClassIdentifier: 
+  waves:
+  - name: Warm-up
+    startTime: 0
+    enemies:
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 2
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    minAlive: 12
+    spawnInterval: 0.8
+    maxAlive: 40
+  - name: Bone dry
+    startTime: 45
+    enemies:
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 3
+    - prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+      weight: 1
+    minAlive: 20
+    spawnInterval: 0.7
+    maxAlive: 50
+  - name: Embers
+    startTime: 90
+    enemies:
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 1
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 3
+    minAlive: 28
+    spawnInterval: 0.6
+    maxAlive: 60
+  - name: Hardened skulls
+    startTime: 150
+    enemies:
+    - prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+      weight: 1
+    minAlive: 36
+    spawnInterval: 0.55
+    maxAlive: 70
+  - name: Melt
+    startTime: 210
+    enemies:
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 2
+    minAlive: 44
+    spawnInterval: 0.5
+    maxAlive: 80
+  - name: Wildfire
+    startTime: 270
+    enemies:
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 1
+    minAlive: 52
+    spawnInterval: 0.45
+    maxAlive: 90
+  - name: Kiln
+    startTime: 330
+    enemies:
+    - prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+      weight: 2
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    minAlive: 60
+    spawnInterval: 0.4
+    maxAlive: 100
+  - name: Slime flood
+    startTime: 390
+    enemies:
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 1
+    minAlive: 85
+    spawnInterval: 0.3
+    maxAlive: 130
+  - name: Furnace
+    startTime: 450
+    enemies:
+    - prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+      weight: 2
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 1
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    minAlive: 76
+    spawnInterval: 0.35
+    maxAlive: 120
+  - name: Inferno
+    startTime: 510
+    enemies:
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    - prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+      weight: 2
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 1
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 1
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    minAlive: 85
+    spawnInterval: 0.3
+    maxAlive: 130
+  - name: Last stand
+    startTime: 555
+    enemies:
+    - prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+      weight: 3
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 1
+    minAlive: 95
+    spawnInterval: 0.3
+    maxAlive: 140
+  events:
+  - name: Slime rush
+    type: 2
+    time: 75
+    chance: 1
+    prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+    count: 14
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Ember swarm
+    type: 0
+    time: 120
+    chance: 1
+    prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+    count: 24
+    side: 0
+    duration: 4
+    speed: 5.5
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite skull
+    type: 3
+    time: 180
+    chance: 1
+    prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Slime ring
+    type: 1
+    time: 240
+    chance: 1
+    prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+    count: 24
+    side: 0
+    duration: 4
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Skull swarm
+    type: 0
+    time: 300
+    chance: 1
+    prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+    count: 40
+    side: 0
+    duration: 4
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite slime
+    type: 3
+    time: 360
+    chance: 1
+    prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Skull ring
+    type: 1
+    time: 420
+    chance: 1
+    prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+    count: 24
+    side: 0
+    duration: 4
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Ooze rush
+    type: 2
+    time: 450
+    chance: 1
+    prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+    count: 8
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Firestorm
+    type: 0
+    time: 480
+    chance: 1
+    prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+    count: 40
+    side: 0
+    duration: 5
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite skull
+    type: 3
+    time: 525
+    chance: 1
+    prefab: {fileID: 2885276216655954593, guid: b6fa37a6da4aacf4c99a33ece18c705f, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Ring of fire
+    type: 1
+    time: 570
+    chance: 1
+    prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+    count: 24
+    side: 0
+    duration: 4.5
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  bossPrefabs:
+  - {fileID: 74967740486132380, guid: 8ea82414331a0ed4986c91fa127848bd, type: 3}
+  scaling: {fileID: 11400000, guid: b02d6741bd82f544aaed9936d395ca54, type: 2}
+  bossSpawnTime: 600
+  poolPrewarm: 20

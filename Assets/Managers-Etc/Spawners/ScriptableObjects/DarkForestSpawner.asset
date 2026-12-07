@@ -12,93 +12,255 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a706f334841967742987a5340ced715c, type: 3}
   m_Name: DarkForestSpawner
   m_EditorClassIdentifier: 
-  tiers:
-  - level: 0
-    prefabs:
-    - {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
-    - {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
-    - {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
-    poolSizePerPrefab: 30
-    spawnOnTimer: 1
-    initialDelay: 0
-    interval: 1
-  - level: 1
-    prefabs:
-    - {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
-    poolSizePerPrefab: 30
-    spawnOnTimer: 1
-    initialDelay: 10
-    interval: 10
-  - level: 2
-    prefabs:
-    - {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
-    poolSizePerPrefab: 30
-    spawnOnTimer: 1
-    initialDelay: 20
-    interval: 20
-  - level: 3
-    prefabs:
-    - {fileID: 1682183932814266441, guid: b7197c9b1295ff643bea1baa2a82dbbc, type: 3}
-    poolSizePerPrefab: 1
-    spawnOnTimer: 0
-    initialDelay: 29
-    interval: 29
-  - level: 4
-    prefabs:
-    - {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
-    poolSizePerPrefab: 20
-    spawnOnTimer: 1
-    initialDelay: 5
-    interval: 20
-  difficulty:
-  - startTime: 30
-    intervals:
-    - level: 0
-      interval: 0.7
-    - level: 1
-      interval: 7
-    - level: 2
-      interval: 15
-    - level: 3
-      interval: 25
-  - startTime: 60
-    intervals:
-    - level: 0
-      interval: 0.6
-    - level: 1
-      interval: 6
-    - level: 2
-      interval: 12
-    - level: 3
-      interval: 20
-  - startTime: 120
-    intervals:
-    - level: 0
-      interval: 0.5
-    - level: 1
-      interval: 2
-    - level: 2
-      interval: 5
-    - level: 3
-      interval: 10
-  - startTime: 180
-    intervals:
-    - level: 0
-      interval: 0.4
-    - level: 1
-      interval: 0.5
-    - level: 2
-      interval: 1
-    - level: 3
-      interval: 5
-  - startTime: 300
-    intervals:
-    - level: 0
-      interval: 1
-    - level: 1
-      interval: 0.5
-    - level: 2
-      interval: 1
-    - level: 3
-      interval: 1
+  waves:
+  - name: Sprouts
+    startTime: 0
+    enemies:
+    - prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+      weight: 1
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 3
+    minAlive: 12
+    spawnInterval: 0.8
+    maxAlive: 40
+  - name: Slime trickle
+    startTime: 45
+    enemies:
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 3
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 1
+    - prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+      weight: 1
+    minAlive: 20
+    spawnInterval: 0.7
+    maxAlive: 50
+  - name: Purple patch
+    startTime: 90
+    enemies:
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 1
+    - prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+      weight: 2
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 0.3
+    minAlive: 28
+    spawnInterval: 0.6
+    maxAlive: 60
+  - name: Ooze
+    startTime: 150
+    enemies:
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 3
+    minAlive: 36
+    spawnInterval: 0.55
+    maxAlive: 70
+  - name: Witching hour
+    startTime: 210
+    enemies:
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 1
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 2
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    minAlive: 44
+    spawnInterval: 0.5
+    maxAlive: 80
+  - name: Skull night
+    startTime: 270
+    enemies:
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 1
+    minAlive: 70
+    spawnInterval: 0.3
+    maxAlive: 110
+  - name: Fungal bloom
+    startTime: 330
+    enemies:
+    - prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+      weight: 3
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 3
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    minAlive: 60
+    spawnInterval: 0.4
+    maxAlive: 100
+  - name: The big ooze
+    startTime: 390
+    enemies:
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 3
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 1
+    minAlive: 68
+    spawnInterval: 0.4
+    maxAlive: 110
+  - name: Whole forest
+    startTime: 450
+    enemies:
+    - prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+      weight: 2
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 2
+    - prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+      weight: 2
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 1
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 0.6
+    minAlive: 76
+    spawnInterval: 0.35
+    maxAlive: 120
+  - name: Purple tide
+    startTime: 510
+    enemies:
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 1
+    minAlive: 95
+    spawnInterval: 0.3
+    maxAlive: 140
+  - name: Last stand
+    startTime: 555
+    enemies:
+    - prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+      weight: 3
+    - prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+      weight: 2
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 1
+    minAlive: 95
+    spawnInterval: 0.3
+    maxAlive: 140
+  events:
+  - name: Mushroom rush
+    type: 2
+    time: 75
+    chance: 1
+    prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+    count: 12
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Skull swarm
+    type: 0
+    time: 120
+    chance: 1
+    prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+    count: 30
+    side: 0
+    duration: 4
+    speed: 5.5
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite slime
+    type: 3
+    time: 180
+    chance: 1
+    prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Purple ring
+    type: 1
+    time: 240
+    chance: 1
+    prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+    count: 20
+    side: 0
+    duration: 4
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Slime stampede
+    type: 0
+    time: 300
+    chance: 1
+    prefab: {fileID: 8112522797563040343, guid: c3024387eba541940a4bf566e1c0b4dc, type: 3}
+    count: 40
+    side: 0
+    duration: 4
+    speed: 5
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite mushroom
+    type: 3
+    time: 360
+    chance: 1
+    prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Red ring
+    type: 1
+    time: 405
+    chance: 1
+    prefab: {fileID: 926504124914932186, guid: 19b7261d52b81144bb0d515d5b96bcb4, type: 3}
+    count: 28
+    side: 0
+    duration: 4
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Ooze rush
+    type: 2
+    time: 435
+    chance: 1
+    prefab: {fileID: 558362672080133649, guid: f96a6db94d086504dbce38f74bdce4d9, type: 3}
+    count: 8
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Skull storm
+    type: 0
+    time: 480
+    chance: 1
+    prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+    count: 50
+    side: 0
+    duration: 5
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite witch
+    type: 3
+    time: 525
+    chance: 1
+    prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Final ring
+    type: 1
+    time: 570
+    chance: 1
+    prefab: {fileID: 7747513118935039834, guid: 025ca58ee57b0224daa0a8d7e7aa401c, type: 3}
+    count: 32
+    side: 0
+    duration: 4
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  bossPrefabs:
+  - {fileID: 1682183932814266441, guid: b7197c9b1295ff643bea1baa2a82dbbc, type: 3}
   scaling: {fileID: 11400000, guid: 682b1c95b3af62d44bdbd35e7fe01edb, type: 2}
+  bossSpawnTime: 600
+  poolPrewarm: 20

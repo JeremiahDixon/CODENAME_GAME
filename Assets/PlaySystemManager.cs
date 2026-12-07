@@ -10,18 +10,26 @@ using UnityEngine.Serialization;
 /// tuned against that: late levels cost more than they would with flat drops.
 ///
 /// Experience needed for level L -> L+1 = base + linear*(L-1) + quadratic*(L-1)^2,
-/// so the first levels come after a couple of kills and later ones take noticeably longer.
+/// with the first earlyLevels level ups discounted (x0.5 for 1->2, easing to full cost by level 6),
+/// Tuned for a 10-minute run (boss at 10:00): with the current XP supply (spawns + EnemyScaling xp curve)
+/// this lands roughly level 2 at ~0:40, 5 at ~1:50, 10 at ~4:00 and ~20 when the boss arrives.
 /// Right-click the component > "Log experience table" to print the curve.
 /// </summary>
 public class PlaySystemManager : MonoBehaviour
 {
     [Header("Experience curve")]
     [Tooltip("Experience needed to go from level 1 to level 2.")]
-    [SerializeField] int baseExperience = 24;
+    [SerializeField] int baseExperience = 120;
     [Tooltip("Extra experience added per level.")]
-    [SerializeField] float linearGrowth = 7f;
+    [SerializeField] float linearGrowth = 205f;
     [Tooltip("Extra experience added per level squared; makes late levels ramp up.")]
-    [SerializeField] float quadraticGrowth = 1.35f;
+    [SerializeField] float quadraticGrowth = 0f;
+    [Tooltip("The first this-many level ups are discounted, easing from Early Start Factor up to full cost.")]
+    [SerializeField] int earlyLevels = 5;
+    [Tooltip("Cost multiplier for the very first level up (level 1 -> 2). Early kills are mostly 5-XP slimes, " +
+             "so full-price early levels feel slow.")]
+    [Range(0.1f, 1f)]
+    [SerializeField] float earlyStartFactor = 0.5f;
     [Tooltip("Highest level the player can reach. No further level ups after it.")]
     [FormerlySerializedAs("bossLevel")]
     [SerializeField] int maxLevel = 40;
@@ -80,14 +88,16 @@ public class PlaySystemManager : MonoBehaviour
     public int ExperienceRequired(int level)
     {
         int n = Mathf.Max(0, level - 1);
-        return Mathf.Max(1, Mathf.RoundToInt(baseExperience + linearGrowth * n + quadraticGrowth * n * n));
+        float cost = baseExperience + linearGrowth * n + quadraticGrowth * n * n;
+        if (n < earlyLevels) cost *= Mathf.Lerp(earlyStartFactor, 1f, (float)n / Mathf.Max(1, earlyLevels));
+        return Mathf.Max(1, Mathf.RoundToInt(cost));
     }
 
     void OnEnemyKilled(Enemy enemy)
     {
-        IncreaseScore(enemy.ScoreValue);
+        IncreaseScore(Mathf.RoundToInt(enemy.ScoreValue * enemy.RewardMultiplier));
 
-        int experience = EnemyScaling.ScaleExperience(enemy.Data.Experience);
+        int experience = Mathf.RoundToInt(EnemyScaling.ScaleExperience(enemy.Data.Experience) * enemy.RewardMultiplier);
         if (experience <= 0 || enemy is Boss) return; // A boss kill ends the run.
         IPlayer player = GameManager.Instance != null ? GameManager.Instance.Player : null;
         if (player != null)

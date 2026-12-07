@@ -158,6 +158,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8063721234487826944
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -176,6 +177,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -197,9 +200,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 834131347
   m_SortingLayer: 5
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: -7978735674136817684, guid: ef761efe4771643568cf0cb7fda59aba, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -209,7 +214,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!50 &1019529299675090674
 Rigidbody2D:
@@ -371,12 +375,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9844cac240d73466e8f2d5ae8dd168c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementSpeed: {x: 0, y: 0}
-  knockbackForce: 5
-  knockbackDuration: 0.2
-  maxComboDelay: 0.8
-  timeBtwAttack: 0
-  startTimeBtwAttack: 0
+  classSo: {fileID: 11400000, guid: f941f27d5a0de49739c22a8bd3344d4f, type: 2}
+  hasMeleeCombo: 1
+  autoCombo: 1
   attackPos: {fileID: 8548521028279300952}
   attackPosLeft: {fileID: 7895013169810573308}
   whatIsEnemies:
@@ -386,16 +387,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   attackRange: 0.6
-  baseAttackStrength: 0
-  baseHp: 0
-  activeMovementSpeed: {x: 0, y: 0}
-  dashSpeed: {x: 0, y: 0}
-  dashLength: 0.3
-  dashCooldown: 1
-  className: 
-  playerControls: {fileID: 0}
-  sprite: {fileID: 0}
-  classSo: {fileID: 11400000, guid: f941f27d5a0de49739c22a8bd3344d4f, type: 2}
+  knockbackForce: 5
+  knockbackDuration: 0.2
+  maxComboDelay: 0.8
+  timeBtwAttack: 0
   steppingClips:
   - {fileID: 8300000, guid: a3daccf8cda48409eaff84ee1c9a1183, type: 3}
   - {fileID: 8300000, guid: 24b638802ac9a4f5982d27e45d92273f, type: 3}
@@ -405,7 +400,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 9cc5f6900b6d02044ba8cb37ea1ff869, type: 3}
   stepLength: 0.3
   stepTimer: 0
-  isDoubleProjectile: 0
 --- !u!114 &7483288273184238996
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -448,6 +442,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4dcc627c020ae2b4ca1c3e3a5025628f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  waveDamageFraction: 0.9
+  waveRange: 3.6
+  waveSpeed: 11
+  waveRadius: 0.55
+  waveColor: {r: 0.7, g: 0.88, b: 1, a: 0.9}
 --- !u!1 &6789598584254104784
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,6 +512,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -32.355}
 --- !u!212 &4156342154493120111
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -531,6 +531,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -552,9 +554,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 834131347
   m_SortingLayer: 5
   m_SortingOrder: 5
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21301652, guid: 4e799e9a72d583c4ebba9f2e35c2a5f4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -564,5 +568,4 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0

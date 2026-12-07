@@ -1,12 +1,13 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TESTER_BUILD
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// In-game testing overlay. Created automatically in the editor and in development builds; release
-/// builds don't include it.
+/// In-game testing overlay. Created automatically in the editor, in development builds, and in
+/// tester builds (the TESTER_BUILD define: Tools/CODENAME/Tester Build). Release builds without it
+/// don't include it.
 ///
 /// Hotkeys:  F1 or ` (backquote) panel · F2 god mode · F3 level up · F4 kill all enemies · F5 pause spawning ·
 ///           F6 cycle game speed · F7 collect all XP · F8 jump to boss (level up + skip the clock)
@@ -20,7 +21,7 @@ public class DevTools : MonoBehaviour
 
     const float REFERENCE_HEIGHT = 720f;
     // Roughly the level a normal run reaches by boss time; "jump to boss" levels the player up to this.
-    const int TYPICAL_BOSS_LEVEL = 26;
+    const int TYPICAL_BOSS_LEVEL = 20;
     const int WINDOW_ID = 0x0DE7;
     static readonly float[] Speeds = { 0f, 0.25f, 0.5f, 1f, 2f, 4f };
 
@@ -201,7 +202,7 @@ public class DevTools : MonoBehaviour
         foreach (Boss boss in FindObjectsByType<Boss>(FindObjectsSortMode.None))
         {
             if (!boss.IsAlive) continue;
-            boss.TakeDamage(Mathf.Max(1, Mathf.CeilToInt(boss.MaxHp * fraction)));
+            boss.DevDamage(Mathf.Max(1, Mathf.CeilToInt(boss.MaxHp * fraction)));
         }
     }
 
@@ -265,6 +266,9 @@ public class DevTools : MonoBehaviour
 
     void DrawWindow(int id)
     {
+        // Close button in the title bar: in a browser build (itch.io) F1 opens the browser's help page.
+        if (GUI.Button(new Rect(windowRect.width - 26, 2, 22, 16), "X")) visible = false;
+
         DrawStatus();
         tab = GUILayout.Toolbar(tab, tabs);
         scroll = GUILayout.BeginScrollView(scroll);
@@ -300,7 +304,10 @@ public class DevTools : MonoBehaviour
             var b = System.TimeSpan.FromSeconds(spawner.TimeUntilBoss);
             string boss = spawner.IsBossPhase ? "[BOSS]" : $"Boss in {(int)b.TotalMinutes:00}:{b.Seconds:00}";
             GUILayout.Label($"Time {(int)t.TotalMinutes:00}:{t.Seconds:00}   {boss}   Enemies {spawner.ActiveEnemyCount}");
+            if (!spawner.IsBossPhase) GUILayout.Label($"Wave {spawner.DevWaveInfo}   Next event: {spawner.DevNextEvent}");
             GUILayout.Label($"Enemy scaling  HP x{EnemyScaling.HealthMultiplier:0.00}  Dmg x{EnemyScaling.DamageMultiplier:0.00}  XP x{EnemyScaling.ExperienceMultiplier:0.00}");
+            if (Boss.CurrentFightSeconds >= 0f) GUILayout.Label($"Boss fight {Boss.CurrentFightSeconds:0.0}s");
+            if (Boss.LastFightReport != null) GUILayout.Label($"Last boss kill: {Boss.LastFightReport}");
         }
     }
 
@@ -360,12 +367,14 @@ public class DevTools : MonoBehaviour
         if (spawner != null)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Spawn", GUILayout.Width(45));
-            foreach (EnemyLevel level in spawner.DevTierLevels)
-            {
-                if (level == EnemyLevel.Legendary) continue; // The boss comes from the boss phase.
-                if (GUILayout.Button(level.ToString())) spawner.DevSpawn(level);
-            }
+            if (GUILayout.Button("Spawn 1 (wave)")) spawner.DevSpawnFromWave();
+            if (GUILayout.Button("Spawn 10")) for (int i = 0; i < 10; i++) spawner.DevSpawnFromWave();
+            if (GUILayout.Button("Next wave")) spawner.DevNextWave();
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Event", GUILayout.Width(45));
+            foreach (SpawnEventType type in (SpawnEventType[])System.Enum.GetValues(typeof(SpawnEventType)))
+                if (GUILayout.Button(type.ToString())) spawner.DevTriggerEvent(type);
             GUILayout.EndHorizontal();
         }
         GUILayout.BeginHorizontal();
@@ -397,12 +406,27 @@ public class DevTools : MonoBehaviour
             GUILayout.Label("No powerup menu in this scene.");
             return;
         }
-        GUILayout.Label("Grant the next level of a powerup (no level-up needed).");
+        GUILayout.Label($"Slots: weapons {menu.UsedWeaponSlots}/{menu.WeaponSlots} (+{menu.FreeWeaponCount} free)   passives {menu.UsedPassiveSlots}/{menu.PassiveSlots} (+{menu.FreePassiveCount} free)");
+        GUILayout.Label("<b>Evolutions</b> (completes the recipe, ignoring slot limits)", Rich);
+        foreach (PowerupSO evolution in new List<PowerupSO>(menu.DevEvolutions))
+        {
+            GUILayout.BeginHorizontal();
+            string recipe = evolution.evolvesFrom != null ? evolution.evolvesFrom.powerupName : "class";
+            string passive = evolution.requires != null ? evolution.requires.powerupName : "-";
+            GUILayout.Label($"{evolution.powerupName}  ({recipe} + {passive})");
+            GUI.enabled = !menu.IsEvolutionTaken(evolution);
+            if (GUILayout.Button("Evolve", GUILayout.Width(60)) && !menu.DevEvolve(evolution)) Toast("Recipe not in this level's pool");
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+        }
+
+        GUILayout.Label("<b>Powerups</b>: grant the next level (no level-up needed).", Rich);
         foreach (PowerupSO powerup in new List<PowerupSO>(menu.DevPowerups))
         {
             int level = menu.GetLevel(powerup);
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"{powerup.powerupName}  {level}/{powerup.MaxLevel}");
+            string tag = powerup.IsWeapon ? "[W]" : "[P]";
+            GUILayout.Label($"{tag} {powerup.powerupName}  {level}/{powerup.MaxLevel}");
             GUI.enabled = level < powerup.MaxLevel;
             if (GUILayout.Button("+1", GUILayout.Width(40))) menu.DevGrant(powerup);
             if (GUILayout.Button("Max", GUILayout.Width(45))) { while (menu.DevGrant(powerup)) { } }
@@ -455,12 +479,37 @@ public class DevTools : MonoBehaviour
             Unlocks.UnlockAll();
             Toast("Everything unlocked");
         }
-        if (GUILayout.Button("Reset ALL progress (incl. gold + stars)"))
-        {
-            Unlocks.ResetAll();
-            Toast("Fresh save: only Soldier + level 1, 0 gold, no stars");
-        }
         GUILayout.EndHorizontal();
+
+        GUILayout.Label("<b>Save</b>  wipe = new player (keeps settings + keybinds)", Rich);
+        bool armed = Time.unscaledTime < wipeArmedUntil;
+        GUI.color = armed ? new Color(1f, 0.45f, 0.4f) : Color.white;
+        if (GUILayout.Button(armed ? "Click again to WIPE SAVE" : "Wipe save"))
+        {
+            if (armed) WipeSave();
+            else wipeArmedUntil = Time.unscaledTime + WIPE_CONFIRM_SECONDS;
+        }
+        GUI.color = Color.white;
+    }
+
+    const float WIPE_CONFIRM_SECONDS = 3f;
+    float wipeArmedUntil;
+
+    /// <summary>
+    /// Back to a first-launch save: unlocks, stats, level clears, Constellation stars, Reliquary (Essence,
+    /// items, webs, loadout), gold and onboarding hints. Settings and keybinds are kept.
+    /// Ends any active run first (so its Essence/gold payout can't land after the wipe), then reloads the
+    /// main menu so every screen shows the fresh state.
+    /// </summary>
+    void WipeSave()
+    {
+        wipeArmedUntil = 0f;
+        if (RunSession.Active) RunSession.Finish(RunSession.RunEnd.Quit);
+        Unlocks.ResetAll();
+        OnboardingHints.ResetSeen();
+        PlayerPrefs.Save();
+        GameManager.Instance?.LoadMainMenu();
+        Toast("Save wiped: Soldier + level 1, 0 gold, no stars, no Essence");
     }
 
     static GUIStyle rich;

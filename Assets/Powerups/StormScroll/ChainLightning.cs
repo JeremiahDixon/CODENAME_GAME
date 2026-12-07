@@ -5,6 +5,8 @@ using UnityEngine;
 /// Storm Scroll ability: every few seconds, lightning strikes the nearest enemy and arcs to the
 /// next nearest, up to a number of targets. Added to the player at runtime by the ChainLightning
 /// powerup effect; draws its bolt with a LineRenderer so it needs no prefab.
+/// Evolved (Eternal Tempest): strikes twice as often, forks into a second chain, and leaves a
+/// crackling static field where each chain ends.
 /// </summary>
 public class ChainLightning : MonoBehaviour
 {
@@ -15,6 +17,12 @@ public class ChainLightning : MonoBehaviour
 
     static readonly Color BoltStartColor = new Color(0.55f, 0.85f, 1f);
     static readonly Color BoltEndColor = Color.white;
+    static readonly Color StaticColor = new Color(0.45f, 0.75f, 1f, 0.1f);
+    const float EVOLVED_INTERVAL_MULTIPLIER = 0.5f;
+    const float STATIC_RADIUS = 1.1f;
+    const float STATIC_SECONDS = 1.6f;
+    const float STATIC_TICK = 0.3f;
+    const float STATIC_DAMAGE_FRACTION = 0.25f;
 
     IPlayer owner;
     int maxTargets;
@@ -25,6 +33,8 @@ public class ChainLightning : MonoBehaviour
     float boltTimeLeft;
 
     LineRenderer bolt;
+    LineRenderer forkBolt;
+    bool evolved;
     readonly List<Collider2D> overlap = new List<Collider2D>();
     readonly List<GameObject> chain = new List<GameObject>();
     readonly HashSet<IEnemy> struck = new HashSet<IEnemy>();
@@ -42,12 +52,23 @@ public class ChainLightning : MonoBehaviour
         interval = Mathf.Max(0.1f, secondsBetweenStrikes);
         cooldown = Mathf.Min(cooldown, interval);
 
-        if (bolt == null) CreateBoltRenderer();
+        if (bolt == null) bolt = CreateBoltRenderer(gameObject);
     }
 
-    void CreateBoltRenderer()
+    public void Evolve()
     {
-        bolt = gameObject.AddComponent<LineRenderer>();
+        evolved = true;
+        if (forkBolt == null)
+        {
+            var child = new GameObject("ForkBolt");
+            child.transform.SetParent(transform, false);
+            forkBolt = CreateBoltRenderer(child);
+        }
+    }
+
+    LineRenderer CreateBoltRenderer(GameObject host)
+    {
+        LineRenderer bolt = host.AddComponent<LineRenderer>();
         bolt.useWorldSpace = true;
         bolt.widthMultiplier = BOLT_WIDTH;
         bolt.startColor = BoltStartColor;
@@ -65,6 +86,7 @@ public class ChainLightning : MonoBehaviour
             bolt.sortingLayerID = playerSprite.sortingLayerID;
             bolt.sortingOrder = playerSprite.sortingOrder + 1;
         }
+        return bolt;
     }
 
     void Update()
@@ -72,7 +94,11 @@ public class ChainLightning : MonoBehaviour
         if (boltTimeLeft > 0f)
         {
             boltTimeLeft -= Time.deltaTime;
-            if (boltTimeLeft <= 0f) bolt.enabled = false;
+            if (boltTimeLeft <= 0f)
+            {
+                bolt.enabled = false;
+                if (forkBolt != null) forkBolt.enabled = false;
+            }
         }
 
         if (owner == null || !GameManager.IsPlaying) return;
@@ -80,14 +106,17 @@ public class ChainLightning : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;
 
-        cooldown = Strike() ? interval : RETRY_DELAY;
+        float wait = WeaponTuning.Interval(owner, interval) * (evolved ? EVOLVED_INTERVAL_MULTIPLIER : 1f);
+        struck.Clear();
+        bool hit = Strike(bolt);
+        if (hit && evolved && forkBolt != null) Strike(forkBolt); // the fork avoids enemies the first chain hit
+        cooldown = hit ? wait : RETRY_DELAY;
     }
 
-    bool Strike()
+    bool Strike(LineRenderer line)
     {
         // Pick the whole chain first, then deal damage, so enemies dying mid-chain don't break it.
         chain.Clear();
-        struck.Clear();
         boltPoints.Clear();
 
         Vector2 from = owner.transform.position;
@@ -111,7 +140,14 @@ public class ChainLightning : MonoBehaviour
             PlayerDamage.Apply(target, damage, owner, origin, 0f, 0f);
         }
 
-        ShowBolt();
+        if (evolved)
+        {
+            int staticDamage = Mathf.Max(1, Mathf.RoundToInt(damage * STATIC_DAMAGE_FRACTION));
+            GroundHazard.Spawn(boltPoints[boltPoints.Count - 1], WeaponTuning.Area(owner, STATIC_RADIUS), staticDamage,
+                STATIC_TICK, STATIC_SECONDS, owner, StaticColor, "SparksA");
+        }
+
+        ShowBolt(line);
         return true;
     }
 
@@ -141,7 +177,7 @@ public class ChainLightning : MonoBehaviour
         return nearest;
     }
 
-    void ShowBolt()
+    void ShowBolt(LineRenderer bolt)
     {
         bolt.positionCount = boltPoints.Count;
         for (int i = 0; i < boltPoints.Count; i++)

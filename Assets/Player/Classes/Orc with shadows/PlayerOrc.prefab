@@ -75,6 +75,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7446616359108979071
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -93,6 +94,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -114,9 +117,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 834131347
   m_SortingLayer: 5
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 5120410236738981136, guid: 68fc90e4ed1b44150a0134bd68a6173e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -126,7 +131,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!50 &7713225561993415271
 Rigidbody2D:
@@ -288,12 +292,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9844cac240d73466e8f2d5ae8dd168c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementSpeed: {x: 0, y: 0}
-  knockbackForce: 5
-  knockbackDuration: 0.2
-  maxComboDelay: 0.8
-  timeBtwAttack: 0
-  startTimeBtwAttack: 0
+  classSo: {fileID: 11400000, guid: 0851459c76a0647d88e8d723c77c6b6c, type: 2}
+  hasMeleeCombo: 1
+  autoCombo: 1
   attackPos: {fileID: 7595460628529479780}
   attackPosLeft: {fileID: 5243317056081026121}
   whatIsEnemies:
@@ -303,16 +304,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   attackRange: 0.65
-  baseAttackStrength: 0
-  baseHp: 0
-  activeMovementSpeed: {x: 0, y: 0}
-  dashSpeed: {x: 0, y: 0}
-  dashLength: 0
-  dashCooldown: 0
-  className: 
-  playerControls: {fileID: 0}
-  sprite: {fileID: 0}
-  classSo: {fileID: 11400000, guid: 0851459c76a0647d88e8d723c77c6b6c, type: 2}
+  knockbackForce: 5
+  knockbackDuration: 0.2
+  maxComboDelay: 0.8
+  timeBtwAttack: 0
   steppingClips:
   - {fileID: 8300000, guid: a3daccf8cda48409eaff84ee1c9a1183, type: 3}
   - {fileID: 8300000, guid: 24b638802ac9a4f5982d27e45d92273f, type: 3}
@@ -322,7 +317,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 9cc5f6900b6d02044ba8cb37ea1ff869, type: 3}
   stepLength: 0.3
   stepTimer: 0
-  isDoubleProjectile: 0
 --- !u!114 &3018504466355347459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -441,12 +435,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1f6453037e474de0a92027a197c585c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  axePos: {fileID: 0}
-  axe: {fileID: 1985809948558744133, guid: 32d63c5feb6b34d208436792220dcd5c, type: 3}
+  firePoint: {fileID: 0}
+  projectilePrefab: {fileID: 1985809948558744133, guid: 32d63c5feb6b34d208436792220dcd5c, type: 3}
   launchForce: 10
-  playerControls: {fileID: 0}
   timeBtwAttack: 0
   startTimeBtwAttack: 0.8
+  weaponGraphic: {fileID: 0}
 --- !u!1 &7086288870655123564
 GameObject:
   m_ObjectHideFlags: 0

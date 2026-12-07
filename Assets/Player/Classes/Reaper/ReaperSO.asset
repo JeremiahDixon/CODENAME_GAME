@@ -22,3 +22,10 @@ MonoBehaviour:
   dashSpeed: 3.5
   dashLength: 0.45
   dashCooldown: 2
+  specialName: Soul Storm
+  specialHint: '{SwordAttack} unleashes Soul Storm: a ring of souls that hunt enemies.
+    Kills can free souls too.'
+  specialIcon: {fileID: 21300000, guid: 3792a7a1ebad2fb44b9874ea27a6b73c, type: 3}
+  dashIcon: {fileID: 21300000, guid: 721e10c5b1fe0c64a8b605f3f4a6ec4c, type: 3}
+  hpPerLevel: 6
+  damagePerLevel: 0.03

@@ -5,7 +5,8 @@ using UnityEngine;
 /// <summary>
 /// Meteor Tome: every few seconds, flaming meteors crash down on random enemies near the player.
 /// Each impact is marked on the ground first and blasts everything in its radius.
-/// Added to the player by the MeteorStrike powerup effect.
+/// Added to the player by the MeteorStrike powerup effect. Blasts follow the Area stat and volleys
+/// Attack Speed. Evolved (Cataclysm Codex): every impact leaves the ground burning.
 /// </summary>
 public class MeteorTome : MonoBehaviour
 {
@@ -17,6 +18,12 @@ public class MeteorTome : MonoBehaviour
     const string FIRE_SHEET = "FireSmallA";
     static readonly Color MarkerColor = new Color(1f, 0.35f, 0.1f, 0.22f);
     static readonly Color BlastColor = new Color(1f, 0.6f, 0.2f, 0.8f);
+    static readonly Color BurnColor = new Color(1f, 0.35f, 0.05f, 0.12f);
+    const float BURN_SECONDS = 2.5f;
+    const float BURN_TICK = 0.4f;
+    const float BURN_DAMAGE_FRACTION = 0.15f;
+    const float BURN_RADIUS_FRACTION = 0.8f;
+    bool evolved;
 
     IPlayer owner;
     int meteorsPerVolley;
@@ -36,13 +43,15 @@ public class MeteorTome : MonoBehaviour
         timer = Mathf.Min(timer, interval);
     }
 
+    public void Evolve() => evolved = true;
+
     void Update()
     {
         if (owner == null || !GameManager.IsPlaying) return;
         timer -= Time.deltaTime;
         if (timer > 0f) return;
 
-        timer = Volley() ? interval : RETRY_DELAY;
+        timer = Volley() ? WeaponTuning.Interval(owner, interval) : RETRY_DELAY;
     }
 
     bool Volley()
@@ -72,6 +81,7 @@ public class MeteorTome : MonoBehaviour
     IEnumerator Meteor(Vector2 target, float delay)
     {
         if (delay > 0f) yield return new WaitForSeconds(delay);
+        float blastRadius = WeaponTuning.Area(owner, this.blastRadius);
 
         SpriteRenderer marker = FxUtil.Telegraph(target, blastRadius, MarkerColor);
         SpriteRenderer rock = FxUtil.CreateSprite("Meteor", null, target, 0.9f, Color.white, FxUtil.OVERLAY_LAYER, 15);
@@ -95,5 +105,10 @@ public class MeteorTome : MonoBehaviour
         CombatQuery.DamageArea(target, blastRadius, damage, owner, 3f, 0.2f);
         FxUtil.Burst(target, blastRadius, BlastColor, 0.35f);
         FxUtil.Burst(target, blastRadius * 1.2f, new Color(1f, 0.3f, 0.1f, 0.6f), 0.4f, ringOnly: true);
+        if (evolved)
+        {
+            GroundHazard.Spawn(target, blastRadius * BURN_RADIUS_FRACTION, Mathf.Max(1, Mathf.RoundToInt(damage * BURN_DAMAGE_FRACTION)),
+                BURN_TICK, BURN_SECONDS, owner, BurnColor, FIRE_SHEET);
+        }
     }
 }

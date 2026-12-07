@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd478e3db48c18e44a124749f551b4b3, type: 3}
+  m_Name: FatesEdgeSO
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
+  powerupName: Fate's Edge
+  sprite: {fileID: 21300000, guid: 607316fd8bdfe2f4cadbb7565894b4e4, type: 3}
+  category: 2
+  classSpecific: 0
+  usableClasses: []
+  levels:
+  - description: Six golden blades, faster, with +50% chance to crit.
+    effects:
+    - type: 11
+      stat: 0
+      modifierKind: 0
+      amount: 0.5
+      prefab: {fileID: 0}
+      sprite: {fileID: 21300000, guid: b9b30b1c227efe642a06c71fdd95c9d1, type: 3}
+      count: 6
+      damage: 52
+      radius: 6.5
+      evolution: 0
+    - type: 12
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+      evolution: 10
+  evolvesFrom: {fileID: 11400000, guid: 6a8116ef521f7aa4cb0775fbc41ec587, type: 2}
+  requires: {fileID: 11400000, guid: f03fd15b349e1584cb31dd3205cb9433, type: 2}
+  requiresMaxedPassive: 0

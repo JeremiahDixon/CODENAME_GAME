@@ -293,7 +293,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   classSo: {fileID: 11400000, guid: 175c2387187384f42b1a2600613f9f17, type: 2}
+  artFacesLeft: 1
   hasMeleeCombo: 0
+  autoCombo: 0
   attackPos: {fileID: 1665205176636462081}
   attackPosLeft: {fileID: 811791199165480062}
   whatIsEnemies:
@@ -361,7 +363,7 @@ MonoBehaviour:
   turretPrefab: {fileID: 4482351254102060622, guid: 6e65de47360aaa74b8bacff62a622be2, type: 3}
   maxTurrets: 2
   turretLifetime: 12
-  deployCooldown: 6
+  deployCooldown: 10
 --- !u!1 &5743010788347050419
 GameObject:
   m_ObjectHideFlags: 0

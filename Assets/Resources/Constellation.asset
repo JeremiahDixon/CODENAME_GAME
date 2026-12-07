@@ -2189,3 +2189,65 @@ MonoBehaviour:
       label: Bomb Blast Radius
     startingPowerup: {fileID: 0}
     requiredClass: Tinkerer
+  - id: class_soldier_drill
+    displayName: Drill Master
+    kind: 1
+    branch: class_soldier
+    icon: {fileID: 21300000, guid: bb707df8e4e866d46a9f800ea6093e2f, type: 3}
+    position: {x: -329, y: -167}
+    cost: 300
+    flavor: 
+    links:
+    - class_soldier_second
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 28
+      modifierKind: 1
+      amount: -0.2
+      label: Combo Cooldown
+    startingPowerup: {fileID: 0}
+    requiredClass: Soldier
+  - id: class_orc_rhythm
+    displayName: War Rhythm
+    kind: 1
+    branch: class_orc
+    icon: {fileID: 21300000, guid: 1697d6c4b3f478c47b6505f866e6034d, type: 3}
+    position: {x: 329, y: -167}
+    cost: 300
+    flavor: 
+    links:
+    - class_orc_second
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 28
+      modifierKind: 1
+      amount: -0.2
+      label: Combo Cooldown
+    startingPowerup: {fileID: 0}
+    requiredClass: Orc
+  - id: arm_tactician_pack
+    displayName: Bottomless Pack
+    kind: 2
+    branch: ember
+    icon: {fileID: 21300000, guid: 9a772d4d6e54f2a429f8fe1c816e4b92, type: 3}
+    position: {x: -927, y: 927}
+    cost: 1500
+    flavor: There's always room for one more.
+    links:
+    - arm_tactician_end
+    exclusiveGroup: 
+    effects:
+    - type: 0
+      stat: 33
+      modifierKind: 0
+      amount: 1
+      label: 
+    - type: 0
+      stat: 34
+      modifierKind: 0
+      amount: 1
+      label: 
+    startingPowerup: {fileID: 0}
+    requiredClass: 

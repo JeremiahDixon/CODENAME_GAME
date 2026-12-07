@@ -13,6 +13,12 @@ public class TinkerBomb : Projectile
     [SerializeField] float spinSpeed = 540f;
     [SerializeField] Color markerColor = new Color(1f, 0.8f, 0.2f, 0.18f);
     [SerializeField] Color blastColor = new Color(1f, 0.7f, 0.25f, 0.85f);
+    [Header("Cluster Works (ascension)")]
+    [SerializeField] int bomblets = 3;
+    [SerializeField] float bombletDamageFraction = 0.4f;
+    [SerializeField] float bombletRadiusFraction = 0.55f;
+    [SerializeField] float bombletScatter = 1.1f;
+    [SerializeField] float bombletDelay = 0.25f;
 
     BombLobber weapon;
     Vector2 start;
@@ -51,7 +57,19 @@ public class TinkerBomb : Projectile
         CombatQuery.DamageArea(target, BlastRadius, damage, Owner, knockbackForce, 0.2f);
         FxUtil.Burst(target, BlastRadius, blastColor, 0.3f);
         FxUtil.Burst(target, BlastRadius * 1.15f, new Color(1f, 0.45f, 0.15f, 0.6f), 0.35f, ringOnly: true);
+        if (Owner != null && Owner.Stats.IsAscended) SpawnBomblets();
         weapon.Recall(gameObject);
+    }
+
+    void SpawnBomblets()
+    {
+        int bombletDamage = Mathf.Max(1, Mathf.RoundToInt(damage * bombletDamageFraction));
+        float start = Random.Range(0f, 360f);
+        for (int i = 0; i < bomblets; i++)
+        {
+            Vector2 offset = Quaternion.Euler(0f, 0f, start + i * 360f / bomblets) * Vector2.right * bombletScatter;
+            DelayedBlast.Spawn(target + offset, bombletDelay + i * 0.06f, BlastRadius * bombletRadiusFraction, bombletDamage, Owner, blastColor);
+        }
     }
 
     void ClearMarker()

@@ -57,6 +57,38 @@ public static class CombatQuery
         }
     }
 
+    /// <summary>A living target within <paramref name="radius"/> that isn't in <paramref name="exclude"/>, or null.</summary>
+    public static GameObject FirstTarget(Vector2 center, float radius, HashSet<GameObject> exclude)
+    {
+        Physics2D.OverlapCircle(center, radius, EnemyFilter, buffer);
+        foreach (Collider2D hit in buffer)
+        {
+            if (!IsTargetable(hit)) continue;
+            if (exclude != null && exclude.Contains(hit.gameObject)) continue;
+            return hit.gameObject;
+        }
+        return null;
+    }
+
+    /// <summary>Nearest living enemy within range that isn't <paramref name="except"/>, or null.</summary>
+    public static Transform NearestEnemyExcept(Vector2 from, float range, Transform except)
+    {
+        Physics2D.OverlapCircle(from, range, EnemyFilter, buffer);
+        Transform best = null;
+        float bestDistance = float.MaxValue;
+        foreach (Collider2D hit in buffer)
+        {
+            if (!IsTargetable(hit) || hit.transform == except) continue;
+            float distance = ((Vector2)hit.transform.position - from).sqrMagnitude;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = hit.transform;
+            }
+        }
+        return best;
+    }
+
     /// <summary>Nearest living enemy within range, or null.</summary>
     public static Transform NearestEnemy(Vector2 from, float range)
     {

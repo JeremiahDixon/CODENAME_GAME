@@ -22,3 +22,10 @@ MonoBehaviour:
   dashSpeed: 2.5
   dashLength: 0.5
   dashCooldown: 2.5
+  specialName: Deploy Turret
+  specialHint: '{SwordAttack} deploys a turret that fires at nearby enemies. Deploying
+    another retires the oldest.'
+  specialIcon: {fileID: 21300000, guid: e2813a99a8b324a44920e1760d3bf8db, type: 3}
+  dashIcon: {fileID: 21300000, guid: 721e10c5b1fe0c64a8b605f3f4a6ec4c, type: 3}
+  hpPerLevel: 6
+  damagePerLevel: 0.03

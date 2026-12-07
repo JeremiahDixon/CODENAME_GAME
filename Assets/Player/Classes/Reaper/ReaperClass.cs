@@ -18,12 +18,17 @@ public class ReaperClass : MonoBehaviour
     [SerializeField] int soulDamage = 30;
     [Header("Soul Storm")]
     [SerializeField] int stormSouls = 6;
-    [SerializeField] float stormCooldown = 7f;
+    [SerializeField] float stormCooldown = 12f;
     [SerializeField] Color readyFlash = new Color(0.6f, 0.95f, 1f, 0.5f);
+    [Header("Grim Harvest (ascension)")]
+    [SerializeField] float ascendedChanceMultiplier = 2f;
+    [SerializeField] float ascendedDamageMultiplier = 1.5f;
+    [SerializeField] float ascendedSeekMultiplier = 2f;
 
     IPlayer player;
     InputAction secondary;
     float cooldown;
+    float cooldownLength = 1f;
     bool wasReady = true;
 
     void Awake()
@@ -33,6 +38,23 @@ public class ReaperClass : MonoBehaviour
         if (input != null) secondary = input.actions.FindActionMap(ACTION_MAP).FindAction(SECONDARY_ACTION);
     }
 
+    void Start()
+    {
+        if (TryGetComponent(out VSPlayer vs))
+        {
+            vs.AddCooldown(new AbilityCooldown
+            {
+                Label = string.IsNullOrEmpty(vs.Class.specialName) ? "Soul Storm" : vs.Class.specialName,
+                Action = SECONDARY_ACTION,
+                Icon = vs.Class.specialIcon,
+                Color = readyFlash,
+                Order = AbilityCooldown.ORDER_SPECIAL,
+                Remaining = () => cooldown,
+                Duration = () => cooldownLength,
+            });
+        }
+    }
+
     void OnEnable() => GameEvents.EnemyKilled += OnEnemyKilled;
 
     void OnDisable() => GameEvents.EnemyKilled -= OnEnemyKilled;
@@ -40,6 +62,7 @@ public class ReaperClass : MonoBehaviour
     void OnEnemyKilled(Enemy enemy)
     {
         float chance = soulChanceOnKill + (player != null ? player.Stats.Get(StatType.ClassProcChance) : 0f);
+        if (player != null && player.Stats.IsAscended) chance *= ascendedChanceMultiplier;
         if (Random.value < chance) SpawnSoul(enemy.transform.position);
     }
 
@@ -62,7 +85,7 @@ public class ReaperClass : MonoBehaviour
 
         if (secondary != null && secondary.WasPressedThisFrame())
         {
-            cooldown = player.Stats.ScaleCooldown(stormCooldown) * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityCooldown));
+            cooldown = cooldownLength = player.Stats.ScaleCooldown(stormCooldown) * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityCooldown));
             int souls = stormSouls + Mathf.RoundToInt(player.Stats.Get(StatType.ClassAbilityCount));
             for (int i = 0; i < souls; i++)
             {
@@ -76,7 +99,10 @@ public class ReaperClass : MonoBehaviour
     void SpawnSoul(Vector3 position)
     {
         if (soulPrefab == null) return;
-        int damage = Mathf.Max(1, Mathf.RoundToInt(soulDamage * player.Stats.Get(StatType.ClassAbilityDamage)));
-        PrefabPool.Get<WanderingSoul>(soulPrefab, position).Launch(player, damage, player.Stats.Get(StatType.ClassAbilityArea));
+        bool ascended = player.Stats.IsAscended;
+        float multiplier = player.Stats.Get(StatType.ClassAbilityDamage) * (ascended ? ascendedDamageMultiplier : 1f);
+        int damage = Mathf.Max(1, Mathf.RoundToInt(soulDamage * multiplier));
+        PrefabPool.Get<WanderingSoul>(soulPrefab, position).Launch(player, damage, player.Stats.Get(StatType.ClassAbilityArea),
+            ascended ? ascendedSeekMultiplier : 1f);
     }
 }

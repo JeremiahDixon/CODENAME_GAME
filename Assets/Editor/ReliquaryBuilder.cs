@@ -49,17 +49,13 @@ public static class ReliquaryBuilder
 
         int added = ReliquaryDefaults.AddMissing(config);
 
-        // Every level's boss (the Legendary tier of each spawner config) can be swapped in by the Crossed Bell.
+        // Every level's boss (each spawner config's boss prefabs) can be swapped in by the Crossed Bell.
         foreach (string guid in AssetDatabase.FindAssets("t:MobSpawnerSO"))
         {
             var spawner = AssetDatabase.LoadAssetAtPath<MobSpawnerSO>(AssetDatabase.GUIDToAssetPath(guid));
             if (spawner == null) continue;
-            foreach (SpawnTier tier in spawner.Tiers)
-            {
-                if (tier.level != EnemyLevel.Legendary || tier.prefabs == null) continue;
-                foreach (GameObject prefab in tier.prefabs)
-                    if (prefab != null && prefab.GetComponent<Boss>() != null && !config.bossPool.Contains(prefab)) { config.bossPool.Add(prefab); added++; }
-            }
+            foreach (GameObject prefab in spawner.BossPrefabs)
+                if (prefab != null && prefab.GetComponent<Boss>() != null && !config.bossPool.Contains(prefab)) { config.bossPool.Add(prefab); added++; }
         }
 
         EditorUtility.SetDirty(config);

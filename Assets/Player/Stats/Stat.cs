@@ -65,6 +65,20 @@ public enum StatType
     ClassAbilityArea,
     /// <summary>Added chance (0..1) for the class's on-kill effect (Reaper souls). Base 0.</summary>
     ClassProcChance,
+    /// <summary>Extra weapon slots on top of the base 4. Base 0.</summary>
+    WeaponSlots,
+    /// <summary>Extra passive slots on top of the base 4. Base 0.</summary>
+    PassiveSlots,
+    /// <summary>Multiplier for powerup weapon areas (auras, blasts, puddles, orbits). Base 1.</summary>
+    Area,
+    /// <summary>Chance (0..1) for any player hit to critically strike for double damage. Base 0.</summary>
+    CritChance,
+    /// <summary>HP regenerated per second. Base 0.25.</summary>
+    HealthRegen,
+    /// <summary>Added chance (0..1) for Ice Bow arrows to freeze. Base 0.</summary>
+    FreezeChance,
+    /// <summary>Above 0 once the class weapon has ascended (Class Ascension evolutions). Base 0.</summary>
+    ClassAscended,
 }
 
 public enum ModifierKind

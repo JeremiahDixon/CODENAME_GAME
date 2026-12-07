@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd478e3db48c18e44a124749f551b4b3, type: 3}
+  m_Name: CataclysmCodexSO
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
+  powerupName: Cataclysm Codex
+  sprite: {fileID: 21300000, guid: 399b3d7d4f792a94c8d784fa70ffd52a, type: 3}
+  category: 2
+  classSpecific: 0
+  usableClasses: []
+  levels:
+  - description: Six bigger meteors per volley, and every impact leaves the ground
+      burning.
+    effects:
+    - type: 7
+      stat: 0
+      modifierKind: 0
+      amount: 3.2
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 6
+      damage: 140
+      radius: 2
+      evolution: 0
+    - type: 12
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+      evolution: 4
+  evolvesFrom: {fileID: 11400000, guid: aff55dd8d92f2744a9480f7966221585, type: 2}
+  requires: {fileID: 11400000, guid: 5e78da5007430c64ca36462d87e99e75, type: 2}
+  requiresMaxedPassive: 0

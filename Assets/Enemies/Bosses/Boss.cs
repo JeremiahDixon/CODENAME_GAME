@@ -43,6 +43,24 @@ public abstract class Boss : Enemy
 
     Coroutine phaseRoutine;
 
+    // Fight timing, logged on defeat so boss HP can be tuned from real kill times.
+    float spawnedAt, phaseStartedAt;
+    readonly System.Text.StringBuilder phaseTimes = new System.Text.StringBuilder();
+    /// <summary>"Boss: 74.2s (P1 30.1s, P2 25.0s, P3 19.1s)" for the last boss killed, or null.</summary>
+    public static string LastFightReport { get; private set; }
+    /// <summary>Seconds since the current boss spawned (for DevTools), or -1 when none is alive.</summary>
+    public static float CurrentFightSeconds => current != null && !current.IsDefeated ? Time.time - current.spawnedAt : -1f;
+    static Boss current;
+    bool devBypassGate;
+
+    /// <summary>DevTools damage: ignores the phase gate so "Kill boss" works in one press.</summary>
+    public void DevDamage(int damage)
+    {
+        devBypassGate = true;
+        try { TakeDamage(damage); }
+        finally { devBypassGate = false; }
+    }
+
     protected override bool RespawnsWhenOffscreen => false;
 
     protected override void Awake()
@@ -58,6 +76,9 @@ public abstract class Boss : Enemy
         IsDefeated = false;
         IsInvulnerable = false;
         restingColor = Color.white;
+        spawnedAt = phaseStartedAt = Time.time;
+        phaseTimes.Clear();
+        current = this;
 
         GameEvents.RaiseBossSpawned(this);
         StartCoroutine(BeginFirstPhase());
@@ -79,6 +100,17 @@ public abstract class Boss : Enemy
     /// <summary>Called when a phase is interrupted, before the transition. Clean up anything mid-attack.</summary>
     protected virtual void OnPhaseInterrupted(int phase) { }
 
+    /// <summary>
+    /// Phase gate: a hit can't take the boss past its next phase threshold. The phase transition always
+    /// plays, so every phase is fought (a big volley used to skip phases outright).
+    /// </summary>
+    protected override int LimitDamage(int damage)
+    {
+        if (devBypassGate || damage <= 0 || Phase >= phaseThresholds.Length) return damage;
+        int floorHp = Mathf.FloorToInt(phaseThresholds[Phase] * maxHp);
+        return hp > floorHp ? Mathf.Min(damage, hp - floorHp) : damage;
+    }
+
     public override void TakeDamage(int damage)
     {
         if (IsInvulnerable || IsDefeated) return;
@@ -97,6 +129,7 @@ public abstract class Boss : Enemy
     {
         IsInvulnerable = true;
         StopPhase();
+        RecordPhaseTime();
 
         // Skip any thresholds a single big hit jumped past.
         do { Phase++; } while (Phase < phaseThresholds.Length && HealthFraction <= phaseThresholds[Phase]);
@@ -131,6 +164,9 @@ public abstract class Boss : Enemy
     {
         if (IsDefeated) return;
         IsDefeated = true;
+        RecordPhaseTime();
+        LastFightReport = $"{DisplayName}: {Time.time - spawnedAt:0.0}s ({phaseTimes}) maxHp {maxHp}";
+        Debug.Log($"[BossTTK] {LastFightReport}");
         StopAllCoroutines();
         OnPhaseInterrupted(Phase);
         Changed?.Invoke(this);
@@ -153,6 +189,13 @@ public abstract class Boss : Enemy
     protected override void OnDied()
     {
         if (endsRunOnDefeat) GameEvents.RaiseBossDefeated();
+    }
+
+    void RecordPhaseTime()
+    {
+        if (phaseTimes.Length > 0) phaseTimes.Append(", ");
+        phaseTimes.Append($"P{Phase + 1} {Time.time - phaseStartedAt:0.0}s");
+        phaseStartedAt = Time.time;
     }
 
     #region Helpers for subclasses

@@ -35,7 +35,7 @@ public class UnlockConfig : ScriptableObject
         {
             Make("Soldier", "Soldier", UnlockCondition.None),
             Make("Orc", "Orc", UnlockCondition.ReachPlayerLevel, amount: 10),
-            Make("Reaper", "Reaper", UnlockCondition.SurviveMinutes, amount: 10),
+            Make("Reaper", "Reaper", UnlockCondition.SurviveMinutes, amount: 7),
             Make("Tinkerer", "Tinkerer", UnlockCondition.TotalKills, amount: 3000),
         };
         levels = new[]

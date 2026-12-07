@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
   powerupName: Thorn Mail
   sprite: {fileID: 21300000, guid: 4e2bbb8baf4113b4c952fb73d030c7a3, type: 3}
+  category: 1
   classSpecific: 0
   usableClasses: []
   levels:
@@ -28,6 +29,7 @@ MonoBehaviour:
       count: 0
       damage: 40
       radius: 1.6
+      evolution: 0
   - description: Thorns hit harder and reach further.
     effects:
     - type: 5
@@ -39,6 +41,7 @@ MonoBehaviour:
       count: 0
       damage: 60
       radius: 1.8
+      evolution: 0
   - description: Thorns hit harder and reach further.
     effects:
     - type: 5
@@ -50,6 +53,7 @@ MonoBehaviour:
       count: 0
       damage: 85
       radius: 2.1
+      evolution: 0
   - description: 'Barbed to the hilt: huge thorn bursts.'
     effects:
     - type: 5
@@ -61,3 +65,7 @@ MonoBehaviour:
       count: 0
       damage: 120
       radius: 2.5
+      evolution: 0
+  evolvesFrom: {fileID: 0}
+  requires: {fileID: 0}
+  requiresMaxedPassive: 0

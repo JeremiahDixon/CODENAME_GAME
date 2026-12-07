@@ -30,7 +30,7 @@ public class SettingsMenu : MonoBehaviour
     static readonly Color ButtonSelectedColor = new Color(0.72f, 0.47f, 0.24f, 1f);
 
     const float PANEL_WIDTH = 900f;
-    const float ROW_HEIGHT = 58f;
+    const float ROW_HEIGHT = 52f;
     const float ROW_SPACING = 8f;
 
     class Row
@@ -49,7 +49,7 @@ public class SettingsMenu : MonoBehaviour
     GameObject canvasGo;
     TextMeshProUGUI title;
     RectTransform footer;
-    Button resumeButton, mainMenuButton, backButton, devToolsButton;
+    Button resumeButton, mainMenuButton, backButton, devToolsButton, controlsButton;
     List<Vector2Int> resolutions;
     GameObject previousSelection;
     bool open, pausedGame;
@@ -90,6 +90,7 @@ public class SettingsMenu : MonoBehaviour
 
         pausedGame = pause;
         if (pause && GameManager.Instance != null) GameManager.Instance.SetState(GameManager.GameState.Paused);
+        if (KeybindsPanel.IsOpen) KeybindsPanel.Instance.Close();
 
         title.text = pause ? "Paused" : "Settings";
         resumeButton.gameObject.SetActive(pause);
@@ -111,6 +112,7 @@ public class SettingsMenu : MonoBehaviour
     public void Close()
     {
         if (!open) return;
+        if (KeybindsPanel.IsOpen) KeybindsPanel.Instance.Close();
         open = false;
         canvasGo.SetActive(false);
         GameSettings.Save();
@@ -136,6 +138,9 @@ public class SettingsMenu : MonoBehaviour
         bool escape = kb != null && kb.escapeKey.wasPressedThisFrame;
         bool start = pad != null && pad.startButton.wasPressedThisFrame;
         bool back = pad != null && pad.buttonEast.wasPressedThisFrame;
+
+        // The keybinds screen sits in front and handles its own keys (Esc there must not also close this).
+        if (KeybindsPanel.IsOpen || Time.frameCount == KeybindsPanel.LastClosedFrame) return;
 
         if (!open)
         {
@@ -312,6 +317,9 @@ public class SettingsMenu : MonoBehaviour
         AddCycler(panelRect, "Screen Shake",
             () => GameSettings.ScreenShake ? "On" : "Off",
             _ => GameSettings.SetScreenShake(!GameSettings.ScreenShake));
+        AddCycler(panelRect, "Tutorial Hints",
+            () => GameSettings.TutorialHints ? "On" : "Off",
+            _ => GameSettings.SetTutorialHints(!GameSettings.TutorialHints));
 
         // Footer buttons
         var footerGo = new GameObject("Footer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
@@ -327,7 +335,8 @@ public class SettingsMenu : MonoBehaviour
         SetHeight(footerGo, 70f + 24f);
 
         resumeButton = AddButton("Resume", Close);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        controlsButton = AddButton("Controls", KeybindsPanel.Open);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TESTER_BUILD
         // F1 doesn't reach the game in a browser (itch.io), so the pause menu offers the panel too.
         devToolsButton = AddButton("Dev Tools", () => { Close(); DevTools.ShowPanel(); });
 #endif
@@ -443,7 +452,7 @@ public class SettingsMenu : MonoBehaviour
     {
         Image image = NewImage(label + "Button", footer, Color.white);
         var element = image.gameObject.AddComponent<LayoutElement>();
-        element.preferredWidth = 260f;
+        element.preferredWidth = 190f;
         element.preferredHeight = 70f;
         var outline = image.gameObject.AddComponent<Outline>();
         outline.effectColor = AccentColor;

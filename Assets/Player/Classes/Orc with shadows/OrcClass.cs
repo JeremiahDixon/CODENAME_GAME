@@ -11,6 +11,7 @@ public class OrcClass : MonoBehaviour
     const string AXE_TAG = "Axe";
     const float BOOST_AMOUNT = 2f;
     const float BOOST_DURATION = 2f;
+    const float ASCENDED_DURATION_MULTIPLIER = 2f; // Berserker's Return
 
     IPlayer player;
     AxeThrow axeThrow;
@@ -38,7 +39,9 @@ public class OrcClass : MonoBehaviour
         if (damageBonus > 0f)
             player.Stats.AddModifier(StatType.DamageMultiplier, new StatModifier(ModifierKind.PercentAdd, damageBonus, this));
 
-        yield return new WaitForSeconds(BOOST_DURATION * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityDuration)));
+        float duration = BOOST_DURATION * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityDuration));
+        if (player.Stats.IsAscended) duration *= ASCENDED_DURATION_MULTIPLIER;
+        yield return new WaitForSeconds(duration);
 
         player.Stats.RemoveModifiersFromSource(StatType.MoveSpeed, this);
         player.Stats.RemoveModifiersFromSource(StatType.DamageMultiplier, this);

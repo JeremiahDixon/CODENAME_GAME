@@ -10,7 +10,8 @@ public class IceArrow : Arrow
 
     protected override void OnHitEnemy(IEnemy enemy)
     {
-        if (!enemy.IsFreezable || Random.Range(0, 100) >= FREEZE_CHANCE_PERCENT) return;
+        float chance = FREEZE_CHANCE_PERCENT / 100f + (Owner != null ? Owner.Stats.Get(StatType.FreezeChance) : 0f);
+        if (!enemy.IsFreezable || Random.value >= chance) return;
 
         float bonus = Owner != null ? Owner.Stats.Get(StatType.FreezeTimeBonus) : 0f;
         enemy.Freeze(freezeTime + bonus);

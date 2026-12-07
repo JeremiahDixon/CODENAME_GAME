@@ -27,6 +27,7 @@ public static class ConstellationBuilder
     const int RING1 = 40, RING2 = 90, RING3 = 180, RING4 = 300;
     const int NOTABLE_NEAR = 350, NOTABLE_FAR = 600, BRIDGE = 600, KEYSTONE = 1200;
     const int ARM_NOTABLE = 900; // ends of the diagonal arms: run-shaping effects (revive, reroll, extra choice...)
+    const int SLOT_STAR = 1500;  // Bottomless Pack, past Tactician: extra weapon + passive slot
 
     [MenuItem("Tools/CODENAME/Build Constellation")]
     public static void Build()
@@ -125,7 +126,7 @@ public static class ConstellationBuilder
     static IEnumerable<StarNode> ClassBranches()
     {
         IEnumerable<StarNode> Spoke(string className, float angle, StarNode gate, StarNode second, StarNode signature,
-            StarNode sideA, StarNode sideB, StarNode mastery)
+            StarNode sideA, StarNode sideB, StarNode mastery, StarNode extra = null, float extraSide = 1f)
         {
             string prefix = "class_" + className.ToLowerInvariant();
             void At(StarNode node, float forward, float side, int cost, params string[] links)
@@ -146,7 +147,10 @@ public static class ConstellationBuilder
             At(sideA, 4.2f, 0.75f, CLASS_SIDE, signature.id);
             At(sideB, 4.2f, -0.75f, CLASS_SIDE, signature.id);
             At(mastery, 4.85f, 0f, MASTERY, sideA.id, sideB.id);
-            return new[] { gate, second, signature, sideA, sideB, mastery };
+            if (extra == null) return new[] { gate, second, signature, sideA, sideB, mastery };
+            // Optional extra branch off the second star (Soldier/Orc combo cooldown).
+            At(extra, 3.05f, extraSide, CLASS_SIDE, second.id);
+            return new[] { gate, second, signature, sideA, sideB, mastery, extra };
         }
 
         // Soldier: sword combo and bow.
@@ -158,7 +162,9 @@ public static class ConstellationBuilder
             Minor("sideA", "Shield Wall", "SoldierShield", Flat(StatType.Armor, 0.03f)),
             Minor("sideB", "Fletcher", "ArrowHead", Stat(StatType.AttackSpeed, 0.06f)),
             Notable("mastery", "Veteran", "Medal0", "Every scar is a lesson. You have many.",
-                Flat(StatType.ProjectileCount, 1f), Stat(StatType.MeleeDamageMultiplier, 0.10f))))
+                Flat(StatType.ProjectileCount, 1f), Stat(StatType.MeleeDamageMultiplier, 0.10f)),
+            Minor("drill", "Drill Master", "Drum", Stat(StatType.ClassAbilityCooldown, -0.20f, "Combo Cooldown")),
+            extraSide: -1f))
             yield return star;
 
         // Orc: heavy melee and the axe-catch rush.
@@ -174,7 +180,9 @@ public static class ConstellationBuilder
             Notable("mastery", "Warchief", "Equip/Head/CrownDark0", "Where the axe lands, the horde follows.",
                 Stat(StatType.ClassAbilityDamage, 0.30f, "Damage during Axe Rush"),
                 Stat(StatType.ClassAbilityDuration, 0.50f, "Axe Rush Duration"),
-                Stat(StatType.MeleeDamageMultiplier, 0.08f))))
+                Stat(StatType.MeleeDamageMultiplier, 0.08f)),
+            Minor("rhythm", "War Rhythm", "Horn2", Stat(StatType.ClassAbilityCooldown, -0.20f, "Combo Cooldown")),
+            extraSide: 1f))
             yield return star;
 
         // Reaper: souls.
@@ -412,7 +420,8 @@ public static class ConstellationBuilder
 
     /// <summary>
     /// Arms run outward from each bridge into the empty diagonals. They hold the run-shaping stars:
-    /// gold/XP gain, banish, and notables for free level-ups, rerolls, a revive and an extra choice.
+    /// gold/XP gain, banish, and notables for free level-ups, rerolls, a revive and an extra choice
+    /// (plus Bottomless Pack past Tactician for extra powerup slots).
     /// </summary>
     static IEnumerable<StarNode> Arms()
     {
@@ -446,6 +455,15 @@ public static class ConstellationBuilder
             Notable("end", "Tactician", "CrystalBall0", "A wider view of the board.",
                 Flat(StatType.PowerupChoices, 1f))))
             yield return star;
+
+        // One step past Tactician: room for a 5th weapon and a 5th passive.
+        StarNode pack = Notable("arm_tactician_pack", "Bottomless Pack", "Backpack", "There's always room for one more.",
+            Flat(StatType.WeaponSlots, 1f), Flat(StatType.PassiveSlots, 1f));
+        pack.branch = "ember";
+        pack.position = Place(135f, 11.4f, 0f);
+        pack.cost = SLOT_STAR;
+        pack.links = new List<string> { "arm_tactician_end" };
+        yield return pack;
 
         foreach (var star in Arm("laststand", "bloodlust", "bastion", 225f,
             Minor("s1", "Stout Heart", "Heart", StarEffect.MaxHealth(10)),

@@ -43,6 +43,13 @@ public class PlayerStats
         Set(StatType.ClassAbilityDuration, 1f);
         Set(StatType.ClassAbilityArea, 1f);
         Set(StatType.ClassProcChance, 0f);
+        Set(StatType.WeaponSlots, 0f);
+        Set(StatType.PassiveSlots, 0f);
+        Set(StatType.Area, 1f);
+        Set(StatType.CritChance, 0f);
+        Set(StatType.HealthRegen, 0.25f); // Small base regen: early-run sustain before defensive picks (Vital Root adds 0.3/level).
+        Set(StatType.FreezeChance, 0f);
+        Set(StatType.ClassAscended, 0f);
     }
 
     /// <summary>Scales a base cooldown by attack speed.</summary>
@@ -59,6 +66,11 @@ public class PlayerStats
     /// <summary>Applies the damage multiplier to a base damage value.</summary>
     public int ScaleDamage(int baseDamage) =>
         (int)System.Math.Round(baseDamage * Get(StatType.DamageMultiplier), System.MidpointRounding.AwayFromZero);
+
+    /// <summary>Multiplier for powerup weapon areas, never below 0.25.</summary>
+    public float AreaMultiplier => System.Math.Max(0.25f, Get(StatType.Area));
+
+    public bool IsAscended => Get(StatType.ClassAscended) > 0f;
 
     void Set(StatType type, float baseValue) => stats[type] = new Stat(baseValue);
 }

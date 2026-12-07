@@ -28,7 +28,9 @@ public abstract class SimpleEnemy : Enemy
     {
         if (!GameManager.IsPlaying || playerPos == null) return;
         if (contactTimer > 0f) contactTimer -= Time.deltaTime;
-        Tick(Time.deltaTime);
+        // While a swarm or ring steers it, skip its own behaviour (dives, fuses, hops) but still hurt on touch.
+        if (IsForcedMoving) TryContactDamage();
+        else Tick(Time.deltaTime);
     }
 
     /// <summary>Per-frame behaviour while gameplay is running and there is a player.</summary>

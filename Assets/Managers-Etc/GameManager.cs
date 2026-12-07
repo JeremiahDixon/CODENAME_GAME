@@ -23,6 +23,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] string mainMenuSceneName = "MainMenu";
 
     const string GOLD_KEY = "PlayerGold";
+    // Every gold pickup is worth this much before Gold Gain bonuses (fractions carry over).
+    // ReliquaryConfig.goldPerEssence is scaled to match, so Plunder essence is unaffected.
+    const float BASE_GOLD_GAIN = 1.5f;
     const float UNLOCK_CHECK_INTERVAL = 0.5f;
 
     public GameState CurrentState { get; private set; } = GameState.MainMenu;
@@ -247,7 +250,7 @@ public class GameManager : MonoBehaviour
     {
         if (baseAmount <= 0) return;
         float multiplier = Player != null ? Mathf.Max(0f, Player.Stats.Get(StatType.GoldGainMultiplier)) : 1f;
-        float total = baseAmount * multiplier + runGoldRemainder;
+        float total = baseAmount * BASE_GOLD_GAIN * multiplier + runGoldRemainder;
         int whole = Mathf.FloorToInt(total);
         runGoldRemainder = total - whole;
         if (whole <= 0) return;

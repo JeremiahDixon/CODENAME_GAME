@@ -62,7 +62,8 @@ public class Turret : MonoBehaviour
         Transform target = CombatQuery.NearestEnemy(transform.position, range);
         if (target == null) { cooldown = 0.15f; return; }
 
-        cooldown = owner.Stats.ScaleCooldown(fireInterval);
+        // Cluster Works (Tinkerer ascension): turrets fire half again as fast.
+        cooldown = owner.Stats.ScaleCooldown(fireInterval) / (owner.Stats.IsAscended ? 1.5f : 1f);
         Fire(target.position);
     }
 

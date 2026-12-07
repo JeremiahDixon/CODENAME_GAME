@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   enemyName: Count Vladric, the Crimson Lord
   enemyLevel: 3
-  maxHp: 9000
+  maxHp: 36000
   strength: 20
   scoreValue: 500
   isFreezable: 0

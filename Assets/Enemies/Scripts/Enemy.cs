@@ -48,6 +48,16 @@ public class Enemy : MonoBehaviour, IEnemy
     float knockbackTimeLeft;
     float knockbackSpeed;
 
+    // Forced movement (swarms crossing the screen, rings closing in): the enemy's own movement is
+    // paused (currentSpeed 0) and it slides along forcedDirection instead.
+    Vector2 forcedDirection;
+    float forcedSpeed;
+    float forcedTimeLeft;
+    bool forcedLeavesScreen;
+
+    Vector3 baseScale;
+    EliteAura eliteAura;
+
     static readonly List<Collider2D> overlapBuffer = new List<Collider2D>();
 
     public EnemySO Data => enemySo;
@@ -61,12 +71,19 @@ public class Enemy : MonoBehaviour, IEnemy
     /// <summary>Active and not in the middle of dying.</summary>
     public bool IsAlive => !dying && gameObject.activeInHierarchy;
     /// <summary>True while a freeze effect holds this enemy in place.</summary>
-    protected bool IsFrozen => freezeRoutine != null;
+    public bool IsFrozen => freezeRoutine != null;
+    /// <summary>XP and score multiplier: above 1 for elites.</summary>
+    public float RewardMultiplier { get; private set; } = 1f;
+    public bool IsElite => RewardMultiplier > 1f;
+    /// <summary>True while a swarm or ring is steering this enemy instead of its own AI.</summary>
+    public bool IsForcedMoving => forcedTimeLeft > 0f;
 
     protected virtual void Awake()
     {
         anim = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        Vector3 scale = transform.localScale;
+        baseScale = new Vector3(Mathf.Abs(scale.x), scale.y, scale.z);
     }
 
     /// <summary>Called by whatever spawns the enemy, before it is activated.</summary>
@@ -89,6 +106,10 @@ public class Enemy : MonoBehaviour, IEnemy
         knockbackTimeLeft = 0f;
         freezeRoutine = null;
         if (spriteRenderer != null) spriteRenderer.color = Color.white;
+        forcedTimeLeft = 0f;
+        RewardMultiplier = 1f;
+        transform.localScale = new Vector3(Mathf.Sign(transform.localScale.x) * baseScale.x, baseScale.y, baseScale.z); // undo elite size, keep facing
+        if (eliteAura != null) eliteAura.gameObject.SetActive(false);
 
         if (player == null && GameManager.Instance != null) SetTarget(GameManager.Instance.Player);
     }
@@ -109,7 +130,51 @@ public class Enemy : MonoBehaviour, IEnemy
             knockbackTimeLeft -= Time.fixedDeltaTime;
         }
 
-        if (RespawnsWhenOffscreen && IsOffscreen()) RespawnOrRelease();
+        if (forcedTimeLeft > 0f)
+        {
+            if (freezeRoutine == null) transform.position += (Vector3)(forcedDirection * forcedSpeed * Time.fixedDeltaTime);
+            forcedTimeLeft -= Time.fixedDeltaTime;
+            if (forcedTimeLeft <= 0f) EndForcedMove();
+        }
+
+        if (IsOffscreen())
+        {
+            // A swarm that has crossed the screen leaves for good.
+            if (forcedLeavesScreen && IsForcedMoving) ReturnToPool();
+            else if (RespawnsWhenOffscreen) RespawnOrRelease();
+        }
+    }
+
+    /// <summary>Overrides this enemy's own movement: it slides along <paramref name="direction"/> at
+    /// <paramref name="moveSpeed"/> for <paramref name="seconds"/>, then goes back to normal. With
+    /// <paramref name="leavesScreen"/>, it's removed (no kill) when it slides off-screen.</summary>
+    public void BeginForcedMove(Vector2 direction, float moveSpeed, float seconds, bool leavesScreen)
+    {
+        forcedDirection = direction.normalized;
+        forcedSpeed = moveSpeed;
+        forcedTimeLeft = seconds;
+        forcedLeavesScreen = leavesScreen;
+        currentSpeed = 0f;
+        if (Mathf.Abs(forcedDirection.x) > 0.1f && (forcedDirection.x > 0f) != facingRight) Flip();
+    }
+
+    void EndForcedMove()
+    {
+        forcedTimeLeft = 0f;
+        if (freezeRoutine == null) currentSpeed = speed;
+    }
+
+    /// <summary>Turns this (just spawned) enemy into an elite: more health, bigger, a golden aura,
+    /// more XP and score, and both of its loot drops.</summary>
+    public void MakeElite(float healthMultiplier, float rewardMultiplier, float size)
+    {
+        maxHp = Mathf.Max(1, Mathf.RoundToInt(maxHp * healthMultiplier));
+        hp = maxHp;
+        RewardMultiplier = Mathf.Max(1.01f, rewardMultiplier);
+        Vector3 scale = transform.localScale;
+        transform.localScale = new Vector3(scale.x * size, scale.y * size, scale.z);
+        if (eliteAura == null) eliteAura = EliteAura.Attach(this, spriteRenderer);
+        eliteAura.gameObject.SetActive(true);
     }
 
     /// <summary>Whether this enemy is recycled to the screen edge when it wanders off-screen.</summary>
@@ -154,6 +219,7 @@ public class Enemy : MonoBehaviour, IEnemy
         if (dying) return;
         if (damage > 0 && Time.time < vulnerableUntil) damage = Mathf.RoundToInt(damage * vulnerableMultiplier);
         if (DevCheats.OneHitKills && !(this is Boss) && damage > 0) damage = Mathf.Max(damage, hp);
+        damage = LimitDamage(damage);
 
         hp -= damage;
         Juice.EnemyHit(this, spriteRenderer, damage);
@@ -164,6 +230,9 @@ public class Enemy : MonoBehaviour, IEnemy
         }
         if (hp <= 0) Die();
     }
+
+    /// <summary>Last chance to cap a hit (after vulnerability). Bosses use it so one big hit can't skip a phase.</summary>
+    protected virtual int LimitDamage(int damage) => damage;
 
     /// <summary>Restores health, up to max (e.g. from a healer enemy).</summary>
     public virtual void Heal(int amount)
@@ -186,7 +255,8 @@ public class Enemy : MonoBehaviour, IEnemy
     {
         dying = true;
         GameEvents.RaiseEnemyKilled(this);
-        DropLoot(Random.Range(0f, 100f));
+        if (IsElite) DropEliteLoot();
+        else DropLoot(Random.Range(0f, 100f));
         OnDied();
         DetachStuckProjectiles();
         ReturnToPool();
@@ -215,11 +285,22 @@ public class Enemy : MonoBehaviour, IEnemy
         }
     }
 
+    void DropEliteLoot()
+    {
+        GameObject[] loot = enemySo.Loot;
+        if (loot != null) foreach (GameObject prefab in loot) SpawnLoot(prefab);
+        Juice.Shards(transform.position, new Color(1f, 0.85f, 0.35f), 40, 6f, 0.16f);
+        Juice.Shake(0.35f);
+    }
+
     void SpawnLoot(GameObject prefab)
     {
         if (prefab == null) return;
-        // The Ashen Candle stops health pods dropping.
-        if (RunSession.Modifiers.noHealthPods && prefab.GetComponent<HealthPod>() != null) return;
+        if (prefab.GetComponent<HealthPod>() != null)
+        {
+            // The Ashen Candle stops health pods dropping; otherwise they're rate limited (see HealthPod).
+            if (RunSession.Modifiers.noHealthPods || !HealthPod.TryClaimDrop()) return;
+        }
         Instantiate(prefab, transform.position, Quaternion.identity);
     }
 
@@ -251,7 +332,7 @@ public class Enemy : MonoBehaviour, IEnemy
         currentSpeed = 0;
         yield return new WaitForSeconds(time);
         spriteRenderer.color = Color.white;
-        currentSpeed = speed;
+        currentSpeed = IsForcedMoving ? 0f : speed;
         freezeRoutine = null;
     }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   enemyName: Red Mushroom
   enemyLevel: 0
   maxHp: 85
-  strength: 20
+  strength: 15
   scoreValue: 15
   isFreezable: 1
   minSpeed: 1

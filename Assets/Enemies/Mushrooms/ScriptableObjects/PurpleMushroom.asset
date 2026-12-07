@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyName: Purple Mushroom
   enemyLevel: 1
-  maxHp: 200
-  strength: 30
+  maxHp: 160
+  strength: 24
   scoreValue: 20
   isFreezable: 1
   minSpeed: 1

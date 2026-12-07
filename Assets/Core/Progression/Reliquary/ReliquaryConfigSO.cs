@@ -51,7 +51,7 @@ public class ReliquaryConfigSO : ScriptableObject
     public float killsPerEssence = 8f;
     public float essencePerMinute = 12f;
     public float noHitMinuteBonus = 5f;
-    public float goldPerEssence = 5f;
+    public float goldPerEssence = 7.5f;
     public float essencePerHealthPod = 2f;
     [Tooltip("Valor per 1% of the boss's health dealt.")]
     public float valorPerBossPercent = 1.5f;

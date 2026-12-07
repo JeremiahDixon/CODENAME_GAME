@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd478e3db48c18e44a124749f551b4b3, type: 3}
+  m_Name: BlizzardSigilSO
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
+  powerupName: Blizzard Sigil
+  sprite: {fileID: 21300000, guid: 23c1966a38c0ac1489cb076aa953da76, type: 3}
+  category: 2
+  classSpecific: 0
+  usableClasses: []
+  levels:
+  - description: Every nova is followed by a second one; shards pierce five enemies
+      and freeze far more often.
+    effects:
+    - type: 10
+      stat: 0
+      modifierKind: 0
+      amount: 1.7
+      prefab: {fileID: 0}
+      sprite: {fileID: 21300000, guid: 012c0694fd9c49940899a092d1016ea4, type: 3}
+      count: 16
+      damage: 40
+      radius: 5
+      evolution: 0
+    - type: 12
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+      evolution: 9
+  evolvesFrom: {fileID: 11400000, guid: 06810f735bb7faf4ea79491dab34bf75, type: 2}
+  requires: {fileID: 11400000, guid: 0d2dbfee7b372be4dabf6d4242c02f6c, type: 2}
+  requiresMaxedPassive: 0

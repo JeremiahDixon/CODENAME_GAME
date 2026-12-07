@@ -12,84 +12,253 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a706f334841967742987a5340ced715c, type: 3}
   m_Name: CryptSpawner
   m_EditorClassIdentifier: Assembly-CSharp::MobSpawnerSO
-  tiers:
-  - level: 0
-    prefabs:
-    - {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
-    - {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
-    - {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
-    poolSizePerPrefab: 25
-    spawnOnTimer: 1
-    initialDelay: 0
-    interval: 0.9
-  - level: 1
-    prefabs:
-    - {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
-    - {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
-    poolSizePerPrefab: 20
-    spawnOnTimer: 1
-    initialDelay: 12
-    interval: 6
-  - level: 2
-    prefabs:
-    - {fileID: 2310044262355904380, guid: 9aa185886eee23145b9c600a7587aa4d, type: 3}
-    - {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
-    poolSizePerPrefab: 12
-    spawnOnTimer: 1
-    initialDelay: 25
-    interval: 15
-  - level: 3
-    prefabs:
-    - {fileID: 6552569215787082959, guid: 57893923bf6a7ed41a4a97f39f692406, type: 3}
-    poolSizePerPrefab: 1
-    spawnOnTimer: 0
-    initialDelay: 0
-    interval: 999
-  - level: 4
-    prefabs:
-    - {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
-    poolSizePerPrefab: 10
-    spawnOnTimer: 1
-    initialDelay: 20
-    interval: 18
-  difficulty:
-  - startTime: 30
-    intervals:
-    - level: 0
-      interval: 0.75
-    - level: 1
-      interval: 5
-    - level: 2
-      interval: 12
-  - startTime: 60
-    intervals:
-    - level: 0
-      interval: 0.6
-    - level: 1
-      interval: 4
-    - level: 2
-      interval: 9
-  - startTime: 120
-    intervals:
-    - level: 0
-      interval: 0.5
-    - level: 1
-      interval: 2.5
-    - level: 2
-      interval: 6
-  - startTime: 180
-    intervals:
-    - level: 0
-      interval: 0.4
-    - level: 1
-      interval: 1.2
-    - level: 2
-      interval: 3
-  - startTime: 300
-    intervals:
-    - level: 0
-      interval: 0.35
-    - level: 1
-      interval: 0.7
-    - level: 2
-      interval: 1.5
+  waves:
+  - name: Restless dead
+    startTime: 0
+    enemies:
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 3
+    - prefab: {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
+      weight: 1
+    minAlive: 12
+    spawnInterval: 0.8
+    maxAlive: 40
+  - name: Crawling things
+    startTime: 45
+    enemies:
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    - prefab: {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
+      weight: 2
+    - prefab: {fileID: 2310044262355904380, guid: 9aa185886eee23145b9c600a7587aa4d, type: 3}
+      weight: 1
+    minAlive: 20
+    spawnInterval: 0.7
+    maxAlive: 50
+  - name: Bat flight
+    startTime: 90
+    enemies:
+    - prefab: {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+      weight: 1
+    minAlive: 40
+    spawnInterval: 0.4
+    maxAlive: 70
+  - name: Coven
+    startTime: 150
+    enemies:
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 1
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 3
+    minAlive: 36
+    spawnInterval: 0.55
+    maxAlive: 70
+  - name: Haunting
+    startTime: 210
+    enemies:
+    - prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+      weight: 2
+    - prefab: {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
+      weight: 2
+    minAlive: 44
+    spawnInterval: 0.5
+    maxAlive: 80
+  - name: Burning bones
+    startTime: 270
+    enemies:
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 2
+    - prefab: {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+      weight: 1
+    minAlive: 52
+    spawnInterval: 0.45
+    maxAlive: 90
+  - name: Night flyers
+    startTime: 330
+    enemies:
+    - prefab: {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+      weight: 3
+    - prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+      weight: 1
+    minAlive: 60
+    spawnInterval: 0.4
+    maxAlive: 100
+  - name: Mind and bone
+    startTime: 390
+    enemies:
+    - prefab: {fileID: 2310044262355904380, guid: 9aa185886eee23145b9c600a7587aa4d, type: 3}
+      weight: 2
+    - prefab: {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+      weight: 2
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 1
+    minAlive: 68
+    spawnInterval: 0.4
+    maxAlive: 110
+  - name: Cube plague
+    startTime: 450
+    enemies:
+    - prefab: {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
+      weight: 1
+    minAlive: 65
+    spawnInterval: 0.4
+    maxAlive: 110
+  - name: The whole crypt
+    startTime: 510
+    enemies:
+    - prefab: {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+      weight: 2
+    - prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+      weight: 2
+    - prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+      weight: 2
+    - prefab: {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+      weight: 1
+    - prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+      weight: 1
+    - prefab: {fileID: 2310044262355904380, guid: 9aa185886eee23145b9c600a7587aa4d, type: 3}
+      weight: 1
+    - prefab: {fileID: 2812393948050050686, guid: 1bcb004ceefbb2c48903af4fdc914c81, type: 3}
+      weight: 0.6
+    minAlive: 85
+    spawnInterval: 0.3
+    maxAlive: 130
+  - name: Last stand
+    startTime: 555
+    enemies:
+    - prefab: {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+      weight: 2
+    - prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+      weight: 2
+    - prefab: {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+      weight: 2
+    minAlive: 95
+    spawnInterval: 0.3
+    maxAlive: 140
+  events:
+  - name: Skull rush
+    type: 2
+    time: 60
+    chance: 1
+    prefab: {fileID: 5732870863236921878, guid: 4464b21607ef2c8418e666c037873e60, type: 3}
+    count: 14
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Bat swarm
+    type: 0
+    time: 120
+    chance: 1
+    prefab: {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+    count: 40
+    side: 0
+    duration: 4
+    speed: 6.5
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite skull
+    type: 3
+    time: 180
+    chance: 1
+    prefab: {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Ghast ring
+    type: 1
+    time: 240
+    chance: 1
+    prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+    count: 24
+    side: 0
+    duration: 4.5
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Flaming skulls
+    type: 0
+    time: 300
+    chance: 1
+    prefab: {fileID: 8618681132195433659, guid: bbb0bfdb24c50bf4e994252f68c264dd, type: 3}
+    count: 30
+    side: 0
+    duration: 4
+    speed: 5.5
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite ghast
+    type: 3
+    time: 360
+    chance: 1
+    prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Cube ring
+    type: 1
+    time: 390
+    chance: 1
+    prefab: {fileID: 3574899799660557080, guid: e05eb778d82ce5747ac31672b1a3a42d, type: 3}
+    count: 20
+    side: 0
+    duration: 4.5
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Brainling rush
+    type: 2
+    time: 435
+    chance: 1
+    prefab: {fileID: 2310044262355904380, guid: 9aa185886eee23145b9c600a7587aa4d, type: 3}
+    count: 10
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Bat storm
+    type: 0
+    time: 480
+    chance: 1
+    prefab: {fileID: 6953137222103657435, guid: 36c18a3910e9ea640bdd4ffbe87d1a8a, type: 3}
+    count: 60
+    side: 0
+    duration: 5
+    speed: 7
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Elite skull
+    type: 3
+    time: 525
+    chance: 1
+    prefab: {fileID: 2419425593626201824, guid: bd4e6af56e199cf498ead5498e2e3d02, type: 3}
+    count: 20
+    side: 0
+    duration: 3
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  - name: Final ring
+    type: 1
+    time: 570
+    chance: 1
+    prefab: {fileID: 7927671676952546104, guid: 6d9ac84758cff0240aca43d91693b09e, type: 3}
+    count: 32
+    side: 0
+    duration: 4.5
+    speed: 6
+    eliteHealth: 25
+    eliteReward: 20
+  bossPrefabs:
+  - {fileID: 6552569215787082959, guid: 57893923bf6a7ed41a4a97f39f692406, type: 3}
+  scaling: {fileID: 11400000, guid: 55002613373d65945a36abe2a81faf74, type: 2}
+  bossSpawnTime: 600
+  poolPrewarm: 20

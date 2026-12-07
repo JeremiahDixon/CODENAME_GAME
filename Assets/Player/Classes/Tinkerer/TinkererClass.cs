@@ -15,11 +15,12 @@ public class TinkererClass : MonoBehaviour
     [SerializeField] GameObject turretPrefab;
     [SerializeField] int maxTurrets = 2;
     [SerializeField] float turretLifetime = 12f;
-    [SerializeField] float deployCooldown = 6f;
+    [SerializeField] float deployCooldown = 10f;
 
     IPlayer player;
     InputAction secondary;
     float cooldown;
+    float cooldownLength = 1f;
     readonly List<Turret> deployed = new List<Turret>();
 
     void Awake()
@@ -27,6 +28,23 @@ public class TinkererClass : MonoBehaviour
         player = GetComponent<IPlayer>();
         var input = GetComponent<PlayerInput>();
         if (input != null) secondary = input.actions.FindActionMap(ACTION_MAP).FindAction(SECONDARY_ACTION);
+    }
+
+    void Start()
+    {
+        if (TryGetComponent(out VSPlayer vs))
+        {
+            vs.AddCooldown(new AbilityCooldown
+            {
+                Label = string.IsNullOrEmpty(vs.Class.specialName) ? "Turret" : vs.Class.specialName,
+                Action = SECONDARY_ACTION,
+                Icon = vs.Class.specialIcon,
+                Color = new Color(1f, 0.85f, 0.4f),
+                Order = AbilityCooldown.ORDER_SPECIAL,
+                Remaining = () => cooldown,
+                Duration = () => cooldownLength,
+            });
+        }
     }
 
     void Update()
@@ -58,6 +76,6 @@ public class TinkererClass : MonoBehaviour
         Turret turret = PrefabPool.Get<Turret>(turretPrefab, transform.position);
         turret.Deploy(player, turretLifetime * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityDuration)));
         deployed.Add(turret);
-        cooldown = player.Stats.ScaleCooldown(deployCooldown) * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityCooldown));
+        cooldown = cooldownLength = player.Stats.ScaleCooldown(deployCooldown) * Mathf.Max(0.1f, player.Stats.Get(StatType.ClassAbilityCooldown));
     }
 }

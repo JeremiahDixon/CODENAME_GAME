@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bca7035c25115934a85d3f889d99b516, type: 3}
+  m_Name: PowerupCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupCatalogSO
+  pool:
+  - {fileID: 11400000, guid: d18f924d433e78048aa751b26b8dc75d, type: 2}
+  - {fileID: 11400000, guid: 0a6b5596fde9390408da549b8bc96408, type: 2}
+  - {fileID: 11400000, guid: 06810f735bb7faf4ea79491dab34bf75, type: 2}
+  - {fileID: 11400000, guid: 6a8116ef521f7aa4cb0775fbc41ec587, type: 2}
+  - {fileID: 11400000, guid: 0d2dbfee7b372be4dabf6d4242c02f6c, type: 2}
+  - {fileID: 11400000, guid: edfe47d1dd3c31c4cb177f0b5dc37d2b, type: 2}
+  - {fileID: 11400000, guid: 69b8bfc4fa290954f8c9df85e6249582, type: 2}
+  - {fileID: 11400000, guid: f03fd15b349e1584cb31dd3205cb9433, type: 2}
+  evolutions:
+  - {fileID: 11400000, guid: 72d5abcc0a3716c4dbe1566dea23be61, type: 2}
+  - {fileID: 11400000, guid: 46bb66227e39e7d4bbbc11e1de39ca43, type: 2}
+  - {fileID: 11400000, guid: 3fe25d869a10a6a43bf00d4a49f417a9, type: 2}
+  - {fileID: 11400000, guid: dd6601cdd80f6a34f95bf8a532f4ccb7, type: 2}
+  - {fileID: 11400000, guid: 99cb573fb8642d0428f31a115fa1156d, type: 2}
+  - {fileID: 11400000, guid: 143365f6103b65d498f5797f5aa7fc6d, type: 2}
+  - {fileID: 11400000, guid: 0702f74cabbb9974db66e83385950b2f, type: 2}
+  - {fileID: 11400000, guid: 17cbfcf0da64f084caf322616c6d9dd8, type: 2}
+  - {fileID: 11400000, guid: 5a7b8f28c8e4c4a488cbf8d624048a1a, type: 2}
+  - {fileID: 11400000, guid: 241c7a5df14f266449d4d45f8e1ec382, type: 2}
+  - {fileID: 11400000, guid: 8b0a7d9c506239b4ab6e5fb84041e08f, type: 2}
+  - {fileID: 11400000, guid: 06696bfbc5dd4c54aa498a2a379045fa, type: 2}
+  - {fileID: 11400000, guid: e3761e11fe7929349bb1ad1349b4bab9, type: 2}
+  - {fileID: 11400000, guid: 5301ad73e9432714e95f2a76f550ec0d, type: 2}
+  fallbacks:
+  - {fileID: 11400000, guid: 60f693e0af308da4b993b4b87a2ebfe8, type: 2}
+  - {fileID: 11400000, guid: 95fd207eecf80d74eb5c7495ceafc139, type: 2}

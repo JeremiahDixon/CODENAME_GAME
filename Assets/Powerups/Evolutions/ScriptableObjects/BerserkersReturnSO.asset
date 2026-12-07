@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd478e3db48c18e44a124749f551b4b3, type: 3}
+  m_Name: BerserkersReturnSO
+  m_EditorClassIdentifier: Assembly-CSharp::PowerupSO
+  powerupName: Berserker's Return
+  sprite: {fileID: 21300000, guid: b29a29939374bf94d9f4d5696d12cf6f, type: 3}
+  category: 2
+  classSpecific: 1
+  usableClasses:
+  - {fileID: 11400000, guid: 0851459c76a0647d88e8d723c77c6b6c, type: 2}
+  levels:
+  - description: Thrown axes ricochet to 3 more enemies, and Axe Rush lasts twice
+      as long.
+    effects:
+    - type: 12
+      stat: 0
+      modifierKind: 0
+      amount: 0
+      prefab: {fileID: 0}
+      sprite: {fileID: 0}
+      count: 0
+      damage: 0
+      radius: 0
+      evolution: 11
+  evolvesFrom: {fileID: 0}
+  requires: {fileID: 11400000, guid: 2be90addac6ddd4458e3bb974d7a7116, type: 2}
+  requiresMaxedPassive: 1

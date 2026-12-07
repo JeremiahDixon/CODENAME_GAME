@@ -53,7 +53,7 @@ MonoBehaviour:
   killsPerEssence: 8
   essencePerMinute: 12
   noHitMinuteBonus: 5
-  goldPerEssence: 5
+  goldPerEssence: 7.5
   essencePerHealthPod: 2
   valorPerBossPercent: 1.5
   valorForBossKill: 100
@@ -361,7 +361,7 @@ MonoBehaviour:
     description: 'Black Candle and Early Bell together:
 
       enemies +50% HP, +30%
-      damage, boss at 10:00.
+      damage, boss at 7:00.
 
       +200% Essence in every category. +50% gold.'
     flavor: Two flames, one wick.
@@ -387,7 +387,7 @@ MonoBehaviour:
       amount: 0.5
       label: 
     modifiers:
-      bossTime: 600
+      bossTime: 420
       bossSwap: 0
       spawnRate: 1
       noHealthPods: 0
@@ -400,7 +400,7 @@ MonoBehaviour:
   - id: late_bell
     displayName: Late Bell
     rarity: 0
-    description: 'The boss arrives at 18:00 instead of 15:00.
+    description: 'The boss arrives at 12:00 instead of 10:00.
 
       +25% Endurance
       Essence.'
@@ -412,7 +412,7 @@ MonoBehaviour:
     family: 2
     effects: []
     modifiers:
-      bossTime: 1080
+      bossTime: 720
       bossSwap: 0
       spawnRate: 1
       noHealthPods: 0
@@ -425,7 +425,7 @@ MonoBehaviour:
   - id: early_bell
     displayName: Early Bell
     rarity: 1
-    description: 'The boss arrives at 10:00.
+    description: 'The boss arrives at 7:00.
 
       Valor Essence x1.5.'
     flavor: It never waits for the hour.
@@ -436,7 +436,7 @@ MonoBehaviour:
     family: 2
     effects: []
     modifiers:
-      bossTime: 600
+      bossTime: 420
       bossSwap: 0
       spawnRate: 1
       noHealthPods: 0

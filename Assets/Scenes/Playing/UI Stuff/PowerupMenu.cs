@@ -9,13 +9,22 @@ using UnityEngine.UI;
 /// <summary>
 /// Level-up menu: offers random powerups and applies the chosen one.
 /// Tracks each powerup's level for the current run. Option buttons call PowerupSelected(1..n).
+///
+/// Slots: weapons and passives each have 4 slots (+ the WeaponSlots / PassiveSlots stats). Once a
+/// category is full only powerups already owned are offered from it. Powerups granted by
+/// Constellation stars (and their evolutions) are free: they don't take up a slot.
+/// Evolutions: a maxed weapon plus its recipe passive (see PowerupSO.evolvesFrom / requires) puts the
+/// evolution in the first option, framed in gold; it replaces the weapon in its slot. Class Ascensions
+/// need a maxed passive and take no slot. When nothing else is left, fallback rewards are offered.
+/// The pool is the scene's list plus Resources/PowerupCatalog.
+///
 /// Constellation stars can add an extra option slot (cloned from the last one at runtime),
 /// Reroll charges (new offers) and Banish charges (remove a powerup from this run's pool);
 /// the Reroll/Banish buttons are built in code next to the scroll.
 /// </summary>
 public class PowerupMenu : MonoBehaviour
 {
-    [Tooltip("Powerups that can be offered in this level.")]
+    [Tooltip("Powerups that can be offered in this level (Resources/PowerupCatalog adds the rest).")]
     [SerializeField] PowerupSO[] powerups;
     [Tooltip("The option buttons, in order. Each needs an Image and a TextMeshProUGUI child.")]
     [SerializeField] GameObject[] optionSlots;
@@ -25,23 +34,55 @@ public class PowerupMenu : MonoBehaviour
     static readonly string[] LEGACY_OPTION_NAMES = { "Option1", "Option2", "Option3" };
     const int BASE_CHOICES = 3;
     const int MAX_CHOICES = 5;
+    public const int BASE_WEAPON_SLOTS = 4;
+    public const int BASE_PASSIVE_SLOTS = 4;
+    const string GOLD_HEX = "#FFD54A";
     static readonly Color BanishTint = new Color(1f, 0.45f, 0.45f);
+    static readonly Color EvolutionGlow = new Color(1f, 0.82f, 0.25f, 1f);
     static readonly Color ActionButtonColor = new Color(0.35f, 0.22f, 0.14f, 0.95f);
     static readonly Color BanishActiveColor = new Color(0.55f, 0.12f, 0.12f, 0.95f);
 
     readonly Dictionary<PowerupSO, int> levels = new Dictionary<PowerupSO, int>();
     readonly List<PowerupSO> available = new List<PowerupSO>();
+    readonly List<PowerupSO> evolutions = new List<PowerupSO>();
+    readonly HashSet<PowerupSO> evolutionsTaken = new HashSet<PowerupSO>();
+    readonly List<PowerupSO> fallbacks = new List<PowerupSO>();
+    readonly List<PowerupSO> ownedWeapons = new List<PowerupSO>();
+    readonly List<PowerupSO> ownedPassives = new List<PowerupSO>();
+    readonly List<PowerupSO> ascensions = new List<PowerupSO>();
+    /// <summary>Granted by Constellation stars; owned for the run but not counted against slots.</summary>
+    readonly HashSet<PowerupSO> freeOwned = new HashSet<PowerupSO>();
     /// <summary>Aligned with optionSlots; null where a slot has nothing to offer.</summary>
     readonly List<PowerupSO> offered = new List<PowerupSO>();
     readonly List<GameObject> slots = new List<GameObject>();
     int pendingLevelUps;
     bool isOpen;
+    IPlayer player;
 
     int rerollsLeft;
     int banishesLeft;
     bool banishing;
     Button rerollButton, banishButton;
     TextMeshProUGUI rerollLabel, banishLabel;
+
+    /// <summary>Raised whenever a weapon, passive or evolution is gained or levelled.</summary>
+    public event System.Action BuildChanged;
+
+    /// <summary>Weapons in slot order (an evolution sits in the slot of the weapon it replaced).</summary>
+    public IReadOnlyList<PowerupSO> OwnedWeapons => ownedWeapons;
+    public IReadOnlyList<PowerupSO> OwnedPassives => ownedPassives;
+    /// <summary>Class Ascensions taken this run (no slot).</summary>
+    public IReadOnlyList<PowerupSO> Ascensions => ascensions;
+    public int WeaponSlots => BASE_WEAPON_SLOTS + Mathf.Max(0, Mathf.RoundToInt(player != null ? player.Stats.Get(StatType.WeaponSlots) : 0f));
+    public int PassiveSlots => BASE_PASSIVE_SLOTS + Mathf.Max(0, Mathf.RoundToInt(player != null ? player.Stats.Get(StatType.PassiveSlots) : 0f));
+    public bool IsEvolutionTaken(PowerupSO evolution) => evolutionsTaken.Contains(evolution);
+    /// <summary>True for a Constellation-granted powerup (or its evolution), which takes no slot.</summary>
+    public bool IsFree(PowerupSO powerup) => powerup != null && freeOwned.Contains(powerup);
+    public int FreeWeaponCount => ownedWeapons.FindAll(IsFree).Count;
+    public int FreePassiveCount => ownedPassives.FindAll(IsFree).Count;
+    /// <summary>Slots used by run picks (free Constellation powerups excluded).</summary>
+    public int UsedWeaponSlots => ownedWeapons.Count - FreeWeaponCount;
+    public int UsedPassiveSlots => ownedPassives.Count - FreePassiveCount;
 
     void Awake()
     {
@@ -71,17 +112,31 @@ public class PowerupMenu : MonoBehaviour
 
     void Start()
     {
-        IPlayer player = GameManager.Instance != null ? GameManager.Instance.Player : null;
+        player = GameManager.Instance != null ? GameManager.Instance.Player : null;
         ClassSO playerClass = player?.Class;
+        PowerupCatalogSO catalog = PowerupCatalogSO.Load();
 
-        foreach (PowerupSO powerup in powerups)
+        var pool = new List<PowerupSO>();
+        if (powerups != null) pool.AddRange(powerups);
+        if (catalog != null) pool.AddRange(catalog.pool);
+        foreach (PowerupSO powerup in pool)
         {
-            if (powerup != null && powerup.MaxLevel > 0 && powerup.IsAvailableFor(playerClass))
+            if (powerup == null || levels.ContainsKey(powerup)) continue;
+            if (powerup.IsEvolution || powerup.IsFallback) continue; // never offered at random
+            if (powerup.MaxLevel > 0 && powerup.IsAvailableFor(playerClass))
             {
                 available.Add(powerup);
                 levels[powerup] = 0;
             }
         }
+        if (catalog != null)
+        {
+            foreach (PowerupSO evolution in catalog.evolutions)
+                if (evolution != null && evolution.MaxLevel > 0 && evolution.IsAvailableFor(playerClass)) evolutions.Add(evolution);
+            foreach (PowerupSO fallback in catalog.fallbacks)
+                if (fallback != null && fallback.MaxLevel > 0) fallbacks.Add(fallback);
+        }
+        else Debug.LogWarning("PowerupMenu: no Resources/PowerupCatalog; evolutions and fallback rewards are off. Run Tools/CODENAME/Build Evolutions.", this);
 
         if (player != null)
         {
@@ -92,16 +147,21 @@ public class PowerupMenu : MonoBehaviour
             if (rerollsLeft > 0 || banishesLeft > 0) BuildActionButtons();
 
             foreach (PowerupSO starting in Constellation.StartingPowerups(player.Class)) GrantStartingPowerup(starting, player);
+            PowerupSlotsHud.Create(this);
         }
     }
 
-    /// <summary>Gives level 1 of a constellation starting powerup, counted as a normal pick.</summary>
+    /// <summary>Gives level 1 of a constellation starting powerup. It can be levelled like a normal pick but takes no slot.</summary>
     void GrantStartingPowerup(PowerupSO powerup, IPlayer player)
     {
         if (powerup.MaxLevel == 0 || !powerup.IsAvailableFor(player.Class)) return;
         if (levels.TryGetValue(powerup, out int level))
         {
-            if (level == 0) Apply(powerup);
+            if (level == 0 && available.Contains(powerup))
+            {
+                freeOwned.Add(powerup);
+                Apply(powerup);
+            }
         }
         else
         {
@@ -116,7 +176,9 @@ public class PowerupMenu : MonoBehaviour
         if (DevCheats.AutoPickPowerups)
         {
             // Separate from `offered` so an already-open menu keeps its options.
-            if (available.Count > 0) Apply(available[Random.Range(0, available.Count)]);
+            List<PowerupSO> picks = BuildOffers(BASE_CHOICES, null);
+            picks.RemoveAll(p => p == null);
+            if (picks.Count > 0) Apply(picks[0].IsEvolution ? picks[0] : picks[Random.Range(0, picks.Count)]);
             return;
         }
 
@@ -124,18 +186,131 @@ public class PowerupMenu : MonoBehaviour
         if (!isOpen) TryOpen();
     }
 
+    #region Slots & evolutions
+
+    public int GetLevel(PowerupSO powerup) => levels.TryGetValue(powerup, out int level) ? level : 0;
+
+    bool Owns(PowerupSO powerup) => GetLevel(powerup) > 0;
+
+    bool HasFreeSlot(PowerupSO powerup)
+    {
+        if (powerup.IsWeapon) return UsedWeaponSlots < WeaponSlots;
+        if (powerup.IsPassive) return UsedPassiveSlots < PassiveSlots;
+        return true;
+    }
+
+    /// <summary>Not maxed or banished, and either owned or there's a free slot for it.</summary>
+    bool CanOffer(PowerupSO powerup) => available.Contains(powerup) && (Owns(powerup) || HasFreeSlot(powerup));
+
+    /// <summary>Evolutions whose recipe is complete and that haven't been taken.</summary>
+    List<PowerupSO> ReadyEvolutions()
+    {
+        var ready = new List<PowerupSO>();
+        foreach (PowerupSO evolution in evolutions)
+        {
+            if (evolutionsTaken.Contains(evolution)) continue;
+            if (evolution.evolvesFrom != null)
+            {
+                if (!ownedWeapons.Contains(evolution.evolvesFrom) || GetLevel(evolution.evolvesFrom) < evolution.evolvesFrom.MaxLevel) continue;
+            }
+            if (evolution.requires != null)
+            {
+                int needed = evolution.requiresMaxedPassive ? evolution.requires.MaxLevel : 1;
+                if (GetLevel(evolution.requires) < needed) continue;
+            }
+            ready.Add(evolution);
+        }
+        return ready;
+    }
+
+    /// <summary>
+    /// Ready evolutions first, then random offerable powerups, then fallback rewards for any empty
+    /// options. <paramref name="avoid"/> (a reroll's previous offers) is skipped when the pool allows.
+    /// </summary>
+    List<PowerupSO> BuildOffers(int count, List<PowerupSO> avoid)
+    {
+        var result = new List<PowerupSO>();
+        foreach (PowerupSO evolution in ReadyEvolutions())
+            if (result.Count < count) result.Add(evolution);
+
+        var candidates = available.FindAll(CanOffer);
+        if (avoid != null)
+        {
+            var fresh = candidates.FindAll(p => !avoid.Contains(p));
+            if (fresh.Count >= count - result.Count) candidates = fresh;
+        }
+        while (result.Count < count && candidates.Count > 0)
+        {
+            int index = Random.Range(0, candidates.Count);
+            result.Add(candidates[index]);
+            candidates.RemoveAt(index);
+        }
+
+        var spare = new List<PowerupSO>(fallbacks);
+        while (result.Count < count && spare.Count > 0)
+        {
+            int index = Random.Range(0, spare.Count);
+            result.Add(spare[index]);
+            spare.RemoveAt(index);
+        }
+        while (result.Count < count) result.Add(null);
+        return result;
+    }
+
+    bool HasAnythingToOffer() => fallbacks.Count > 0 || ReadyEvolutions().Count > 0 || available.Exists(CanOffer);
+
+    /// <summary>Short recipe hint for an offer, e.g. "Evolves Hammer Spin".</summary>
+    string RecipeHint(PowerupSO powerup)
+    {
+        foreach (PowerupSO evolution in evolutions)
+        {
+            if (evolutionsTaken.Contains(evolution)) continue;
+            if (powerup.IsWeapon && evolution.evolvesFrom == powerup && evolution.requires != null)
+                return Owns(evolution.requires)
+                    ? $"<color={GOLD_HEX}>Max it to evolve into {evolution.powerupName}!</color>"
+                    : $"<color={GOLD_HEX}>Evolves with {evolution.requires.powerupName}</color>";
+            if (powerup.IsPassive && evolution.requires == powerup)
+            {
+                if (evolution.evolvesFrom != null && ownedWeapons.Contains(evolution.evolvesFrom))
+                    return $"<color={GOLD_HEX}>Evolves {evolution.evolvesFrom.powerupName}</color>";
+                if (evolution.IsAscension)
+                    return $"<color={GOLD_HEX}>At max: Class Ascension ({evolution.powerupName})</color>";
+            }
+        }
+        return null;
+    }
+
+    #endregion
+
     #region Dev tools
 
     /// <summary>Every powerup this class can get in this level, maxed or not.</summary>
     public IEnumerable<PowerupSO> DevPowerups => levels.Keys;
 
-    public int GetLevel(PowerupSO powerup) => levels.TryGetValue(powerup, out int level) ? level : 0;
+    /// <summary>Every evolution recipe this class can complete.</summary>
+    public IEnumerable<PowerupSO> DevEvolutions => evolutions;
 
-    /// <summary>Applies the next level of <paramref name="powerup"/> without a level-up. False if maxed.</summary>
+    /// <summary>Applies the next level of <paramref name="powerup"/> without a level-up. False if maxed or no slot is free.</summary>
     public bool DevGrant(PowerupSO powerup)
     {
-        if (!available.Contains(powerup)) return false;
+        if (!CanOffer(powerup)) return false;
         Apply(powerup);
+        return true;
+    }
+
+    /// <summary>Completes the recipe (ignoring slot limits) and takes the evolution.</summary>
+    public bool DevEvolve(PowerupSO evolution)
+    {
+        if (evolution == null || evolutionsTaken.Contains(evolution)) return false;
+        if (evolution.evolvesFrom != null && levels.ContainsKey(evolution.evolvesFrom))
+            while (available.Contains(evolution.evolvesFrom)) Apply(evolution.evolvesFrom);
+        if (evolution.requires != null && levels.ContainsKey(evolution.requires))
+        {
+            int needed = evolution.requiresMaxedPassive ? evolution.requires.MaxLevel : 1;
+            while (GetLevel(evolution.requires) < needed && available.Contains(evolution.requires)) Apply(evolution.requires);
+        }
+        if (!ReadyEvolutions().Contains(evolution)) return false;
+        Apply(evolution);
         return true;
     }
 
@@ -144,7 +319,7 @@ public class PowerupMenu : MonoBehaviour
     void TryOpen()
     {
         if (pendingLevelUps == 0) return;
-        if (available.Count == 0)
+        if (!HasAnythingToOffer())
         {
             pendingLevelUps = 0; // Everything is maxed out.
             return;
@@ -166,19 +341,9 @@ public class PowerupMenu : MonoBehaviour
 
     void PickRandomOffers(bool avoidCurrent)
     {
-        var candidates = new List<PowerupSO>(available);
-        // A reroll should show something new when the pool is big enough.
-        if (avoidCurrent && candidates.Count - CountOffered() >= slots.Count)
-            candidates.RemoveAll(p => offered.Contains(p));
-
+        List<PowerupSO> previous = avoidCurrent ? new List<PowerupSO>(offered) : null;
         offered.Clear();
-        for (int i = 0; i < slots.Count; i++)
-        {
-            if (candidates.Count == 0) { offered.Add(null); continue; }
-            int index = Random.Range(0, candidates.Count);
-            offered.Add(candidates[index]);
-            candidates.RemoveAt(index);
-        }
+        offered.AddRange(BuildOffers(slots.Count, previous));
     }
 
     int CountOffered()
@@ -197,14 +362,44 @@ public class PowerupMenu : MonoBehaviour
             slot.SetActive(powerup != null);
             if (powerup == null) continue;
 
-            int level = levels[powerup];
             var image = slot.GetComponent<Image>();
             image.sprite = powerup.sprite;
-            image.color = banishing ? BanishTint : Color.white;
-            slot.GetComponentInChildren<TextMeshProUGUI>(true).text =
-                $"{powerup.powerupName} : {powerup.levels[level].description} : {level} out of {powerup.MaxLevel}";
+            bool special = powerup.IsEvolution || powerup.IsFallback;
+            image.color = banishing && !special ? BanishTint : Color.white;
+            SetGlow(image, powerup.IsEvolution);
+            slot.GetComponentInChildren<TextMeshProUGUI>(true).text = Describe(powerup);
         }
         RefreshActionButtons();
+    }
+
+    string Describe(PowerupSO powerup)
+    {
+        if (powerup.IsEvolution)
+        {
+            string kind = powerup.IsAscension ? "CLASS ASCENSION" : "EVOLUTION";
+            return $"<color={GOLD_HEX}>{kind}: {powerup.powerupName}</color> : {powerup.levels[0].description}";
+        }
+        if (powerup.IsFallback) return $"{powerup.powerupName} : {powerup.levels[0].description}";
+
+        int level = levels[powerup];
+        string slotNote = level == 0 ? (powerup.IsWeapon ? " [new weapon]" : " [new passive]") : "";
+        string text = $"{powerup.powerupName}{slotNote} : {powerup.levels[level].description} : {level} out of {powerup.MaxLevel}";
+        string hint = RecipeHint(powerup);
+        return hint != null ? $"{text}\n{hint}" : text;
+    }
+
+    /// <summary>Gold outline around evolution icons.</summary>
+    static void SetGlow(Image image, bool on)
+    {
+        var outline = image.GetComponent<Outline>();
+        if (outline == null)
+        {
+            if (!on) return;
+            outline = image.gameObject.AddComponent<Outline>();
+            outline.effectColor = EvolutionGlow;
+            outline.effectDistance = new Vector2(6f, -6f);
+        }
+        outline.enabled = on;
     }
 
     /// <summary>Called by the option buttons with 1, 2, 3...</summary>
@@ -215,7 +410,8 @@ public class PowerupMenu : MonoBehaviour
 
         if (banishing)
         {
-            Banish(index);
+            // Evolutions and fallback rewards can't be banished.
+            if (!offered[index].IsEvolution && !offered[index].IsFallback) Banish(index);
             return;
         }
 
@@ -227,10 +423,40 @@ public class PowerupMenu : MonoBehaviour
 
     void Apply(PowerupSO powerup)
     {
+        IPlayer target = GameManager.Instance.Player;
+        if (powerup.IsFallback)
+        {
+            powerup.ApplyLevel(0, target);
+            return;
+        }
+
+        if (powerup.IsEvolution)
+        {
+            powerup.ApplyLevel(0, target);
+            evolutionsTaken.Add(powerup);
+            int slot = powerup.evolvesFrom != null ? ownedWeapons.IndexOf(powerup.evolvesFrom) : -1;
+            if (slot >= 0)
+            {
+                ownedWeapons[slot] = powerup;
+                if (freeOwned.Contains(powerup.evolvesFrom)) freeOwned.Add(powerup); // stays free
+            }
+            else if (powerup.evolvesFrom != null) ownedWeapons.Add(powerup);
+            else ascensions.Add(powerup);
+            Juice.Shake(0.35f);
+            BuildChanged?.Invoke();
+            return;
+        }
+
         int level = levels[powerup];
-        powerup.ApplyLevel(level, GameManager.Instance.Player);
+        powerup.ApplyLevel(level, target);
         levels[powerup] = level + 1;
+        if (level == 0)
+        {
+            if (powerup.IsWeapon) ownedWeapons.Add(powerup);
+            else ownedPassives.Add(powerup);
+        }
         if (levels[powerup] >= powerup.MaxLevel) available.Remove(powerup);
+        BuildChanged?.Invoke();
     }
 
     #region Reroll & banish
@@ -259,7 +485,7 @@ public class PowerupMenu : MonoBehaviour
         banishesLeft--;
         banishing = false;
 
-        var candidates = available.FindAll(p => !offered.Contains(p));
+        var candidates = available.FindAll(p => CanOffer(p) && !offered.Contains(p));
         offered[index] = candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
         ShowOffers();
 

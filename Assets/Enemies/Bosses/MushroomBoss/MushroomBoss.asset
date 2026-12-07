@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyName: Mushroom Boss
   enemyLevel: 3
-  maxHp: 12000
+  maxHp: 37500
   strength: 50
   scoreValue: 500
   isFreezable: 0
